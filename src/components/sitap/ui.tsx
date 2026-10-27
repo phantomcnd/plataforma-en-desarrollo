@@ -18,7 +18,7 @@ const tonos: Record<string, string> = {
   inactivo: "bg-muted text-muted-foreground",
 };
 
-export function Estado({ valor, label }: { valor: string; label?: string }) {
+export function Estado({ valor, label }: { valor: string; label?: string | undefined }) {
   return (
     <span className={cn("inline-flex rounded px-2 py-0.5 text-xs font-semibold whitespace-nowrap", tonos[valor] ?? "bg-muted text-muted-foreground")}>
       {label ?? valor}
@@ -26,7 +26,7 @@ export function Estado({ valor, label }: { valor: string; label?: string }) {
   );
 }
 
-export function Encabezado({ titulo, descripcion, children }: { titulo: string; descripcion?: string; children?: ReactNode }) {
+export function Encabezado({ titulo, descripcion, children }: { titulo: string; descripcion?: string | undefined; children?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-4">
       <div>
@@ -38,7 +38,7 @@ export function Encabezado({ titulo, descripcion, children }: { titulo: string; 
   );
 }
 
-export function Kpi({ titulo, valor, detalle, acento }: { titulo: string; valor: ReactNode; detalle?: string; acento?: boolean }) {
+export function Kpi({ titulo, valor, detalle, acento }: { titulo: string; valor: ReactNode; detalle?: string | undefined; acento?: boolean | undefined }) {
   return (
     <div className={cn("rounded-md border border-border bg-card p-4 border-l-4", acento ? "border-l-accent" : "border-l-primary")}>
       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{titulo}</p>

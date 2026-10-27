@@ -91,7 +91,7 @@ export function AccionesSolicitud({ s }: { s: Solicitud }) {
   const inv = useInvalidate();
   const cambiar = async (estado: string) => {
     const { error } = await supabase.from("solicitudes").update({ estado }).eq("id", s.id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(`Solicitud: ${estadoSolicitudLabel[estado]}`);
     inv();
   };
@@ -110,7 +110,7 @@ function NuevaSolicitud({ tipo }: { tipo: Tipo }) {
   const { data: emps = [] } = useEmpleados();
   const inv = useInvalidate();
   const [open, setOpen] = useState(false);
-  const [f, setF] = useState({ empleado_id: "", inicio: "", fin: "", categoria: categorias[tipo][0], motivo: "", documento: "", aprobador: "", con_cargo: false });
+  const [f, setF] = useState({ empleado_id: "", inicio: "", fin: "", categoria: categorias[tipo][0] ?? "", motivo: "", documento: "", aprobador: "", con_cargo: false });
   const set = (k: string, v: string | boolean) => setF((p) => ({ ...p, [k]: v }));
   const esVac = tipo === "vacaciones";
   const dias = esVac && f.inicio && f.fin ? diasCalendario(f.inicio, f.fin) : 0;
@@ -119,7 +119,7 @@ function NuevaSolicitud({ tipo }: { tipo: Tipo }) {
 
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (new Date(f.fin) < new Date(f.inicio)) return toast.error("La fecha de fin debe ser posterior al inicio");
+    if (new Date(f.fin) < new Date(f.inicio)) { toast.error("La fecha de fin debe ser posterior al inicio"); return; }
     if (esVac && emp?.saldo_vacaciones != null && dias > Number(emp.saldo_vacaciones)) toast.warning("Los días superan el saldo disponible; requiere revisión.");
     const { error } = await supabase.from("solicitudes").insert({
       tipo, empleado_id: f.empleado_id,
@@ -128,7 +128,7 @@ function NuevaSolicitud({ tipo }: { tipo: Tipo }) {
       dias, minutos, categoria: f.categoria, motivo: f.motivo, documento: f.documento || null,
       aprobador: f.aprobador || emp?.jefe_inmediato || null, con_cargo_vacaciones: f.con_cargo,
     });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Solicitud registrada");
     setOpen(false);
     inv();
@@ -172,7 +172,7 @@ function NuevaSolicitud({ tipo }: { tipo: Tipo }) {
 
 function CalendarioVacaciones({ sols, nombre }: { sols: Solicitud[]; nombre: (id: string) => string }) {
   const [mes, setMes] = useState(() => new Date().toISOString().slice(0, 7));
-  const [y, m] = mes.split("-").map(Number);
+  const [y = 2026, m = 1] = mes.split("-").map(Number);
   const nDias = new Date(y, m, 0).getDate();
   const activas = sols.filter((s) => !["rechazado", "cancelado"].includes(s.estado));
   const filas = [...new Set(activas.map((s) => s.empleado_id))];

@@ -21,6 +21,6 @@ describe("indicadores", () => {
     expect(diasCalendario("2026-02-01", "2026-02-10")).toBe(10);
   });
   it("lee CSV con punto y coma", () => {
-    expect(parseCSV("codigo;fecha\nBCL-001;2026-01-01")[0].codigo).toBe("BCL-001");
+    expect(parseCSV("codigo;fecha\nBCL-001;2026-01-01")[0]?.["codigo"]).toBe("BCL-001");
   });
 });

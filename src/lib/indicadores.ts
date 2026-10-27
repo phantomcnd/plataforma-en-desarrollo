@@ -13,7 +13,7 @@ export interface AsistenciaCalc {
 export function minutosJornada(entrada: string | null, salida: string | null): number {
   if (!entrada || !salida) return 0;
   const toMin = (t: string) => {
-    const [h, m] = t.split(":").map(Number);
+    const [h = 0, m = 0] = t.split(":").map(Number);
     return h * 60 + m;
   };
   let diff = toMin(salida) - toMin(entrada);
@@ -78,7 +78,7 @@ export function diasCalendario(inicio: string, fin: string): number {
 
 export function toCSV(rows: Record<string, unknown>[]): string {
   if (!rows.length) return "";
-  const cols = Object.keys(rows[0]);
+  const cols = Object.keys(rows[0] ?? {});
   const esc = (v: unknown) => {
     const s = v == null ? "" : String(v);
     return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -89,8 +89,9 @@ export function toCSV(rows: Record<string, unknown>[]): string {
 export function parseCSV(text: string): Record<string, string>[] {
   const lines = text.replace(/\r/g, "").split("\n").filter((l) => l.trim());
   if (!lines.length) return [];
-  const sep = lines[0].includes(";") ? ";" : ",";
-  const head = lines[0].split(sep).map((h) => h.trim().toLowerCase());
+  const first = lines[0] ?? "";
+  const sep = first.includes(";") ? ";" : ",";
+  const head = first.split(sep).map((h) => h.trim().toLowerCase());
   return lines.slice(1).map((l) => {
     const v = l.split(sep);
     return Object.fromEntries(head.map((h, i) => [h, (v[i] ?? "").trim()]));
