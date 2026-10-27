@@ -10,33 +10,207 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedAprobacionesRouteImport } from './routes/_authenticated/aprobaciones'
+import { Route as AuthenticatedAsistenciaRouteImport } from './routes/_authenticated/asistencia'
+import { Route as AuthenticatedConfiguracionRouteImport } from './routes/_authenticated/configuracion'
+import { Route as AuthenticatedIndicadoresRouteImport } from './routes/_authenticated/indicadores'
+import { Route as AuthenticatedNovedadesRouteImport } from './routes/_authenticated/novedades'
+import { Route as AuthenticatedPanelRouteImport } from './routes/_authenticated/panel'
+import { Route as AuthenticatedPermisosInstitucionalesRouteImport } from './routes/_authenticated/permisos-institucionales'
+import { Route as AuthenticatedPermisosPersonalesRouteImport } from './routes/_authenticated/permisos-personales'
+import { Route as AuthenticatedPersonalRouteImport } from './routes/_authenticated/personal'
+import { Route as AuthenticatedReportesRouteImport } from './routes/_authenticated/reportes'
+import { Route as AuthenticatedVacacionesRouteImport } from './routes/_authenticated/vacaciones'
+import { Route as AuthenticatedPersonalIdRouteImport } from './routes/_authenticated/personal_.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAprobacionesRoute =
+  AuthenticatedAprobacionesRouteImport.update({
+    id: '/aprobaciones',
+    path: '/aprobaciones',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAsistenciaRoute = AuthenticatedAsistenciaRouteImport.update({
+  id: '/asistencia',
+  path: '/asistencia',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedConfiguracionRoute =
+  AuthenticatedConfiguracionRouteImport.update({
+    id: '/configuracion',
+    path: '/configuracion',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedIndicadoresRoute =
+  AuthenticatedIndicadoresRouteImport.update({
+    id: '/indicadores',
+    path: '/indicadores',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedNovedadesRoute = AuthenticatedNovedadesRouteImport.update({
+  id: '/novedades',
+  path: '/novedades',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPanelRoute = AuthenticatedPanelRouteImport.update({
+  id: '/panel',
+  path: '/panel',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPermisosInstitucionalesRoute =
+  AuthenticatedPermisosInstitucionalesRouteImport.update({
+    id: '/permisos-institucionales',
+    path: '/permisos-institucionales',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPermisosPersonalesRoute =
+  AuthenticatedPermisosPersonalesRouteImport.update({
+    id: '/permisos-personales',
+    path: '/permisos-personales',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPersonalRoute = AuthenticatedPersonalRouteImport.update({
+  id: '/personal',
+  path: '/personal',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedReportesRoute = AuthenticatedReportesRouteImport.update({
+  id: '/reportes',
+  path: '/reportes',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedVacacionesRoute = AuthenticatedVacacionesRouteImport.update({
+  id: '/vacaciones',
+  path: '/vacaciones',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPersonalIdRoute = AuthenticatedPersonalIdRouteImport.update({
+  id: '/personal_/$id',
+  path: '/personal/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/aprobaciones': typeof AuthenticatedAprobacionesRoute
+  '/asistencia': typeof AuthenticatedAsistenciaRoute
+  '/configuracion': typeof AuthenticatedConfiguracionRoute
+  '/indicadores': typeof AuthenticatedIndicadoresRoute
+  '/novedades': typeof AuthenticatedNovedadesRoute
+  '/panel': typeof AuthenticatedPanelRoute
+  '/permisos-institucionales': typeof AuthenticatedPermisosInstitucionalesRoute
+  '/permisos-personales': typeof AuthenticatedPermisosPersonalesRoute
+  '/personal': typeof AuthenticatedPersonalRoute
+  '/reportes': typeof AuthenticatedReportesRoute
+  '/vacaciones': typeof AuthenticatedVacacionesRoute
+  '/personal/$id': typeof AuthenticatedPersonalIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/aprobaciones': typeof AuthenticatedAprobacionesRoute
+  '/asistencia': typeof AuthenticatedAsistenciaRoute
+  '/configuracion': typeof AuthenticatedConfiguracionRoute
+  '/indicadores': typeof AuthenticatedIndicadoresRoute
+  '/novedades': typeof AuthenticatedNovedadesRoute
+  '/panel': typeof AuthenticatedPanelRoute
+  '/permisos-institucionales': typeof AuthenticatedPermisosInstitucionalesRoute
+  '/permisos-personales': typeof AuthenticatedPermisosPersonalesRoute
+  '/personal': typeof AuthenticatedPersonalRoute
+  '/reportes': typeof AuthenticatedReportesRoute
+  '/vacaciones': typeof AuthenticatedVacacionesRoute
+  '/personal/$id': typeof AuthenticatedPersonalIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/_authenticated/aprobaciones': typeof AuthenticatedAprobacionesRoute
+  '/_authenticated/asistencia': typeof AuthenticatedAsistenciaRoute
+  '/_authenticated/configuracion': typeof AuthenticatedConfiguracionRoute
+  '/_authenticated/indicadores': typeof AuthenticatedIndicadoresRoute
+  '/_authenticated/novedades': typeof AuthenticatedNovedadesRoute
+  '/_authenticated/panel': typeof AuthenticatedPanelRoute
+  '/_authenticated/permisos-institucionales': typeof AuthenticatedPermisosInstitucionalesRoute
+  '/_authenticated/permisos-personales': typeof AuthenticatedPermisosPersonalesRoute
+  '/_authenticated/personal': typeof AuthenticatedPersonalRoute
+  '/_authenticated/reportes': typeof AuthenticatedReportesRoute
+  '/_authenticated/vacaciones': typeof AuthenticatedVacacionesRoute
+  '/_authenticated/personal_/$id': typeof AuthenticatedPersonalIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/aprobaciones'
+    | '/asistencia'
+    | '/configuracion'
+    | '/indicadores'
+    | '/novedades'
+    | '/panel'
+    | '/permisos-institucionales'
+    | '/permisos-personales'
+    | '/personal'
+    | '/reportes'
+    | '/vacaciones'
+    | '/personal/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/aprobaciones'
+    | '/asistencia'
+    | '/configuracion'
+    | '/indicadores'
+    | '/novedades'
+    | '/panel'
+    | '/permisos-institucionales'
+    | '/permisos-personales'
+    | '/personal'
+    | '/reportes'
+    | '/vacaciones'
+    | '/personal/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/aprobaciones'
+    | '/_authenticated/asistencia'
+    | '/_authenticated/configuracion'
+    | '/_authenticated/indicadores'
+    | '/_authenticated/novedades'
+    | '/_authenticated/panel'
+    | '/_authenticated/permisos-institucionales'
+    | '/_authenticated/permisos-personales'
+    | '/_authenticated/personal'
+    | '/_authenticated/reportes'
+    | '/_authenticated/vacaciones'
+    | '/_authenticated/personal_/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +222,145 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/aprobaciones': {
+      id: '/_authenticated/aprobaciones'
+      path: '/aprobaciones'
+      fullPath: '/aprobaciones'
+      preLoaderRoute: typeof AuthenticatedAprobacionesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/asistencia': {
+      id: '/_authenticated/asistencia'
+      path: '/asistencia'
+      fullPath: '/asistencia'
+      preLoaderRoute: typeof AuthenticatedAsistenciaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/configuracion': {
+      id: '/_authenticated/configuracion'
+      path: '/configuracion'
+      fullPath: '/configuracion'
+      preLoaderRoute: typeof AuthenticatedConfiguracionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/indicadores': {
+      id: '/_authenticated/indicadores'
+      path: '/indicadores'
+      fullPath: '/indicadores'
+      preLoaderRoute: typeof AuthenticatedIndicadoresRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/novedades': {
+      id: '/_authenticated/novedades'
+      path: '/novedades'
+      fullPath: '/novedades'
+      preLoaderRoute: typeof AuthenticatedNovedadesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/panel': {
+      id: '/_authenticated/panel'
+      path: '/panel'
+      fullPath: '/panel'
+      preLoaderRoute: typeof AuthenticatedPanelRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/permisos-institucionales': {
+      id: '/_authenticated/permisos-institucionales'
+      path: '/permisos-institucionales'
+      fullPath: '/permisos-institucionales'
+      preLoaderRoute: typeof AuthenticatedPermisosInstitucionalesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/permisos-personales': {
+      id: '/_authenticated/permisos-personales'
+      path: '/permisos-personales'
+      fullPath: '/permisos-personales'
+      preLoaderRoute: typeof AuthenticatedPermisosPersonalesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/personal': {
+      id: '/_authenticated/personal'
+      path: '/personal'
+      fullPath: '/personal'
+      preLoaderRoute: typeof AuthenticatedPersonalRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/reportes': {
+      id: '/_authenticated/reportes'
+      path: '/reportes'
+      fullPath: '/reportes'
+      preLoaderRoute: typeof AuthenticatedReportesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/vacaciones': {
+      id: '/_authenticated/vacaciones'
+      path: '/vacaciones'
+      fullPath: '/vacaciones'
+      preLoaderRoute: typeof AuthenticatedVacacionesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/personal_/$id': {
+      id: '/_authenticated/personal_/$id'
+      path: '/personal/$id'
+      fullPath: '/personal/$id'
+      preLoaderRoute: typeof AuthenticatedPersonalIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAprobacionesRoute: typeof AuthenticatedAprobacionesRoute
+  AuthenticatedAsistenciaRoute: typeof AuthenticatedAsistenciaRoute
+  AuthenticatedConfiguracionRoute: typeof AuthenticatedConfiguracionRoute
+  AuthenticatedIndicadoresRoute: typeof AuthenticatedIndicadoresRoute
+  AuthenticatedNovedadesRoute: typeof AuthenticatedNovedadesRoute
+  AuthenticatedPanelRoute: typeof AuthenticatedPanelRoute
+  AuthenticatedPermisosInstitucionalesRoute: typeof AuthenticatedPermisosInstitucionalesRoute
+  AuthenticatedPermisosPersonalesRoute: typeof AuthenticatedPermisosPersonalesRoute
+  AuthenticatedPersonalRoute: typeof AuthenticatedPersonalRoute
+  AuthenticatedReportesRoute: typeof AuthenticatedReportesRoute
+  AuthenticatedVacacionesRoute: typeof AuthenticatedVacacionesRoute
+  AuthenticatedPersonalIdRoute: typeof AuthenticatedPersonalIdRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAprobacionesRoute: AuthenticatedAprobacionesRoute,
+  AuthenticatedAsistenciaRoute: AuthenticatedAsistenciaRoute,
+  AuthenticatedConfiguracionRoute: AuthenticatedConfiguracionRoute,
+  AuthenticatedIndicadoresRoute: AuthenticatedIndicadoresRoute,
+  AuthenticatedNovedadesRoute: AuthenticatedNovedadesRoute,
+  AuthenticatedPanelRoute: AuthenticatedPanelRoute,
+  AuthenticatedPermisosInstitucionalesRoute:
+    AuthenticatedPermisosInstitucionalesRoute,
+  AuthenticatedPermisosPersonalesRoute: AuthenticatedPermisosPersonalesRoute,
+  AuthenticatedPersonalRoute: AuthenticatedPersonalRoute,
+  AuthenticatedReportesRoute: AuthenticatedReportesRoute,
+  AuthenticatedVacacionesRoute: AuthenticatedVacacionesRoute,
+  AuthenticatedPersonalIdRoute: AuthenticatedPersonalIdRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
