@@ -45,7 +45,7 @@ function AuthPage() {
   };
 
   const google = async () => {
-    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/auth" });
+    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
     if (r.error) return toast.error("No se pudo ingresar con Google");
     if (r.redirected) return;
     navigate({ to: "/panel" });
