@@ -12,7 +12,11 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedAprobacionesRouteImport } from './routes/_authenticated/aprobaciones'
 import { Route as AuthenticatedAsistenciaRouteImport } from './routes/_authenticated/asistencia'
+import { Route as AuthenticatedIndicadoresRouteImport } from './routes/_authenticated/indicadores'
+import { Route as AuthenticatedNovedadesRouteImport } from './routes/_authenticated/novedades'
+import { Route as AuthenticatedPanelRouteImport } from './routes/_authenticated/panel'
 import { Route as AuthenticatedPermisosInstitucionalesRouteImport } from './routes/_authenticated/permisos-institucionales'
 import { Route as AuthenticatedPermisosPersonalesRouteImport } from './routes/_authenticated/permisos-personales'
 import { Route as AuthenticatedPersonalRouteImport } from './routes/_authenticated/personal'
@@ -33,9 +37,31 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAprobacionesRoute =
+  AuthenticatedAprobacionesRouteImport.update({
+    id: '/aprobaciones',
+    path: '/aprobaciones',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAsistenciaRoute = AuthenticatedAsistenciaRouteImport.update({
   id: '/asistencia',
   path: '/asistencia',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedIndicadoresRoute =
+  AuthenticatedIndicadoresRouteImport.update({
+    id: '/indicadores',
+    path: '/indicadores',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedNovedadesRoute = AuthenticatedNovedadesRouteImport.update({
+  id: '/novedades',
+  path: '/novedades',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPanelRoute = AuthenticatedPanelRouteImport.update({
+  id: '/panel',
+  path: '/panel',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedPermisosInstitucionalesRoute =
@@ -69,7 +95,11 @@ const AuthenticatedPersonalIdRoute = AuthenticatedPersonalIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/aprobaciones': typeof AuthenticatedAprobacionesRoute
   '/asistencia': typeof AuthenticatedAsistenciaRoute
+  '/indicadores': typeof AuthenticatedIndicadoresRoute
+  '/novedades': typeof AuthenticatedNovedadesRoute
+  '/panel': typeof AuthenticatedPanelRoute
   '/permisos-institucionales': typeof AuthenticatedPermisosInstitucionalesRoute
   '/permisos-personales': typeof AuthenticatedPermisosPersonalesRoute
   '/personal': typeof AuthenticatedPersonalRoute
@@ -79,7 +109,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/aprobaciones': typeof AuthenticatedAprobacionesRoute
   '/asistencia': typeof AuthenticatedAsistenciaRoute
+  '/indicadores': typeof AuthenticatedIndicadoresRoute
+  '/novedades': typeof AuthenticatedNovedadesRoute
+  '/panel': typeof AuthenticatedPanelRoute
   '/permisos-institucionales': typeof AuthenticatedPermisosInstitucionalesRoute
   '/permisos-personales': typeof AuthenticatedPermisosPersonalesRoute
   '/personal': typeof AuthenticatedPersonalRoute
@@ -91,7 +125,11 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_authenticated/aprobaciones': typeof AuthenticatedAprobacionesRoute
   '/_authenticated/asistencia': typeof AuthenticatedAsistenciaRoute
+  '/_authenticated/indicadores': typeof AuthenticatedIndicadoresRoute
+  '/_authenticated/novedades': typeof AuthenticatedNovedadesRoute
+  '/_authenticated/panel': typeof AuthenticatedPanelRoute
   '/_authenticated/permisos-institucionales': typeof AuthenticatedPermisosInstitucionalesRoute
   '/_authenticated/permisos-personales': typeof AuthenticatedPermisosPersonalesRoute
   '/_authenticated/personal': typeof AuthenticatedPersonalRoute
@@ -103,7 +141,11 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/aprobaciones'
     | '/asistencia'
+    | '/indicadores'
+    | '/novedades'
+    | '/panel'
     | '/permisos-institucionales'
     | '/permisos-personales'
     | '/personal'
@@ -113,7 +155,11 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/aprobaciones'
     | '/asistencia'
+    | '/indicadores'
+    | '/novedades'
+    | '/panel'
     | '/permisos-institucionales'
     | '/permisos-personales'
     | '/personal'
@@ -124,7 +170,11 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/_authenticated/aprobaciones'
     | '/_authenticated/asistencia'
+    | '/_authenticated/indicadores'
+    | '/_authenticated/novedades'
+    | '/_authenticated/panel'
     | '/_authenticated/permisos-institucionales'
     | '/_authenticated/permisos-personales'
     | '/_authenticated/personal'
@@ -161,11 +211,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/aprobaciones': {
+      id: '/_authenticated/aprobaciones'
+      path: '/aprobaciones'
+      fullPath: '/aprobaciones'
+      preLoaderRoute: typeof AuthenticatedAprobacionesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/asistencia': {
       id: '/_authenticated/asistencia'
       path: '/asistencia'
       fullPath: '/asistencia'
       preLoaderRoute: typeof AuthenticatedAsistenciaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/indicadores': {
+      id: '/_authenticated/indicadores'
+      path: '/indicadores'
+      fullPath: '/indicadores'
+      preLoaderRoute: typeof AuthenticatedIndicadoresRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/novedades': {
+      id: '/_authenticated/novedades'
+      path: '/novedades'
+      fullPath: '/novedades'
+      preLoaderRoute: typeof AuthenticatedNovedadesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/panel': {
+      id: '/_authenticated/panel'
+      path: '/panel'
+      fullPath: '/panel'
+      preLoaderRoute: typeof AuthenticatedPanelRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/permisos-institucionales': {
@@ -207,7 +285,11 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAprobacionesRoute: typeof AuthenticatedAprobacionesRoute
   AuthenticatedAsistenciaRoute: typeof AuthenticatedAsistenciaRoute
+  AuthenticatedIndicadoresRoute: typeof AuthenticatedIndicadoresRoute
+  AuthenticatedNovedadesRoute: typeof AuthenticatedNovedadesRoute
+  AuthenticatedPanelRoute: typeof AuthenticatedPanelRoute
   AuthenticatedPermisosInstitucionalesRoute: typeof AuthenticatedPermisosInstitucionalesRoute
   AuthenticatedPermisosPersonalesRoute: typeof AuthenticatedPermisosPersonalesRoute
   AuthenticatedPersonalRoute: typeof AuthenticatedPersonalRoute
@@ -216,7 +298,11 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAprobacionesRoute: AuthenticatedAprobacionesRoute,
   AuthenticatedAsistenciaRoute: AuthenticatedAsistenciaRoute,
+  AuthenticatedIndicadoresRoute: AuthenticatedIndicadoresRoute,
+  AuthenticatedNovedadesRoute: AuthenticatedNovedadesRoute,
+  AuthenticatedPanelRoute: AuthenticatedPanelRoute,
   AuthenticatedPermisosInstitucionalesRoute:
     AuthenticatedPermisosInstitucionalesRoute,
   AuthenticatedPermisosPersonalesRoute: AuthenticatedPermisosPersonalesRoute,
