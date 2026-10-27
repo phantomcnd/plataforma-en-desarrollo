@@ -12,9 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedAsistenciaRouteImport } from './routes/_authenticated/asistencia'
 import { Route as AuthenticatedPermisosInstitucionalesRouteImport } from './routes/_authenticated/permisos-institucionales'
 import { Route as AuthenticatedPermisosPersonalesRouteImport } from './routes/_authenticated/permisos-personales'
+import { Route as AuthenticatedPersonalRouteImport } from './routes/_authenticated/personal'
 import { Route as AuthenticatedVacacionesRouteImport } from './routes/_authenticated/vacaciones'
+import { Route as AuthenticatedPersonalIdRouteImport } from './routes/_authenticated/personal_.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -30,6 +33,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAsistenciaRoute = AuthenticatedAsistenciaRouteImport.update({
+  id: '/asistencia',
+  path: '/asistencia',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPermisosInstitucionalesRoute =
   AuthenticatedPermisosInstitucionalesRouteImport.update({
     id: '/permisos-institucionales',
@@ -42,58 +50,86 @@ const AuthenticatedPermisosPersonalesRoute =
     path: '/permisos-personales',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPersonalRoute = AuthenticatedPersonalRouteImport.update({
+  id: '/personal',
+  path: '/personal',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedVacacionesRoute = AuthenticatedVacacionesRouteImport.update({
   id: '/vacaciones',
   path: '/vacaciones',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPersonalIdRoute = AuthenticatedPersonalIdRouteImport.update({
+  id: '/personal_/$id',
+  path: '/personal/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/asistencia': typeof AuthenticatedAsistenciaRoute
   '/permisos-institucionales': typeof AuthenticatedPermisosInstitucionalesRoute
   '/permisos-personales': typeof AuthenticatedPermisosPersonalesRoute
+  '/personal': typeof AuthenticatedPersonalRoute
   '/vacaciones': typeof AuthenticatedVacacionesRoute
+  '/personal/$id': typeof AuthenticatedPersonalIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/asistencia': typeof AuthenticatedAsistenciaRoute
   '/permisos-institucionales': typeof AuthenticatedPermisosInstitucionalesRoute
   '/permisos-personales': typeof AuthenticatedPermisosPersonalesRoute
+  '/personal': typeof AuthenticatedPersonalRoute
   '/vacaciones': typeof AuthenticatedVacacionesRoute
+  '/personal/$id': typeof AuthenticatedPersonalIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_authenticated/asistencia': typeof AuthenticatedAsistenciaRoute
   '/_authenticated/permisos-institucionales': typeof AuthenticatedPermisosInstitucionalesRoute
   '/_authenticated/permisos-personales': typeof AuthenticatedPermisosPersonalesRoute
+  '/_authenticated/personal': typeof AuthenticatedPersonalRoute
   '/_authenticated/vacaciones': typeof AuthenticatedVacacionesRoute
+  '/_authenticated/personal_/$id': typeof AuthenticatedPersonalIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/auth'
+    | '/asistencia'
     | '/permisos-institucionales'
     | '/permisos-personales'
+    | '/personal'
     | '/vacaciones'
+    | '/personal/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
+    | '/asistencia'
     | '/permisos-institucionales'
     | '/permisos-personales'
+    | '/personal'
     | '/vacaciones'
+    | '/personal/$id'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/_authenticated/asistencia'
     | '/_authenticated/permisos-institucionales'
     | '/_authenticated/permisos-personales'
+    | '/_authenticated/personal'
     | '/_authenticated/vacaciones'
+    | '/_authenticated/personal_/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -125,6 +161,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/asistencia': {
+      id: '/_authenticated/asistencia'
+      path: '/asistencia'
+      fullPath: '/asistencia'
+      preLoaderRoute: typeof AuthenticatedAsistenciaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/permisos-institucionales': {
       id: '/_authenticated/permisos-institucionales'
       path: '/permisos-institucionales'
@@ -139,6 +182,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPermisosPersonalesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/personal': {
+      id: '/_authenticated/personal'
+      path: '/personal'
+      fullPath: '/personal'
+      preLoaderRoute: typeof AuthenticatedPersonalRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/vacaciones': {
       id: '/_authenticated/vacaciones'
       path: '/vacaciones'
@@ -146,20 +196,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVacacionesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/personal_/$id': {
+      id: '/_authenticated/personal_/$id'
+      path: '/personal/$id'
+      fullPath: '/personal/$id'
+      preLoaderRoute: typeof AuthenticatedPersonalIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAsistenciaRoute: typeof AuthenticatedAsistenciaRoute
   AuthenticatedPermisosInstitucionalesRoute: typeof AuthenticatedPermisosInstitucionalesRoute
   AuthenticatedPermisosPersonalesRoute: typeof AuthenticatedPermisosPersonalesRoute
+  AuthenticatedPersonalRoute: typeof AuthenticatedPersonalRoute
   AuthenticatedVacacionesRoute: typeof AuthenticatedVacacionesRoute
+  AuthenticatedPersonalIdRoute: typeof AuthenticatedPersonalIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAsistenciaRoute: AuthenticatedAsistenciaRoute,
   AuthenticatedPermisosInstitucionalesRoute:
     AuthenticatedPermisosInstitucionalesRoute,
   AuthenticatedPermisosPersonalesRoute: AuthenticatedPermisosPersonalesRoute,
+  AuthenticatedPersonalRoute: AuthenticatedPersonalRoute,
   AuthenticatedVacacionesRoute: AuthenticatedVacacionesRoute,
+  AuthenticatedPersonalIdRoute: AuthenticatedPersonalIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
