@@ -20,7 +20,7 @@ function Config() {
   const crear = async (e: React.FormEvent) => {
     e.preventDefault();
     const { error } = await supabase.from("horarios").insert({ ...f, tolerancia_min: Number(f.tolerancia_min) });
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     toast.success("Horario creado");
     inv();
   };

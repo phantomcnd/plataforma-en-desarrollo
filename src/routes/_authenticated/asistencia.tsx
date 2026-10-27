@@ -40,10 +40,10 @@ function AsistenciaPage() {
     e.preventDefault();
     if (!form) return;
     const { id, ...f } = form;
-    if (id && !f.observaciones.trim()) return toast.error("Toda corrección requiere una observación que la justifique");
+    if (id && !f.observaciones.trim()) return void toast.error("Toda corrección requiere una observación que la justifique");
     const p = { ...f, entrada_real: f.entrada_real || null, salida_real: f.salida_real || null, almuerzo_salida: f.almuerzo_salida || null, almuerzo_retorno: f.almuerzo_retorno || null };
     const r = id ? await supabase.from("asistencias").update({ ...p, corregido: true }).eq("id", id) : await supabase.from("asistencias").insert({ ...p, fuente: "manual" });
-    if (r.error) return toast.error(r.error.code === "23505" ? "Registro duplicado: ya existe un timbre para ese funcionario y fecha" : r.error.message);
+    if (r.error) return void toast.error(r.error.code === "23505" ? "Registro duplicado: ya existe un timbre para ese funcionario y fecha" : r.error.message);
     toast.success(id ? "Corrección registrada (se conserva el original en el historial)" : "Timbre registrado");
     setForm(null);
     inv();
@@ -55,18 +55,18 @@ function AsistenciaPage() {
     const vistos = new Set<string>();
     let dup = 0, err = 0;
     const filas = data.flatMap((d) => {
-      const id = porCodigo[(d.codigo ?? "").toLowerCase()];
-      if (!id || !d.fecha) { err++; return []; }
-      const k = id + d.fecha;
+      const id = porCodigo[(d["codigo"] ?? "").toLowerCase()];
+      if (!id || !d["fecha"]) { err++; return []; }
+      const k = id + d["fecha"];
       if (vistos.has(k)) { dup++; return []; }
       vistos.add(k);
-      return [{ empleado_id: id, fecha: d.fecha, entrada_real: d.entrada || null, salida_real: d.salida || null, fuente: "importacion", observaciones: d.observaciones || null }];
+      return [{ empleado_id: id, fecha: d["fecha"], entrada_real: d["entrada"] || null, salida_real: d["salida"] || null, fuente: "importacion", observaciones: d["observaciones"] || null }];
     });
     const existentes = new Set(rows.map((r) => r.empleado_id + r.fecha));
     const nuevas = filas.filter((f) => { if (existentes.has(f.empleado_id + f.fecha)) { dup++; return false; } return true; });
     if (nuevas.length) {
       const { error } = await supabase.from("asistencias").upsert(nuevas, { onConflict: "empleado_id,fecha", ignoreDuplicates: true });
-      if (error) return toast.error(error.message);
+      if (error) return void toast.error(error.message);
     }
     toast.success(`Importados: ${nuevas.length} · Duplicados omitidos: ${dup} · Filas con error: ${err}`);
     inv();

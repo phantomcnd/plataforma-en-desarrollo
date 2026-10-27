@@ -33,12 +33,12 @@ function AuthPage() {
     if (modo === "in") {
       const { error } = await supabase.auth.signInWithPassword({ email, password: pass });
       setCargando(false);
-      if (error) return toast.error("Credenciales incorrectas o correo sin confirmar");
+      if (error) return void toast.error("Credenciales incorrectas o correo sin confirmar");
       navigate({ to: "/panel" });
     } else {
       const { error } = await supabase.auth.signUp({ email, password: pass, options: { emailRedirectTo: window.location.origin + "/panel" } });
       setCargando(false);
-      if (error) return toast.error(error.message);
+      if (error) return void toast.error(error.message);
       toast.success("Revisa tu correo para confirmar la cuenta.");
       setModo("in");
     }
@@ -46,7 +46,7 @@ function AuthPage() {
 
   const google = async () => {
     const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
-    if (r.error) return toast.error("No se pudo ingresar con Google");
+    if (r.error) return void toast.error("No se pudo ingresar con Google");
     if (r.redirected) return;
     navigate({ to: "/panel" });
   };

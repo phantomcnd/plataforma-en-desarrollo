@@ -35,10 +35,10 @@ function Personal() {
     if (!edit) return;
     const { id, ...d } = edit;
     const dup = emps.find((e) => e.id !== id && (e.codigo === d.codigo || e.identificacion === d.identificacion));
-    if (dup) return toast.error(`Ya existe un funcionario con ese código o identificación (${dup.nombres})`);
+    if (dup) return void toast.error(`Ya existe un funcionario con ese código o identificación (${dup.nombres})`);
     const payload = { ...d, horario_id: d.horario_id || null, saldo_vacaciones: d.saldo_vacaciones === "" ? null : Number(d.saldo_vacaciones), updated_at: new Date().toISOString() };
     const r = id ? await supabase.from("empleados").update(payload).eq("id", id) : await supabase.from("empleados").insert(payload);
-    if (r.error) return toast.error(r.error.message);
+    if (r.error) return void toast.error(r.error.message);
     toast.success("Funcionario guardado");
     setEdit(null);
     inv();

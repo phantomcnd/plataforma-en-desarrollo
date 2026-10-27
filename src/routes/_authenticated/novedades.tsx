@@ -24,12 +24,12 @@ function Novedades() {
   const inv = useInvalidate();
   const empMap = Object.fromEntries(emps.map((e) => [e.id, e.nombres]));
   const [open, setOpen] = useState(false);
-  const [f, setF] = useState({ empleado_id: "", fecha: hoy(), tipo: TIPOS[0], descripcion: "", minutos: "480", justificada: false });
+  const [f, setF] = useState({ empleado_id: "", fecha: hoy(), tipo: TIPOS[0] ?? "Otro", descripcion: "", minutos: "480", justificada: false });
 
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault();
     const { error } = await supabase.from("novedades").insert({ ...f, minutos: Number(f.minutos) });
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     toast.success("Novedad registrada");
     setOpen(false);
     inv();
