@@ -260,6 +260,7 @@ export type Database = {
       solicitudes: {
         Row: {
           aprobador: string | null
+          archivo_path: string | null
           categoria: string | null
           con_cargo_vacaciones: boolean
           created_at: string | null
@@ -278,6 +279,7 @@ export type Database = {
         }
         Insert: {
           aprobador?: string | null
+          archivo_path?: string | null
           categoria?: string | null
           con_cargo_vacaciones?: boolean
           created_at?: string | null
@@ -296,6 +298,7 @@ export type Database = {
         }
         Update: {
           aprobador?: string | null
+          archivo_path?: string | null
           categoria?: string | null
           con_cargo_vacaciones?: boolean
           created_at?: string | null

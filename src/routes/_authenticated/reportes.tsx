@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { FileDown, Printer } from "lucide-react";
+import { FileDown, FileSpreadsheet, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Encabezado } from "@/components/sitap/ui";
@@ -30,9 +30,16 @@ function Reportes() {
     { t: "Nómina de personal", d: "Datos laborales (sin identificación)", f: () => emps.map((x) => ({ codigo: x.codigo, nombres: x.nombres, cargo: x.cargo, departamento: x.departamento, tipo: x.tipo_personal, ingreso: x.fecha_ingreso, estado: x.estado, correo: x.correo, jefe: x.jefe_inmediato, regimen: x.regimen, saldo_vacaciones: x.saldo_vacaciones })) },
   ];
 
+  const excel = async (titulo: string, filas: Record<string, unknown>[]) => {
+    const XLSX = await import("xlsx");
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filas), titulo.slice(0, 31));
+    XLSX.writeFile(wb, `${titulo.toLowerCase().replace(/\s+/g, "_")}_${desde}_${hasta}.xlsx`);
+  };
+
   return (
     <div>
-      <Encabezado titulo="Reportes y exportaciones" descripcion="Los archivos CSV se abren directamente en Excel.">
+      <Encabezado titulo="Reportes y exportaciones" descripcion="Descarga en Excel (.xlsx) o CSV, o imprime en PDF.">
         <Button variant="outline" onClick={() => window.print()}><Printer className="h-4 w-4" />Imprimir / PDF</Button>
       </Encabezado>
       <div className="mb-4 flex gap-2">
@@ -43,9 +50,9 @@ function Reportes() {
         {reportes.map((r) => (
           <div key={r.t} className="flex flex-col justify-between rounded-md border border-border border-t-4 border-t-primary bg-card p-4">
             <div><h3 className="text-xl font-semibold uppercase">{r.t}</h3><p className="text-sm text-muted-foreground">{r.d}</p></div>
-            <Button className="mt-4 w-fit" onClick={() => descargar(`${r.t.toLowerCase().replace(/\s+/g, "_")}_${desde}_${hasta}.csv`, toCSV(r.f()))}>
-              <FileDown className="h-4 w-4" />Descargar
-            </Button>
+            <div className="mt-4 flex gap-2"><Button variant="outline" onClick={() => excel(r.t, r.f())}><FileSpreadsheet className="h-4 w-4" />Excel</Button><Button onClick={() => descargar(`${r.t.toLowerCase().replace(/\s+/g, "_")}_${desde}_${hasta}.csv`, toCSV(r.f()))}>
+              <FileDown className="h-4 w-4" />CSV
+            </Button></div>
           </div>
         ))}
       </div>
