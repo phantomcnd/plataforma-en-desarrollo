@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Plus } from "lucide-react";
+import { Plus, Paperclip } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -103,7 +103,18 @@ export function AccionesSolicitud({ s }: { s: Solicitud }) {
     : s.estado === "aprobado_jefe" ? [b("aprobado", "Verificar TH", "default"), b("rechazado", "Rechazar", "destructive")]
     : s.estado === "aprobado" ? [b("cumplido", "Cumplido"), b("cancelado", "Cancelar")]
     : [];
-  return <div className="flex justify-end gap-1">{acciones}</div>;
+  const verArchivo = async () => {
+    if (!s.archivo_path) return;
+    const { data, error } = await supabase.storage.from("respaldos").createSignedUrl(s.archivo_path, 300);
+    if (error || !data) { toast.error("No se pudo abrir el archivo"); return; }
+    window.open(data.signedUrl, "_blank");
+  };
+  return (
+    <div className="flex justify-end gap-1">
+      {s.archivo_path && <Button size="sm" variant="ghost" onClick={verArchivo} title="Ver respaldo"><Paperclip className="h-4 w-4" /></Button>}
+      {acciones}
+    </div>
+  );
 }
 
 function NuevaSolicitud({ tipo }: { tipo: Tipo }) {
@@ -112,6 +123,7 @@ function NuevaSolicitud({ tipo }: { tipo: Tipo }) {
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({ empleado_id: "", inicio: "", fin: "", categoria: categorias[tipo][0] ?? "", motivo: "", documento: "", aprobador: "", con_cargo: false });
   const set = (k: string, v: string | boolean) => setF((p) => ({ ...p, [k]: v }));
+  const [archivo, setArchivo] = useState<File | null>(null);
   const esVac = tipo === "vacaciones";
   const dias = esVac && f.inicio && f.fin ? diasCalendario(f.inicio, f.fin) : 0;
   const minutos = !esVac && f.inicio && f.fin ? Math.max(0, Math.round((new Date(f.fin).getTime() - new Date(f.inicio).getTime()) / 60000)) : 0;
@@ -120,15 +132,24 @@ function NuevaSolicitud({ tipo }: { tipo: Tipo }) {
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (new Date(f.fin) < new Date(f.inicio)) { toast.error("La fecha de fin debe ser posterior al inicio"); return; }
+    if (archivo && archivo.size > 10 * 1024 * 1024) { toast.error("El archivo supera los 10 MB"); return; }
     if (esVac && emp?.saldo_vacaciones != null && dias > Number(emp.saldo_vacaciones)) toast.warning("Los días superan el saldo disponible; requiere revisión.");
+    let archivo_path: string | null = null;
+    if (archivo) {
+      const path = `${f.empleado_id}/${Date.now()}_${archivo.name.replace(/[^\w.-]/g, "_")}`;
+      const up = await supabase.storage.from("respaldos").upload(path, archivo);
+      if (up.error) { toast.error("No se pudo subir el archivo: " + up.error.message); return; }
+      archivo_path = path;
+    }
     const { error } = await supabase.from("solicitudes").insert({
       tipo, empleado_id: f.empleado_id,
       inicio: new Date(esVac ? f.inicio + "T00:00:00" : f.inicio).toISOString(),
       fin: new Date(esVac ? f.fin + "T23:59:00" : f.fin).toISOString(),
-      dias, minutos, categoria: f.categoria, motivo: f.motivo, documento: f.documento || null,
+      dias, minutos, categoria: f.categoria, motivo: f.motivo, documento: f.documento || null, archivo_path,
       aprobador: f.aprobador || emp?.jefe_inmediato || null, con_cargo_vacaciones: f.con_cargo,
     });
     if (error) { toast.error(error.message); return; }
+    setArchivo(null);
     toast.success("Solicitud registrada");
     setOpen(false);
     inv();
@@ -159,6 +180,7 @@ function NuevaSolicitud({ tipo }: { tipo: Tipo }) {
           </Campo>
           <Campo label="Motivo u observación"><Textarea value={f.motivo} onChange={(e) => set("motivo", e.target.value)} /></Campo>
           <Campo label="Documento de respaldo (referencia)"><Input value={f.documento} onChange={(e) => set("documento", e.target.value)} placeholder="Nº de oficio, certificado…" /></Campo>
+          <Campo label="Archivo de respaldo (PDF o imagen, máx. 10 MB)"><Input type="file" accept=".pdf,image/*" onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} /></Campo>
           <Campo label="Responsable de aprobación"><Input value={f.aprobador} onChange={(e) => set("aprobador", e.target.value)} placeholder={emp?.jefe_inmediato ?? ""} /></Campo>
           {tipo === "permiso_personal" && (
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.con_cargo} onChange={(e) => set("con_cargo", e.target.checked)} />Con cargo a vacaciones</label>
