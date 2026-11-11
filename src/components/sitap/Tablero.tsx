@@ -1,95 +1,63 @@
-import { useMemo, useState } from "react";
-import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Pie, PieChart, Cell, Legend } from "recharts";
-import { Input } from "@/components/ui/input";
-import { Kpi, selectCls } from "./ui";
-import { useAsistencias, useEmpleados, useSolicitudes, useNovedades, haceDias, hoy, estadoAsistenciaLabel } from "@/lib/sitap";
-import { calcularIndicadores } from "@/lib/indicadores";
-
-const colores = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
-
+import { useMemo, useState } from 'react';
+import { Link } from '@tanstack/react-router';
+import { Bar, BarChart, CartesianGrid, Line, ComposedChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Pie, PieChart, Cell, Area, AreaChart, Legend } from 'recharts';
+import { Users, Clock3, UserCheck, TrendingUp, Timer, Palmtree, ClipboardCheck, CalendarDays, ArrowRight, RefreshCw, Bell, FileSpreadsheet, FileDown, SlidersHorizontal, AlertCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Kpi, selectCls, Estado } from './ui';
+import { Agenda } from './Agenda';
+import { useAsistencias, useEmpleados, useSolicitudes, useNovedades, haceDias, hoy, estadoAsistenciaLabel, estadoSolicitudLabel, tipoSolicitudLabel, useInvalidate } from '@/lib/sitap';
+import { resumenDashboard } from '@/lib/dashboard';
+import { calcularIndicadores } from '@/lib/indicadores';
+import { exportarExcel, exportarPDF } from '@/lib/exportar';
+const colores = ['var(--electric)','var(--turquoise)','var(--success)','var(--orange)','var(--violet)'];
+const tooltipStyle = { background: 'var(--popover)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--foreground)', fontSize: 12 };
 export function Tablero({ completo }: { completo?: boolean }) {
   const [desde, setDesde] = useState(haceDias(30));
   const [hasta, setHasta] = useState(hoy());
-  const [dep, setDep] = useState("");
-  const [tipo, setTipo] = useState("");
-  const { data: rows = [] } = useAsistencias(desde, hasta);
-  const { data: emps = [] } = useEmpleados();
-  const { data: sols = [] } = useSolicitudes();
-  const { data: nov = [] } = useNovedades();
-  const empMap = useMemo(() => Object.fromEntries(emps.map((e) => [e.id, e])), [emps]);
-  const deps = [...new Set(emps.map((e) => e.departamento))];
-  const filt = rows.filter((r) => (!dep || empMap[r.empleado_id]?.departamento === dep) && (!tipo || empMap[r.empleado_id]?.tipo_personal === tipo));
-  const ind = calcularIndicadores(filt);
-
-  const porDep = deps.map((d) => {
-    const i = calcularIndicadores(filt.filter((r) => empMap[r.empleado_id]?.departamento === d));
-    return { nombre: d, ausentismo: i.tasaAusentismo, atrasos: i.atrasos };
-  });
-  const porDia = Object.entries(
-    filt.reduce<Record<string, number>>((a, r) => ((a[r.fecha] = (a[r.fecha] ?? 0) + r.min_atraso), a), {}),
-  ).sort().map(([f, m]) => ({ fecha: f.slice(5), minutos: m }));
-  const porEstado = Object.entries(filt.reduce<Record<string, number>>((a, r) => ((a[r.estado] = (a[r.estado] ?? 0) + 1), a), {})).map(([k, v]) => ({ name: estadoAsistenciaLabel[k], value: v }));
-  const topAtrasos = emps.map((e) => ({ e, i: calcularIndicadores(filt.filter((r) => r.empleado_id === e.id)) })).filter((x) => x.i.minutosAtraso > 0).sort((a, b) => b.i.minutosAtraso - a.i.minutosAtraso).slice(0, 5);
-  const pend = sols.filter((s) => ["pendiente", "aprobado_jefe"].includes(s.estado)).length;
-  const enVac = sols.filter((s) => s.tipo === "vacaciones" && ["aprobado", "cumplido"].includes(s.estado) && new Date(s.inicio) <= new Date() && new Date(s.fin) >= new Date()).length;
-
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
-        <Input type="date" className="w-40" value={desde} onChange={(e) => setDesde(e.target.value)} />
-        <Input type="date" className="w-40" value={hasta} onChange={(e) => setHasta(e.target.value)} />
-        <select className={selectCls + " w-52"} value={dep} onChange={(e) => setDep(e.target.value)}>
-          <option value="">Todos los departamentos</option>{deps.map((d) => <option key={d}>{d}</option>)}
-        </select>
-        <select className={selectCls + " w-44"} value={tipo} onChange={(e) => setTipo(e.target.value)}>
-          <option value="">Todo tipo de personal</option><option value="operativo">Operativo</option><option value="administrativo">Administrativo</option><option value="servicios">Servicios</option>
-        </select>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Kpi titulo="Tasa de ausentismo" valor={`${ind.tasaAusentismo}%`} detalle="Horas no trabajadas / horas programadas" acento />
-        <Kpi titulo="Cumplimiento de jornada" valor={`${ind.cumplimientoJornada}%`} />
-        <Kpi titulo="Índice de puntualidad" valor={`${ind.puntualidad}%`} detalle={`${ind.atrasos} registros con atraso`} />
-        <Kpi titulo="Horas no trabajadas" valor={ind.horasNoTrabajadas} detalle={`de ${ind.horasProgramadas} h programadas`} />
-        {!completo && <>
-          <Kpi titulo="Solicitudes pendientes" valor={pend} acento={pend > 0} />
-          <Kpi titulo="Personal en vacaciones hoy" valor={enVac} />
-          <Kpi titulo="Ausencias por verificar" valor={ind.ausencias} acento={ind.ausencias > 0} />
-          <Kpi titulo="Novedades pendientes" valor={nov.filter((n) => n.estado === "pendiente").length} />
-        </>}
-        {completo && <>
-          <Kpi titulo="Minutos de atraso" valor={ind.minutosAtraso} />
-          <Kpi titulo="Registros justificados" valor={ind.justificados} />
-          <Kpi titulo="Timbres incompletos" valor={ind.incompletos} />
-          <Kpi titulo="Ausencias por verificar" valor={ind.ausencias} acento />
-        </>}
-      </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Panel titulo="Ausentismo por departamento (%)">
-          <BarChart data={porDep}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="nombre" fontSize={11} /><YAxis fontSize={11} /><Tooltip /><Bar dataKey="ausentismo" fill="var(--chart-1)" radius={[3, 3, 0, 0]} /></BarChart>
-        </Panel>
-        <Panel titulo="Minutos de atraso por día">
-          <LineChart data={porDia}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="fecha" fontSize={11} /><YAxis fontSize={11} /><Tooltip /><Line dataKey="minutos" stroke="var(--chart-2)" strokeWidth={2} dot={false} /></LineChart>
-        </Panel>
-        <Panel titulo="Distribución por estado del registro">
-          <PieChart><Pie data={porEstado} dataKey="value" nameKey="name" innerRadius={50} outerRadius={90}>{porEstado.map((_, i) => <Cell key={i} fill={colores[i % 5]} />)}</Pie><Tooltip /><Legend /></PieChart>
-        </Panel>
-        <div className="rounded-md border border-border bg-card p-4">
-          <h3 className="mb-3 text-lg font-semibold uppercase">Mayor tiempo de atraso</h3>
-          <ul className="space-y-2">{topAtrasos.map(({ e, i }) => (
-            <li key={e.id} className="flex justify-between border-b border-border pb-1 text-sm"><span>{e.nombres} <span className="text-muted-foreground">· {e.departamento}</span></span><span className="font-semibold text-accent">{i.minutosAtraso} min</span></li>
-          ))}</ul>
-          <p className="mt-3 text-xs text-muted-foreground">Los indicadores son referenciales; no generan sanciones automáticas.</p>
-        </div>
-      </div>
+  const [dep, setDep] = useState(''); const [tipo,setTipo] = useState('');
+  const [periodo,setPeriodo] = useState('30');
+  const asis = useAsistencias(desde,hasta), empleados = useEmpleados(), solicitudes = useSolicitudes(), novedades = useNovedades();
+  const inv = useInvalidate();
+  const emps = empleados.data ?? [];
+  const d = useMemo(()=>resumenDashboard(asis.data??[],emps,solicitudes.data??[],novedades.data??[],desde,hasta,dep,tipo),[asis.data,emps,solicitudes.data,novedades.data,desde,hasta,dep,tipo]);
+  const empMap = Object.fromEntries(emps.map(e=>[e.id,e]));
+  const deps=[...new Set(emps.map(e=>e.departamento))];
+  const porDep=[...new Set(d.emps.map(e=>e.departamento))].map(nombre=>{const i=calcularIndicadores(d.asistencias.filter(r=>empMap[r.empleado_id]?.departamento===nombre));return {nombre, Puntualidad:i.puntualidad, Ausentismo:i.tasaAusentismo};});
+  const porDia=Object.entries(d.asistencias.reduce<Record<string,{ registros:number; minutos:number; normales:number }>>((a,r)=>{ const p=a[r.fecha]??{registros:0,minutos:0,normales:0};p.registros++;p.minutos+=r.min_atraso;if(r.estado==='normal'||r.estado==='justificado')p.normales++;a[r.fecha]=p;return a;},{})).sort().map(([fecha,v])=>({fecha:fecha.slice(5),Asistencia:v.registros,Puntuales:v.normales,Atrasos:v.minutos}));
+  const porEstado=Object.entries(d.asistencias.reduce<Record<string,number>>((a,r)=>{a[r.estado]=(a[r.estado]??0)+1;return a;},{})).map(([k,value])=>({name:estadoAsistenciaLabel[k]??k,value}));
+  const distribucion=[{name:'Vacaciones',value:d.sols.filter(s=>s.tipo==='vacaciones').length},{name:'Personales',value:d.sols.filter(s=>s.tipo==='permiso_personal').length},{name:'Institucionales',value:d.sols.filter(s=>s.tipo==='permiso_institucional').length}];
+  const top=d.emps.map(e=>({e,i:calcularIndicadores(d.asistencias.filter(r=>r.empleado_id===e.id))})).filter(x=>x.i.minutosAtraso>0).sort((a,b)=>b.i.minutosAtraso-a.i.minutosAtraso).slice(0,5);
+  const loading=asis.isPending||empleados.isPending||solicitudes.isPending||novedades.isPending;
+  const error=asis.error||empleados.error||solicitudes.error||novedades.error;
+  const filas=[{registros:d.ind.registros,puntualidad:d.ind.puntualidad,ausentismo:d.ind.tasaAusentismo,horas_trabajadas:d.horasTrabajadas,minutos_atraso:d.ind.minutosAtraso,permisos:d.permisos,vacaciones:d.vacaciones,pendientes:d.pendientes.length}];
+  const elegir=(value:string)=>{setPeriodo(value);if(value==='mes'){setDesde(hoy().slice(0,7)+'-01');setHasta(hoy());}else if(value==='30'){const date=new Date();date.setDate(date.getDate()-30);setDesde(date.toISOString().slice(0,10));setHasta(hoy());}else if(value==='historico'){setDesde('2000-01-01');setHasta(hoy());}};
+  return <div className="space-y-5">
+    <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2 text-xs text-muted-foreground"><span className="h-2 w-2 rounded-full bg-success" />Datos registrados · {loading?'Actualizando…':`${d.ind.registros} registros en el período`}</div><div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" onClick={()=>inv()} aria-label="Actualizar datos"><RefreshCw className={asis.isFetching?'animate-spin':''} />Actualizar</Button><Button variant="outline" size="sm" onClick={()=>exportarExcel('Indicadores SITAP',filas)}><FileSpreadsheet />Excel</Button><Button size="sm" onClick={()=>exportarPDF('Indicadores de Talento Humano',filas,`${desde} a ${hasta}`)}><FileDown />PDF</Button></div></div>
+    <div className="flex flex-wrap items-end gap-3 rounded-lg border border-border bg-card p-3 shadow-panel"><SlidersHorizontal className="mb-2 h-4 w-4 text-muted-foreground" /><label className="grid gap-1 text-xs text-muted-foreground">Período<select className={selectCls+' w-40'} value={periodo} onChange={e=>elegir(e.target.value)}><option value="mes">Este mes</option><option value="30">Últimos 30 días</option><option value="historico">Todo el historial</option><option value="custom">Personalizado</option></select></label><label className="grid gap-1 text-xs text-muted-foreground">Desde<Input aria-label="Desde" type="date" className="w-36" value={desde} max={hasta} onChange={e=>{setDesde(e.target.value);setPeriodo('custom');}} /></label><label className="grid gap-1 text-xs text-muted-foreground">Hasta<Input aria-label="Hasta" type="date" className="w-36" value={hasta} min={desde} onChange={e=>{setHasta(e.target.value);setPeriodo('custom');}} /></label><label className="grid gap-1 text-xs text-muted-foreground">Departamento<select aria-label="Departamento" className={selectCls+' w-48'} value={dep} onChange={e=>setDep(e.target.value)}><option value="">Todos los departamentos</option>{deps.map(x=><option key={x}>{x}</option>)}</select></label><label className="grid gap-1 text-xs text-muted-foreground">Personal<select className={selectCls+' w-40'} value={tipo} onChange={e=>setTipo(e.target.value)}><option value="">Todos los tipos</option><option value="operativo">Operativo</option><option value="administrativo">Administrativo</option><option value="servicios">Servicios</option></select></label></div>
+    {error && <div role="alert" className="flex items-center gap-2 text-destructive"><AlertCircle className="h-4 w-4" />No se pudieron cargar los datos. <Button variant="link" onClick={()=>inv()}>Reintentar</Button></div>}
+    {!loading&&!error&&!d.ind.registros && <div className="flex flex-wrap items-center justify-between gap-2 border-l-2 border-electric bg-electric/5 p-3 text-sm"><span>No hay timbres registrados en este período.</span><Button variant="link" size="sm" onClick={()=>elegir('historico')}>Ver todo el historial <ArrowRight /></Button></div>}
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <Kpi titulo="Personal activo" valor={d.emps.filter(e=>e.estado==='activo').length} detalle={`${d.emps.length} funcionarios registrados`} icon={Users} tono="electric" />
+      <Kpi titulo="Índice de puntualidad" valor={`${d.ind.puntualidad}%`} detalle={`${d.ind.atrasos} registros con atraso`} icon={UserCheck} tono="success" />
+      <Kpi titulo="Tasa de ausentismo" valor={`${d.ind.tasaAusentismo}%`} detalle={`${d.ind.horasNoTrabajadas} h no trabajadas`} icon={TrendingUp} tono="orange" />
+      <Kpi titulo="Horas trabajadas estimadas" valor={d.horasTrabajadas.toLocaleString('es-EC')} detalle={`de ${d.ind.horasProgramadas} h programadas`} icon={Clock3} tono="turquoise" />
+      <Kpi titulo="Minutos de atraso" valor={d.ind.minutosAtraso} detalle={`${d.ind.incompletos} timbres incompletos`} icon={Timer} tono="orange" />
+      <Kpi titulo="Permisos aprobados" valor={d.permisos} detalle="Personales e institucionales" icon={CalendarDays} tono="violet" />
+      <Kpi titulo="Vacaciones aprobadas" valor={d.vacaciones} detalle={`${d.enVacaciones} en vacaciones hoy (en el filtro)`} icon={Palmtree} tono="turquoise" />
+      <Kpi titulo="Solicitudes pendientes" valor={d.pendientes.length} detalle={`${d.nov.filter(n=>n.estado==='pendiente').length} novedades por revisar`} icon={ClipboardCheck} tono="electric" />
     </div>
-  );
+    <div className="grid gap-5 xl:grid-cols-3">
+      <Panel titulo="Asistencia y puntualidad" subtitulo="Registros diarios del período" className="xl:col-span-2" empty={!porDia.length}><AreaChart data={porDia}><defs><linearGradient id="asistenciaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--electric)" stopOpacity={0.22} /><stop offset="100%" stopColor="var(--electric)" stopOpacity={0.01} /></linearGradient></defs><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" /><XAxis dataKey="fecha" fontSize={11} axisLine={false} tickLine={false} /><YAxis fontSize={11} axisLine={false} tickLine={false} allowDecimals={false} /><Tooltip contentStyle={tooltipStyle} /><Legend iconType="circle" wrapperStyle={{fontSize:12}} /><Area isAnimationActive={false} type="monotone" dataKey="Asistencia" stroke="var(--electric)" fill="url(#asistenciaFill)" strokeWidth={3} /><Area isAnimationActive={false} type="monotone" dataKey="Puntuales" stroke="var(--turquoise)" fill="transparent" strokeWidth={2} /></AreaChart></Panel>
+      <Panel titulo="Estado de asistencia" subtitulo={`${d.ind.registros} registros analizados`} empty={!porEstado.length}><PieChart><Pie isAnimationActive={false} data={porEstado} dataKey="value" nameKey="name" innerRadius={62} outerRadius={90} paddingAngle={4} stroke="none">{porEstado.map((_,i)=><Cell key={i} fill={colores[i%5]} />)}</Pie><Tooltip contentStyle={tooltipStyle} /><Legend iconType="circle" wrapperStyle={{fontSize:11}} /></PieChart></Panel>
+      <Panel titulo="Comparativo por departamento" subtitulo="Puntualidad y ausentismo (%)" className="xl:col-span-2" empty={!d.ind.registros}><BarChart data={porDep}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" /><XAxis dataKey="nombre" fontSize={10} axisLine={false} tickLine={false} /><YAxis fontSize={11} axisLine={false} tickLine={false} /><Tooltip contentStyle={tooltipStyle} /><Legend iconType="circle" wrapperStyle={{fontSize:12}} /><Bar isAnimationActive={false} dataKey="Puntualidad" fill="var(--electric)" radius={[4,4,0,0]} maxBarSize={36} /><Bar isAnimationActive={false} dataKey="Ausentismo" fill="var(--orange)" radius={[4,4,0,0]} maxBarSize={36} /></BarChart></Panel>
+      <Panel titulo="Vacaciones y permisos" subtitulo="Distribución de solicitudes" empty={!d.sols.length}><PieChart><Pie isAnimationActive={false} data={distribucion} dataKey="value" outerRadius={88} paddingAngle={3} stroke="none">{distribucion.map((_,i)=><Cell key={i} fill={[colores[4],colores[1],colores[3]][i]} />)}</Pie><Tooltip contentStyle={tooltipStyle} /><Legend iconType="circle" wrapperStyle={{fontSize:11}} /></PieChart></Panel>
+      <div className="xl:col-span-2"><div className="mb-4 flex items-center justify-between"><h3 className="text-base font-bold">Solicitudes por revisar</h3><Button asChild variant="link" size="sm"><Link to="/aprobaciones">Ver todas <ArrowRight /></Link></Button></div><div className="overflow-x-auto rounded-lg border border-border bg-card"><table className="w-full text-left text-xs"><thead><tr className="text-muted-foreground"><th className="p-3">Funcionario</th><th className="p-3">Solicitud</th><th className="p-3">Fecha</th><th className="p-3">Estado</th></tr></thead><tbody>{d.pendientes.slice(0,5).map(s=><tr key={s.id} className="border-t border-border"><td className="px-3 font-semibold">{empMap[s.empleado_id]?.nombres}</td><td className="px-3">{tipoSolicitudLabel[s.tipo]}</td><td className="px-3">{new Date(s.inicio).toLocaleDateString('es-EC')}</td><td className="px-3"><Estado valor={s.estado} label={estadoSolicitudLabel[s.estado]} /></td></tr>)}{!d.pendientes.length&&<tr><td colSpan={4} className="p-8 text-center text-muted-foreground">No hay solicitudes pendientes en este período</td></tr>}</tbody></table></div><div className="mt-4 flex flex-wrap items-center gap-3 border-l-2 border-orange bg-orange/5 p-3"><Bell className="h-5 w-5 text-orange" /><span className="flex-1 text-xs">{d.ind.ausencias} ausencias por verificar · {d.ind.incompletos} timbres incompletos · {d.nov.filter(n=>n.estado==='pendiente').length} novedades pendientes</span><Button asChild size="sm" variant="ghost"><Link to="/asistencia">Revisar <ArrowRight /></Link></Button></div></div>
+      <Agenda sols={d.sols} nombre={id=>empMap[id]?.nombres??'Funcionario'} />
+    </div>
+    {completo&&<div className="grid gap-5 lg:grid-cols-2"><Panel titulo="Tendencia de atrasos" subtitulo="Minutos por día" empty={!porDia.length}><ComposedChart data={porDia}><CartesianGrid vertical={false} stroke="var(--border)" /><XAxis dataKey="fecha" fontSize={11} /><YAxis fontSize={11} /><Tooltip contentStyle={tooltipStyle} /><Bar isAnimationActive={false} dataKey="Atrasos" fill="var(--orange)" radius={[4,4,0,0]} /><Line dataKey="Atrasos" type="monotone" stroke="var(--violet)" strokeWidth={2} /></ComposedChart></Panel><section><h3 className="mb-4 font-bold">Mayor tiempo de atraso</h3>{top.map(({e,i})=><div key={e.id} className="flex items-center justify-between border-b border-border py-3 text-sm"><span>{e.nombres}<span className="block text-xs text-muted-foreground">{e.departamento}</span></span><span className="font-bold text-orange">{i.minutosAtraso} min</span></div>)}{!top.length&&<p className="text-sm text-muted-foreground">Sin atrasos registrados</p>}<p className="mt-4 text-xs text-muted-foreground">Indicadores referenciales. No generan sanciones automáticas.</p></section></div>}
+  </div>;
 }
-
-function Panel({ titulo, children }: { titulo: string; children: React.ReactElement }) {
-  return (
-    <div className="rounded-md border border-border bg-card p-4">
-      <h3 className="mb-3 text-lg font-semibold uppercase">{titulo}</h3>
-      <div className="h-64"><ResponsiveContainer>{children}</ResponsiveContainer></div>
-    </div>
-  );
+function Panel({titulo,subtitulo,children,className='',empty=false}:{titulo:string;subtitulo:string;children:React.ReactElement;className?:string;empty?:boolean}) {
+  return <section className={'min-w-0 '+className}><div className="mb-3"><h3 className="text-base font-bold">{titulo}</h3><p className="mt-1 text-xs text-muted-foreground">{subtitulo}</p></div><div className="h-64 rounded-lg border border-border bg-card p-3 shadow-panel">{empty?<div className="flex h-full items-center justify-center text-xs text-muted-foreground">Sin datos en el período seleccionado</div>:<ResponsiveContainer width="100%" height="100%">{children}</ResponsiveContainer>}</div></section>;
 }

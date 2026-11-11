@@ -80,20 +80,25 @@ export function toCSV(rows: Record<string, unknown>[]): string {
   if (!rows.length) return "";
   const cols = Object.keys(rows[0] ?? {});
   const esc = (v: unknown) => {
-    const s = v == null ? "" : String(v);
+    const raw = v == null ? "" : String(v);
+    const s = /^[=+@-]/.test(raw) ? "'" + raw : raw;
     return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   return [cols.join(","), ...rows.map((r) => cols.map((c) => esc(r[c])).join(","))].join("\n");
 }
 
 export function parseCSV(text: string): Record<string, string>[] {
-  const lines = text.replace(/\r/g, "").split("\n").filter((l) => l.trim());
-  if (!lines.length) return [];
-  const first = lines[0] ?? "";
-  const sep = first.includes(";") ? ";" : ",";
-  const head = first.split(sep).map((h) => h.trim().toLowerCase());
-  return lines.slice(1).map((l) => {
-    const v = l.split(sep);
-    return Object.fromEntries(head.map((h, i) => [h, (v[i] ?? "").trim()]));
-  });
+  const clean = text.replace(/^\uFEFF/, "");
+  const sep = (clean.split("\n")[0] ?? "").includes(";") ? ";" : ",";
+  const rows: string[][] = []; let row: string[] = []; let value = ""; let quoted = false;
+  for (let i=0; i<clean.length; i++) {
+    const c = clean[i];
+    if (c === '"') { if (quoted && clean[i+1] === '"') { value += '"'; i++; } else quoted = !quoted; }
+    else if (c === sep && !quoted) { row.push(value.trim()); value=""; }
+    else if (c === "\n" && !quoted) { row.push(value.trim()); if (row.some(Boolean)) rows.push(row); row=[]; value=""; }
+    else if (c !== "\r") value += c;
+  }
+  row.push(value.trim()); if (row.some(Boolean)) rows.push(row);
+  const head = (rows.shift() ?? []).map(h=>h.toLowerCase());
+  return rows.map(r=>Object.fromEntries(head.map((h,i)=>[h,r[i]??""])));
 }

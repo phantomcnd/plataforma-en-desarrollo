@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep HR calculations and approval enforcement in PostgreSQL triggers; dashboards aggregate RLS-visible records without synthetic data.
+- Link employee records to accounts explicitly through HR-managed UUIDs; roles live only in protected user_roles and privileged account changes use authenticated database functions.
+- Share semantic multicolor tokens and reusable dashboard/calendar/export components across existing modules to preserve their workflows.

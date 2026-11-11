@@ -9,7 +9,7 @@ import { estadoAsistenciaLabel, estadoSolicitudLabel, tipoSolicitudLabel, fmtFec
 import { calcularIndicadores } from "@/lib/indicadores";
 
 export const Route = createFileRoute("/_authenticated/personal_/$id")({
-  head: () => ({ meta: [{ title: "Expediente digital – SITAP" }, { name: "description", content: "Historial del funcionario." }] }),
+  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { title: "Expediente digital – SITAP" }, { name: "description", content: "Historial del funcionario." }, { property: "og:title", content: "Expediente digital – SITAP" }, { property: "og:description", content: "Historial del funcionario." }] }),
   component: Expediente,
 });
 

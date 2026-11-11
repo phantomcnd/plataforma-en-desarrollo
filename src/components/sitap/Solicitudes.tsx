@@ -9,6 +9,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Encabezado, Estado, Tabla, Campo, selectCls, Kpi } from "./ui";
 import { useEmpleados, useSolicitudes, useInvalidate, estadoSolicitudLabel, fmtFecha, fmtFechaHora, type Solicitud } from "@/lib/sitap";
+import { Agenda } from "./Agenda";
+import { useAccess, accionesPermitidas } from "@/lib/access";
+import { intersecta } from "@/lib/dashboard";
 import { diasCalendario } from "@/lib/indicadores";
 
 type Tipo = "vacaciones" | "permiso_personal" | "permiso_institucional";
@@ -24,11 +27,13 @@ export function SolicitudesPage({ tipo, titulo, descripcion }: { tipo: Tipo; tit
   const { data: emps = [] } = useEmpleados();
   const [filtro, setFiltro] = useState("");
   const [dep, setDep] = useState("");
+  const [desde, setDesde] = useState("");
+  const [hasta, setHasta] = useState("");
   const empMap = useMemo(() => Object.fromEntries(emps.map((e) => [e.id, e])), [emps]);
   const deps = [...new Set(emps.map((e) => e.departamento))];
-  const lista = sols.filter((s) => (!filtro || s.estado === filtro) && (!dep || empMap[s.empleado_id]?.departamento === dep));
-  const pend = sols.filter((s) => s.estado === "pendiente" || s.estado === "aprobado_jefe").length;
-  const proximas = sols.filter((s) => s.estado === "aprobado" && new Date(s.inicio) > new Date() && new Date(s.inicio).getTime() - Date.now() < 15 * 86400000).length;
+  const lista = sols.filter((s) => (!filtro || s.estado === filtro) && (!dep || empMap[s.empleado_id]?.departamento === dep) && intersecta(s.inicio, s.fin, desde || "2000-01-01", hasta || "2099-12-31"));
+  const pend = lista.filter((s) => s.estado === "pendiente" || s.estado === "aprobado_jefe").length;
+  const proximas = lista.filter((s) => s.estado === "aprobado" && new Date(s.inicio) > new Date() && new Date(s.inicio).getTime() - Date.now() < 15 * 86400000).length;
 
   return (
     <div>
@@ -45,6 +50,8 @@ export function SolicitudesPage({ tipo, titulo, descripcion }: { tipo: Tipo; tit
         } />
       </div>
       <div className="mb-3 flex flex-wrap gap-2">
+        <Input aria-label="Desde" type="date" className="w-40" value={desde} onChange={e=>setDesde(e.target.value)} />
+        <Input aria-label="Hasta" type="date" className="w-40" value={hasta} onChange={e=>setHasta(e.target.value)} />
         <select className={selectCls + " w-48"} value={filtro} onChange={(e) => setFiltro(e.target.value)}>
           <option value="">Todos los estados</option>
           {Object.entries(estadoSolicitudLabel).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -54,7 +61,7 @@ export function SolicitudesPage({ tipo, titulo, descripcion }: { tipo: Tipo; tit
           {deps.map((d) => <option key={d}>{d}</option>)}
         </select>
       </div>
-      {tipo === "vacaciones" && <CalendarioVacaciones sols={lista} nombre={(id) => empMap[id]?.nombres ?? ""} />}
+      <div className="mb-6 max-w-xl"><Agenda sols={lista} nombre={(id) => empMap[id]?.nombres ?? ""} /></div>
       <Tabla>
         <Table>
           <TableHeader>
@@ -89,25 +96,28 @@ export function SolicitudesPage({ tipo, titulo, descripcion }: { tipo: Tipo; tit
 
 export function AccionesSolicitud({ s }: { s: Solicitud }) {
   const inv = useInvalidate();
+  const { data: access } = useAccess();
+  const [busy, setBusy] = useState(false);
   const cambiar = async (estado: string) => {
-    const { error } = await supabase.from("solicitudes").update({ estado }).eq("id", s.id);
+    if (busy) return;
+    setBusy(true);
+    const { data, error } = await supabase.from("solicitudes").update({ estado }).eq("id", s.id).eq("estado", s.estado).select("id");
+    setBusy(false);
+    if (!error && !data?.length) { toast.error("La solicitud cambió. Actualice los datos."); inv(); return; }
     if (error) { toast.error(error.message); return; }
     toast.success(`Solicitud: ${estadoSolicitudLabel[estado]}`);
     inv();
   };
   const b = (e: string, l: string, v: "default" | "outline" | "destructive" = "outline") => (
-    <Button key={e} size="sm" variant={v} onClick={() => cambiar(e)}>{l}</Button>
+    <Button key={e} size="sm" variant={v} disabled={busy} onClick={() => cambiar(e)}>{l}</Button>
   );
-  const acciones =
-    s.estado === "pendiente" || s.estado === "correccion" ? [b("aprobado_jefe", "Aprobar jefe", "default"), b("correccion", "Corregir"), b("rechazado", "Rechazar", "destructive")]
-    : s.estado === "aprobado_jefe" ? [b("aprobado", "Verificar TH", "default"), b("rechazado", "Rechazar", "destructive")]
-    : s.estado === "aprobado" ? [b("cumplido", "Cumplido"), b("cancelado", "Cancelar")]
-    : [];
+  const labels: Record<string,string> = { aprobado_jefe: "Aprobar jefe", correccion: "Corregir", rechazado: "Rechazar", aprobado: "Verificar TH", cumplido: "Cumplido", cancelado: "Cancelar" };
+  const acciones = access ? accionesPermitidas(access.rol, s.estado).map(e => b(e, labels[e] ?? e, e === "rechazado" ? "destructive" : e.startsWith("aprobado") ? "default" : "outline")) : [];
   const verArchivo = async () => {
     if (!s.archivo_path) return;
     const { data, error } = await supabase.storage.from("respaldos").createSignedUrl(s.archivo_path, 300);
     if (error || !data) { toast.error("No se pudo abrir el archivo"); return; }
-    window.open(data.signedUrl, "_blank");
+    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
   };
   return (
     <div className="flex justify-end gap-1">
@@ -124,6 +134,7 @@ function NuevaSolicitud({ tipo }: { tipo: Tipo }) {
   const [f, setF] = useState({ empleado_id: "", inicio: "", fin: "", categoria: categorias[tipo][0] ?? "", motivo: "", documento: "", aprobador: "", con_cargo: false });
   const set = (k: string, v: string | boolean) => setF((p) => ({ ...p, [k]: v }));
   const [archivo, setArchivo] = useState<File | null>(null);
+  const [guardando, setGuardando] = useState(false);
   const esVac = tipo === "vacaciones";
   const dias = esVac && f.inicio && f.fin ? diasCalendario(f.inicio, f.fin) : 0;
   const minutos = !esVac && f.inicio && f.fin ? Math.max(0, Math.round((new Date(f.fin).getTime() - new Date(f.inicio).getTime()) / 60000)) : 0;
@@ -132,13 +143,16 @@ function NuevaSolicitud({ tipo }: { tipo: Tipo }) {
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (new Date(f.fin) < new Date(f.inicio)) { toast.error("La fecha de fin debe ser posterior al inicio"); return; }
+    if (archivo && archivo.type !== "application/pdf" && !archivo.type.startsWith("image/")) { toast.error("Adjunte un PDF o una imagen"); return; }
     if (archivo && archivo.size > 10 * 1024 * 1024) { toast.error("El archivo supera los 10 MB"); return; }
     if (esVac && emp?.saldo_vacaciones != null && dias > Number(emp.saldo_vacaciones)) toast.warning("Los días superan el saldo disponible; requiere revisión.");
+    if (guardando) return;
+    setGuardando(true);
     let archivo_path: string | null = null;
     if (archivo) {
       const path = `${f.empleado_id}/${Date.now()}_${archivo.name.replace(/[^\w.-]/g, "_")}`;
       const up = await supabase.storage.from("respaldos").upload(path, archivo);
-      if (up.error) { toast.error("No se pudo subir el archivo: " + up.error.message); return; }
+      if (up.error) { setGuardando(false); toast.error("No se pudo subir el archivo: " + up.error.message); return; }
       archivo_path = path;
     }
     const { error } = await supabase.from("solicitudes").insert({
@@ -148,7 +162,9 @@ function NuevaSolicitud({ tipo }: { tipo: Tipo }) {
       dias, minutos, categoria: f.categoria, motivo: f.motivo, documento: f.documento || null, archivo_path,
       aprobador: f.aprobador || emp?.jefe_inmediato || null, con_cargo_vacaciones: f.con_cargo,
     });
-    if (error) { toast.error(error.message); return; }
+    setGuardando(false);
+    if (error) { if (archivo_path) await supabase.storage.from("respaldos").remove([archivo_path]); toast.error(error.message); return; }
+    setF({ empleado_id: "", inicio: "", fin: "", categoria: categorias[tipo][0] ?? "", motivo: "", documento: "", aprobador: "", con_cargo: false });
     setArchivo(null);
     toast.success("Solicitud registrada");
     setOpen(false);
@@ -185,46 +201,9 @@ function NuevaSolicitud({ tipo }: { tipo: Tipo }) {
           {tipo === "permiso_personal" && (
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.con_cargo} onChange={(e) => set("con_cargo", e.target.checked)} />Con cargo a vacaciones</label>
           )}
-          <Button>Guardar</Button>
+          <Button disabled={guardando}>{guardando ? "Guardando…" : "Guardar"}</Button>
         </form>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function CalendarioVacaciones({ sols, nombre }: { sols: Solicitud[]; nombre: (id: string) => string }) {
-  const [mes, setMes] = useState(() => new Date().toISOString().slice(0, 7));
-  const [y = 2026, m = 1] = mes.split("-").map(Number);
-  const nDias = new Date(y, m, 0).getDate();
-  const activas = sols.filter((s) => !["rechazado", "cancelado"].includes(s.estado));
-  const filas = [...new Set(activas.map((s) => s.empleado_id))];
-  const enDia = (id: string, d: number) => {
-    const t = new Date(y, m - 1, d, 12).getTime();
-    return activas.find((s) => s.empleado_id === id && new Date(s.inicio).getTime() <= t && new Date(s.fin).getTime() >= t - 12 * 3600000);
-  };
-  return (
-    <div className="mb-4 rounded-md border border-border bg-card p-3">
-      <div className="mb-2 flex items-center justify-between">
-        <h3 className="text-lg font-semibold uppercase">Calendario de vacaciones</h3>
-        <Input type="month" className="w-44" value={mes} onChange={(e) => setMes(e.target.value)} />
-      </div>
-      <div className="overflow-x-auto">
-        <table className="text-xs">
-          <thead><tr><th className="min-w-40 text-left" />{Array.from({ length: nDias }, (_, i) => <th key={i} className="w-6 text-center font-normal text-muted-foreground">{i + 1}</th>)}</tr></thead>
-          <tbody>
-            {filas.map((id) => (
-              <tr key={id}>
-                <td className="pr-2 py-0.5">{nombre(id)}</td>
-                {Array.from({ length: nDias }, (_, i) => {
-                  const s = enDia(id, i + 1);
-                  return <td key={i} className="p-0.5"><div className={"h-4 rounded-sm " + (!s ? "bg-muted" : s.estado === "pendiente" || s.estado === "aprobado_jefe" ? "bg-warning" : "bg-primary")} /></td>;
-                })}
-              </tr>
-            ))}
-            {!filas.length && <tr><td className="py-3 text-muted-foreground">Sin vacaciones en el filtro</td></tr>}
-          </tbody>
-        </table>
-      </div>
-    </div>
   );
 }

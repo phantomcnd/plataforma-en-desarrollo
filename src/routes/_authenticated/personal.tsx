@@ -8,10 +8,11 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Encabezado, Estado, Tabla, Campo, selectCls } from "@/components/sitap/ui";
+import { useAccess } from "@/lib/access";
 import { useEmpleados, useHorarios, useInvalidate, fmtFecha, type Empleado } from "@/lib/sitap";
 
 export const Route = createFileRoute("/_authenticated/personal")({
-  head: () => ({ meta: [{ title: "Gestión del personal – SITAP" }, { name: "description", content: "Registro y expediente de funcionarios." }] }),
+  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { title: "Gestión del personal – SITAP" }, { name: "description", content: "Registro y expediente de funcionarios." }, { property: "og:title", content: "Gestión del personal – SITAP" }, { property: "og:description", content: "Registro y expediente de funcionarios." }] }),
   component: Personal,
 });
 
@@ -21,11 +22,14 @@ function Personal() {
   const { data: emps = [] } = useEmpleados();
   const { data: hors = [] } = useHorarios();
   const inv = useInvalidate();
+  const { data: access } = useAccess();
+  const [dep,setDep] = useState("");
+  const [estado,setEstado] = useState("");
   const [q, setQ] = useState("");
   const [verId, setVerId] = useState(false);
   const [edit, setEdit] = useState<null | (typeof vacio & { id?: string })>(null);
   const horMap = Object.fromEntries(hors.map((h) => [h.id, h.nombre]));
-  const lista = emps.filter((e) => (e.nombres + e.codigo + e.departamento + e.cargo).toLowerCase().includes(q.toLowerCase()));
+  const lista = emps.filter((e) => (e.nombres + e.codigo + e.departamento + e.cargo).toLowerCase().includes(q.toLowerCase()) && (!dep || e.departamento===dep) && (!estado || e.estado===estado));
 
   const abrir = (e?: Empleado) =>
     setEdit(e ? { ...vacio, ...Object.fromEntries(Object.entries(e).map(([k, v]) => [k, v ?? ""])) } as typeof vacio & { id: string } : { ...vacio });
@@ -44,7 +48,8 @@ function Personal() {
     inv();
   };
   const toggle = async (e: Empleado) => {
-    await supabase.from("empleados").update({ estado: e.estado === "activo" ? "inactivo" : "activo" }).eq("id", e.id);
+    const {error} = await supabase.from("empleados").update({ estado: e.estado === "activo" ? "inactivo" : "activo" }).eq("id", e.id);
+    if(error) return void toast.error(error.message);
     inv();
   };
   const set = (k: string, v: string) => setEdit((p) => (p ? { ...p, [k]: v } : p));
@@ -54,9 +59,10 @@ function Personal() {
     <div>
       <Encabezado titulo="Gestión del personal" descripcion={`${emps.filter((e) => e.estado === "activo").length} funcionarios activos`}>
         <Button variant="outline" onClick={() => setVerId(!verId)}>{verId ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}Identificación</Button>
-        <Button onClick={() => abrir()}><Plus className="h-4 w-4" />Nuevo funcionario</Button>
+        {access?.esTH && <Button onClick={() => abrir()}><Plus className="h-4 w-4" />Nuevo funcionario</Button>}
       </Encabezado>
       <Input className="mb-3 max-w-sm" placeholder="Buscar por nombre, código, cargo o departamento…" value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="mb-4 flex flex-wrap gap-2"><select aria-label="Departamento" className={selectCls+" w-52"} value={dep} onChange={e=>setDep(e.target.value)}><option value="">Todos los departamentos</option>{[...new Set(emps.map(e=>e.departamento))].map(d=><option key={d}>{d}</option>)}</select><select className={selectCls+" w-40"} value={estado} onChange={e=>setEstado(e.target.value)}><option value="">Todos los estados</option><option value="activo">Activos</option><option value="inactivo">Inactivos</option></select></div>
       <Tabla>
         <Table>
           <TableHeader><TableRow>
@@ -73,8 +79,8 @@ function Personal() {
                 <TableCell className="capitalize">{e.tipo_personal}</TableCell>
                 <TableCell className="text-xs">{e.horario_id ? horMap[e.horario_id] : "—"}</TableCell>
                 <TableCell>{fmtFecha(e.fecha_ingreso)}</TableCell>
-                <TableCell><button onClick={() => toggle(e)}><Estado valor={e.estado} label={e.estado === "activo" ? "Activo" : "Inactivo"} /></button></TableCell>
-                <TableCell><Button size="icon" variant="ghost" onClick={() => abrir(e)}><Pencil className="h-4 w-4" /></Button></TableCell>
+                <TableCell><Button variant="ghost" size="sm" disabled={!access?.esTH} onClick={() => toggle(e)}><Estado valor={e.estado} label={e.estado === "activo" ? "Activo" : "Inactivo"} /></Button></TableCell>
+                <TableCell>{access?.esTH && <Button size="icon" variant="ghost" title="Editar funcionario" onClick={() => abrir(e)}><Pencil className="h-4 w-4" /></Button>}</TableCell>
               </TableRow>
             ))}
           </TableBody>

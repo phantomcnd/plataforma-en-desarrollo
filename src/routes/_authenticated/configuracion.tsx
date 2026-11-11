@@ -5,15 +5,21 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Encabezado, Tabla, Campo } from "@/components/sitap/ui";
+import { useQuery } from "@tanstack/react-query";
+import { useAccess, rolLabel, type Rol } from "@/lib/access";
+import { useEmpleados } from "@/lib/sitap";
+import { Encabezado, Tabla, Campo, selectCls } from "@/components/sitap/ui";
 import { useHorarios, useInvalidate, hhmm } from "@/lib/sitap";
 
 export const Route = createFileRoute("/_authenticated/configuracion")({
-  head: () => ({ meta: [{ title: "Usuarios y configuración – SITAP" }, { name: "description", content: "Horarios, tolerancias y reglas de cálculo." }] }),
+  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { title: "Usuarios y configuración – SITAP" }, { name: "description", content: "Horarios, tolerancias y reglas de cálculo." }, { property: "og:title", content: "Usuarios y configuración – SITAP" }, { property: "og:description", content: "Horarios, tolerancias y reglas de cálculo." }] }),
   component: Config,
 });
 
 function Config() {
+  const { data: access, isPending } = useAccess();
+  const { data: emps = [] } = useEmpleados();
+  const { data: usuarios = [], refetch } = useQuery({ queryKey: ["usuarios-sitap"], enabled: !!access?.esTH, queryFn: async()=>{ const { data,error } = await supabase.rpc("listar_usuarios_sitap"); if(error) throw error; return data; } });
   const { data: hors = [] } = useHorarios();
   const inv = useInvalidate();
   const [f, setF] = useState({ nombre: "", regimen: "LOSEP", hora_entrada: "08:00", hora_salida: "17:00", tolerancia_min: "0" });
@@ -25,10 +31,15 @@ function Config() {
     inv();
   };
   const actualizar = async (id: string, tolerancia_min: number) => {
-    await supabase.from("horarios").update({ tolerancia_min }).eq("id", id);
+    if (!Number.isInteger(tolerancia_min) || tolerancia_min < 0) return void toast.error("Ingrese minutos enteros no negativos");
+    const { error } = await supabase.from("horarios").update({ tolerancia_min }).eq("id", id);
+    if(error) return void toast.error(error.message);
     toast.success("Tolerancia actualizada");
     inv();
   };
+  if (isPending) return <p>Cargando acceso…</p>;
+  if (!access?.esTH) return <p role="alert">Acceso reservado a Talento Humano.</p>;
+  const asignar = async (usuario: string, rol: Rol, empleado: string | null) => { const {error} = await supabase.rpc("asignar_usuario_sitap", { _usuario:usuario, _rol:rol, ...(empleado ? { _empleado:empleado } : {}) }); if(error) return void toast.error(error.message); toast.success("Acceso actualizado"); refetch(); inv(); };
   return (
     <div>
       <Encabezado titulo="Usuarios y configuración" descripcion="Horarios, tolerancias por régimen laboral y acceso." />
@@ -61,7 +72,8 @@ function Config() {
       </div>
       <div className="mt-6 rounded-md border border-border bg-card p-4 text-sm">
         <h2 className="mb-1 text-xl font-semibold uppercase">Usuarios</h2>
-        <p className="text-muted-foreground">Toda persona que crea una cuenta recibe el rol <b>Talento Humano</b> con acceso completo. Integración con reloj biométrico: <b>pendiente para fase posterior</b>.</p>
+        <p className="mb-3 text-muted-foreground">Las cuentas nuevas ingresan como funcionario sin datos hasta su vinculación. Los jefes revisan todas las solicitudes; Talento Humano realiza la verificación final.</p>
+        <Tabla><Table><TableHeader><TableRow><TableHead>Cuenta</TableHead><TableHead>Rol</TableHead><TableHead>Funcionario vinculado</TableHead></TableRow></TableHeader><TableBody>{usuarios.map(u=><TableRow key={u.usuario}><TableCell>{u.correo}</TableCell><TableCell><select aria-label={`Rol de ${u.correo}`} className={selectCls} value={u.rol} onChange={e=>asignar(u.usuario,e.target.value as Rol,u.empleado)}>{Object.entries(rolLabel).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></TableCell><TableCell><select aria-label={`Funcionario de ${u.correo}`} className={selectCls} value={u.empleado??""} onChange={e=>asignar(u.usuario,u.rol as Rol,e.target.value||null)}><option value="">Sin vinculación</option>{emps.map(e=><option key={e.id} value={e.id}>{e.nombres}</option>)}</select></TableCell></TableRow>)}</TableBody></Table></Tabla>
       </div>
     </div>
   );

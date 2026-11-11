@@ -1,8 +1,11 @@
 import { createFileRoute, redirect, Outlet, Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  LayoutDashboard, Users, Clock, Palmtree, UserRoundCheck, Building2, ClipboardList, CheckCheck, BarChart3, FileDown, Settings, LogOut, Flame,
+  LayoutDashboard, Users, Clock, Palmtree, UserRoundCheck, Building2, ClipboardList, CheckCheck, BarChart3, FileDown, Settings, LogOut, Flame, Bell,
 } from "lucide-react";
+import { useAccess, rolLabel } from "@/lib/access";
+import { Button } from "@/components/ui/button";
+import { useSolicitudes } from "@/lib/sitap";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarMenu, SidebarMenuButton, SidebarMenuItem,
@@ -35,6 +38,9 @@ const menu = [
 
 function Layout() {
   const { user } = Route.useRouteContext();
+  const { data: access } = useAccess();
+  const { data: solicitudes = [] } = useSolicitudes();
+  const pendientes = solicitudes.filter(s => ["pendiente", "aprobado_jefe", "correccion"].includes(s.estado)).length;
   const path = useRouterState({ select: (s) => s.location.pathname });
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -44,7 +50,6 @@ function Layout() {
     await supabase.auth.signOut();
     navigate({ to: "/auth", replace: true });
   };
-  const fecha = new Date().toLocaleDateString("es-EC", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
   return (
     <SidebarProvider>
@@ -56,16 +61,17 @@ function Layout() {
                 <Flame className="h-5 w-5" />
               </div>
               <div className="leading-tight group-data-[collapsible=icon]:hidden">
-                <p className="font-display text-xl font-bold text-sidebar-accent-foreground">SITAP</p>
-                <p className="text-[11px] text-sidebar-foreground/70">Talento Humano</p>
+                <p className="font-display text-2xl font-extrabold text-sidebar-accent-foreground">SITAP</p>
+                <p className="text-[11px] text-sidebar-foreground/70">Gestión institucional</p>
               </div>
             </div>
           </SidebarHeader>
           <SidebarContent>
+            <p className="px-5 pt-5 pb-2 text-[10px] font-bold uppercase text-sidebar-foreground/50 group-data-[collapsible=icon]:hidden">Espacio de trabajo</p>
             <SidebarGroup>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {menu.map((m) => (
+                  {menu.filter(m => m.to !== "/configuracion" || access?.esTH).map((m) => (
                     <SidebarMenuItem key={m.to}>
                       <SidebarMenuButton asChild isActive={path.startsWith(m.to)} tooltip={m.t}>
                         <Link to={m.to}>
@@ -91,18 +97,19 @@ function Layout() {
           </SidebarFooter>
         </Sidebar>
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b-2 border-accent bg-primary px-3 text-primary-foreground">
-            <SidebarTrigger className="hover:bg-sidebar-accent hover:text-primary-foreground" />
+          <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b border-border bg-card px-4 text-foreground">
+            <SidebarTrigger className="text-muted-foreground" />
             <div className="min-w-0 flex-1">
-              <p className="truncate font-display text-lg font-semibold uppercase">Cuerpo de Bomberos del Cantón Latacunga</p>
+              <p className="truncate text-xs font-semibold">Cuerpo de Bomberos del Cantón Latacunga</p>
             </div>
-            <p className="hidden text-sm capitalize opacity-80 md:block">{fecha}</p>
+            <Button asChild variant="ghost" size="icon" title={`${pendientes} solicitudes pendientes`}><Link to="/aprobaciones" className="relative"><Bell /><span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-orange" /></Link></Button>
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-primary text-primary-foreground text-xs font-bold">{user.email?.slice(0,2).toUpperCase()}</div>
             <div className="hidden text-right text-xs sm:block">
-              <p className="font-semibold">{user.email}</p>
-              <p className="opacity-70">Talento Humano</p>
+              <p className="max-w-40 truncate font-semibold">{user.email}</p>
+              <p className="text-muted-foreground">{access ? rolLabel[access.rol] : "Cargando…"}</p>
             </div>
           </header>
-          <main className="flex-1 p-4 md:p-6">
+          <main className="mx-auto w-full max-w-[1600px] flex-1 p-4 md:p-6 lg:p-8">
             <Outlet />
           </main>
         </div>

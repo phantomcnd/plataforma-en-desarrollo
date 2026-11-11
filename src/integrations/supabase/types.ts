@@ -100,6 +100,7 @@ export type Database = {
           saldo_vacaciones: number | null
           tipo_personal: string
           updated_at: string | null
+          usuario_id: string | null
         }
         Insert: {
           cargo: string
@@ -118,6 +119,7 @@ export type Database = {
           saldo_vacaciones?: number | null
           tipo_personal: string
           updated_at?: string | null
+          usuario_id?: string | null
         }
         Update: {
           cargo?: string
@@ -136,6 +138,7 @@ export type Database = {
           saldo_vacaciones?: number | null
           tipo_personal?: string
           updated_at?: string | null
+          usuario_id?: string | null
         }
         Relationships: [
           {
@@ -348,6 +351,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      asignar_usuario_sitap: {
+        Args: {
+          _empleado?: string
+          _rol: Database["public"]["Enums"]["app_role"]
+          _usuario: string
+        }
+        Returns: undefined
+      }
+      es_empleado_propio: { Args: { _empleado: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -355,9 +367,19 @@ export type Database = {
         }
         Returns: boolean
       }
+      listar_usuarios_sitap: {
+        Args: never
+        Returns: {
+          correo: string
+          empleado: string
+          nombre: string
+          rol: string
+          usuario: string
+        }[]
+      }
     }
     Enums: {
-      app_role: "talento_humano"
+      app_role: "talento_humano" | "jefe" | "funcionario"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -485,7 +507,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["talento_humano"],
+      app_role: ["talento_humano", "jefe", "funcionario"],
     },
   },
 } as const

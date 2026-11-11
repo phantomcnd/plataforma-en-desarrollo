@@ -24,3 +24,8 @@ describe("indicadores", () => {
     expect(parseCSV("codigo;fecha\nBCL-001;2026-01-01")[0]?.["codigo"]).toBe("BCL-001");
   });
 });
+
+describe('importación CSV', () => {
+  it('preserva comas dentro de observaciones entre comillas', () => expect(parseCSV('codigo,observaciones\nBCL-001,"Cita, revisión"')[0]?.['observaciones']).toBe('Cita, revisión'));
+  it('ignora el marcador BOM de Excel', () => expect(parseCSV('\ufeffcodigo;fecha\nBCL-001;2026-01-01')[0]?.['codigo']).toBe('BCL-001'));
+});

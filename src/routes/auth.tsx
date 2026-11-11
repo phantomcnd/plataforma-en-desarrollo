@@ -11,7 +11,7 @@ import { Campo } from "@/components/sitap/ui";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Ingresar – SITAP" },
+      { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { title: "Ingresar – SITAP" },
       { name: "description", content: "Acceso del personal de Talento Humano a SITAP." },
       { property: "og:title", content: "Ingresar – SITAP" },
       { property: "og:description", content: "Acceso del personal de Talento Humano a SITAP." },

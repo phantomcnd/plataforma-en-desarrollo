@@ -10,10 +10,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Encabezado, Estado, Tabla, Campo, selectCls, Kpi } from "@/components/sitap/ui";
 import { useAsistencias, useEmpleados, useInvalidate, estadoAsistenciaLabel, fmtFecha, hhmm, haceDias, hoy, type Asistencia } from "@/lib/sitap";
+import { useAccess } from "@/lib/access";
 import { parseCSV, calcularIndicadores } from "@/lib/indicadores";
 
 export const Route = createFileRoute("/_authenticated/asistencia")({
-  head: () => ({ meta: [{ title: "Asistencia y timbres – SITAP" }, { name: "description", content: "Registro, importación y control de timbres." }] }),
+  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { title: "Asistencia y timbres – SITAP" }, { name: "description", content: "Registro, importación y control de timbres." }, { property: "og:title", content: "Asistencia y timbres – SITAP" }, { property: "og:description", content: "Registro, importación y control de timbres." }] }),
   component: AsistenciaPage,
 });
 
@@ -22,6 +23,9 @@ type Form = { id?: string; empleado_id: string; fecha: string; entrada_real: str
 function AsistenciaPage() {
   const [desde, setDesde] = useState(haceDias(14));
   const [hasta, setHasta] = useState(hoy());
+  const { data: access } = useAccess();
+  const [dep, setDep] = useState("");
+  const [page, setPage] = useState(0);
   const [emp, setEmp] = useState("");
   const [est, setEst] = useState("");
   const { data: rows = [] } = useAsistencias(desde, hasta);
@@ -29,7 +33,7 @@ function AsistenciaPage() {
   const inv = useInvalidate();
   const [form, setForm] = useState<Form | null>(null);
   const empMap = useMemo(() => Object.fromEntries(emps.map((e) => [e.id, e])), [emps]);
-  const lista = rows.filter((r) => (!emp || r.empleado_id === emp) && (!est || r.estado === est));
+  const lista = rows.filter((r) => (!emp || r.empleado_id === emp) && (!est || r.estado === est) && (!dep || empMap[r.empleado_id]?.departamento === dep));
   const ind = calcularIndicadores(lista);
 
   const abrir = (r?: Asistencia) =>
@@ -76,16 +80,17 @@ function AsistenciaPage() {
   return (
     <div>
       <Encabezado titulo="Asistencia y timbres" descripcion="Cálculo automático de atrasos, salidas anticipadas y timbres faltantes según el horario asignado.">
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-input bg-background px-4 py-2 text-sm font-medium hover:bg-secondary">
+        {access?.esTH && <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-input bg-background px-4 py-2 text-sm font-medium hover:bg-secondary">
           <Upload className="h-4 w-4" />Importar CSV
           <input type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => e.target.files?.[0] && importar(e.target.files[0])} />
-        </label>
-        <Button onClick={() => abrir()}><Plus className="h-4 w-4" />Registrar timbre</Button>
+        </label>}
+        {access?.esTH && <Button onClick={() => abrir()}><Plus className="h-4 w-4" />Registrar timbre</Button>}
       </Encabezado>
       <p className="mb-3 text-xs text-muted-foreground">Formato CSV: <code>codigo,fecha,entrada,salida,observaciones</code> (fecha AAAA-MM-DD, horas HH:MM). La integración con reloj biométrico se habilitará en una fase posterior.</p>
       <div className="mb-3 flex flex-wrap gap-2">
         <Input type="date" className="w-40" value={desde} onChange={(e) => setDesde(e.target.value)} />
         <Input type="date" className="w-40" value={hasta} onChange={(e) => setHasta(e.target.value)} />
+        <select aria-label="Departamento" className={selectCls + " w-52"} value={dep} onChange={e=>{setDep(e.target.value);setPage(0);}}><option value="">Todos los departamentos</option>{[...new Set(emps.map(e=>e.departamento))].map(d=><option key={d}>{d}</option>)}</select>
         <select className={selectCls + " w-56"} value={emp} onChange={(e) => setEmp(e.target.value)}>
           <option value="">Todos los funcionarios</option>{emps.map((e) => <option key={e.id} value={e.id}>{e.nombres}</option>)}
         </select>
@@ -107,7 +112,7 @@ function AsistenciaPage() {
             <TableHead>No trab.</TableHead><TableHead>Fuente</TableHead><TableHead>Estado</TableHead><TableHead />
           </TableRow></TableHeader>
           <TableBody>
-            {lista.slice(0, 400).map((r) => (
+            {lista.slice(page*50, (page+1)*50).map((r) => (
               <TableRow key={r.id}>
                 <TableCell>{fmtFecha(r.fecha)}</TableCell>
                 <TableCell className="font-medium">{empMap[r.empleado_id]?.nombres}</TableCell>
@@ -117,13 +122,14 @@ function AsistenciaPage() {
                 <TableCell>{r.min_salida_anticipada}</TableCell><TableCell>{r.min_no_trabajados}</TableCell>
                 <TableCell className="text-xs capitalize">{r.fuente}{r.corregido && " · corregido"}</TableCell>
                 <TableCell><Estado valor={r.estado} label={estadoAsistenciaLabel[r.estado]} /></TableCell>
-                <TableCell><Button size="icon" variant="ghost" onClick={() => abrir(r)}><Pencil className="h-4 w-4" /></Button></TableCell>
+                <TableCell>{access?.esTH && <Button size="icon" variant="ghost" title="Corregir registro" onClick={() => abrir(r)}><Pencil className="h-4 w-4" /></Button>}</TableCell>
               </TableRow>
             ))}
             {!lista.length && <TableRow><TableCell colSpan={12} className="py-8 text-center text-muted-foreground">Sin registros</TableCell></TableRow>}
           </TableBody>
         </Table>
       </Tabla>
+      <div className="my-3 flex items-center justify-end gap-3 text-xs text-muted-foreground"><span>{lista.length} registros · Página {page+1}</span><Button variant="outline" size="sm" disabled={page===0} onClick={()=>setPage(page-1)}>Anterior</Button><Button variant="outline" size="sm" disabled={(page+1)*50>=lista.length} onClick={()=>setPage(page+1)}>Siguiente</Button></div>
       <Dialog open={!!form} onOpenChange={(o) => !o && setForm(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle>{form?.id ? "Corregir registro" : "Registrar timbre manual"}</DialogTitle></DialogHeader>
