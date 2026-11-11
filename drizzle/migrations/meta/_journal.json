@@ -50,6 +50,13 @@
       "when": 1794356751316,
       "tag": "0006_planificacion_y_control_vacaciones",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794357221371,
+      "tag": "0007_reemplazos_planificacion_vacaciones",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,5 @@
 # Mejora integral de SITAP
+- [x] Asignar múltiples reemplazos al registrar o editar planificación; verificar guardado, recarga, cambio de colaboradores y rechazo de autorreemplazo con sesión TH.
 - [x] Registrar planificación y alertas de cumplimiento de vacaciones (aviso 7 días antes, inicio vencido y confirmación pendiente).
 - [x] Controlar saldo disponible con reservas y tramitar anticipos con aprobación y descuento automático.
 - [x] Verificar 18 pruebas y flujo autenticado TH: planificación, bloqueo de exceso, anticipo, aprobación y cancelación; retirar registros temporales y restaurar saldo.

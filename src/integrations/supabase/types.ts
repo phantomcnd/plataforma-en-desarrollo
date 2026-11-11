@@ -270,6 +270,7 @@ export type Database = {
           id: string
           inicio: string
           observaciones: string | null
+          reemplazos: string[]
         }
         Insert: {
           created_at?: string
@@ -280,6 +281,7 @@ export type Database = {
           id?: string
           inicio: string
           observaciones?: string | null
+          reemplazos?: string[]
         }
         Update: {
           created_at?: string
@@ -290,6 +292,7 @@ export type Database = {
           id?: string
           inicio?: string
           observaciones?: string | null
+          reemplazos?: string[]
         }
         Relationships: [
           {
