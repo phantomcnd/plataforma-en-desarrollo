@@ -424,6 +424,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      importar_colaboradores_sitap: { Args: { _filas: Json }; Returns: Json }
       listar_usuarios_sitap: {
         Args: never
         Returns: {

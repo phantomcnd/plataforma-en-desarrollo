@@ -40,7 +40,14 @@ export const useEmpleados = () =>
   useQuery({
     refetchInterval: 60000,
     queryKey: ["empleados"],
-    queryFn: async () => unwrap(await supabase.from("empleados").select("*").order("nombres")),
+    queryFn: async () => {
+      const all: Empleado[] = [];
+      for (let offset = 0; ; offset += 1000) {
+        const page = unwrap(await supabase.from("empleados").select("*").order("nombres").order("id").range(offset, offset + 999));
+        all.push(...page);
+        if (page.length < 1000) return all;
+      }
+    },
   });
 export const useHorarios = () =>
   useQuery({

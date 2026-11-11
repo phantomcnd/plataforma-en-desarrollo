@@ -43,11 +43,17 @@ function Expediente() {
         <Kpi titulo="Horas no trabajadas" valor={ind.horasNoTrabajadas} />
         <Kpi titulo="Ausentismo" valor={`${ind.tasaAusentismo}%`} />
       </div>
-      <Tabs defaultValue="asis">
-        <TabsList>
+      <Tabs defaultValue="laboral">
+        <TabsList className="h-auto flex-wrap justify-start">
+          <TabsTrigger value="laboral">Ficha laboral</TabsTrigger>
           <TabsTrigger value="asis">Asistencia</TabsTrigger><TabsTrigger value="sol">Vacaciones y permisos</TabsTrigger>
           <TabsTrigger value="nov">Novedades</TabsTrigger><TabsTrigger value="hist">Historial de cambios</TabsTrigger>
         </TabsList>
+        <TabsContent value="laboral"><dl className="grid gap-x-6 gap-y-4 border-y border-border py-5 sm:grid-cols-2 lg:grid-cols-3">{[
+          ["Código", e.codigo], ["Identificación", e.identificacion], ["Cargo", e.cargo], ["Departamento", e.departamento],
+          ["Tipo de personal", e.tipo_personal], ["Fecha de ingreso", fmtFecha(e.fecha_ingreso)], ["Correo institucional", e.correo],
+          ["Jefe inmediato", e.jefe_inmediato], ["Régimen laboral", e.regimen], ["Estado", e.estado], ["Saldo validado (días)", e.saldo_vacaciones],
+        ].map(([label, value]) => <div key={label}><dt className="text-xs text-muted-foreground">{label}</dt><dd className="mt-1 break-words text-sm font-medium">{value ?? "—"}</dd></div>)}</dl></TabsContent>
         <TabsContent value="asis"><Tabla><Table>
           <TableHeader><TableRow><TableHead>Fecha</TableHead><TableHead>Entrada</TableHead><TableHead>Salida</TableHead><TableHead>Atraso</TableHead><TableHead>Estado</TableHead></TableRow></TableHeader>
           <TableBody>{a.map((r) => <TableRow key={r.id}><TableCell>{fmtFecha(r.fecha)}</TableCell><TableCell>{hhmm(r.entrada_real)}</TableCell><TableCell>{hhmm(r.salida_real)}</TableCell><TableCell>{r.min_atraso} min</TableCell><TableCell><Estado valor={r.estado} label={estadoAsistenciaLabel[r.estado]} /></TableCell></TableRow>)}</TableBody>

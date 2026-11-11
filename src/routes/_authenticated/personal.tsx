@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Plus, Pencil, Eye, EyeOff } from "lucide-react";
+import { Plus, Pencil, Eye, EyeOff, Upload } from "lucide-react";
+import { CargaPersonal } from "@/components/sitap/CargaPersonal";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +28,7 @@ function Personal() {
   const [estado,setEstado] = useState("");
   const [q, setQ] = useState("");
   const [verId, setVerId] = useState(false);
+  const [carga, setCarga] = useState(false);
   const [edit, setEdit] = useState<null | (typeof vacio & { id?: string })>(null);
   const horMap = Object.fromEntries(hors.map((h) => [h.id, h.nombre]));
   const lista = emps.filter((e) => (e.nombres + e.codigo + e.departamento + e.cargo).toLowerCase().includes(q.toLowerCase()) && (!dep || e.departamento===dep) && (!estado || e.estado===estado));
@@ -60,6 +62,7 @@ function Personal() {
       <Encabezado titulo="Gestión del personal" descripcion={`${emps.filter((e) => e.estado === "activo").length} funcionarios activos`}>
         <Button variant="outline" onClick={() => setVerId(!verId)}>{verId ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}Identificación</Button>
         {access?.esTH && <Button onClick={() => abrir()}><Plus className="h-4 w-4" />Nuevo funcionario</Button>}
+        {access?.esTH && <Button variant="outline" onClick={() => setCarga(true)}><Upload className="h-4 w-4" />Carga masiva</Button>}
       </Encabezado>
       <Input className="mb-3 max-w-sm" placeholder="Buscar por nombre, código, cargo o departamento…" value={q} onChange={(e) => setQ(e.target.value)} />
       <div className="mb-4 flex flex-wrap gap-2"><select aria-label="Departamento" className={selectCls+" w-52"} value={dep} onChange={e=>setDep(e.target.value)}><option value="">Todos los departamentos</option>{[...new Set(emps.map(e=>e.departamento))].map(d=><option key={d}>{d}</option>)}</select><select className={selectCls+" w-40"} value={estado} onChange={e=>setEstado(e.target.value)}><option value="">Todos los estados</option><option value="activo">Activos</option><option value="inactivo">Inactivos</option></select></div>
@@ -86,6 +89,7 @@ function Personal() {
           </TableBody>
         </Table>
       </Tabla>
+      {access?.esTH && carga && <CargaPersonal open={carga} onClose={() => setCarga(false)} />}
       <Dialog open={!!edit} onOpenChange={(o) => !o && setEdit(null)}>
         <DialogContent className="max-w-2xl">
           <DialogHeader><DialogTitle>{edit?.id ? "Editar funcionario" : "Nuevo funcionario"}</DialogTitle></DialogHeader>

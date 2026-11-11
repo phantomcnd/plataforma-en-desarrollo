@@ -57,6 +57,13 @@
       "when": 1794357221371,
       "tag": "0007_reemplazos_planificacion_vacaciones",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1794361181251,
+      "tag": "0008_carga_masiva_colaboradores",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,6 @@
 # Mejora integral de SITAP
+- [x] Incorporar carga masiva Excel/CSV de colaboradores con plantilla, validación y vista previa; conservar UUIDs y campos no informados, sin ejecutar importación definitiva.
+- [x] Verificar 31 pruebas, lectura autenticada del Excel adjunto, errores, vista previa CSV, plantilla y pantalla móvil; guardado definitivo no ejecutado por restricción del usuario.
 - [x] Asignar múltiples reemplazos al registrar o editar planificación; verificar guardado, recarga, cambio de colaboradores y rechazo de autorreemplazo con sesión TH.
 - [x] Registrar planificación y alertas de cumplimiento de vacaciones (aviso 7 días antes, inicio vencido y confirmación pendiente).
 - [x] Controlar saldo disponible con reservas y tramitar anticipos con aprobación y descuento automático.
