@@ -66,9 +66,14 @@ export const useSolicitudes = (tipo?: string) =>
     refetchInterval: 60000,
     queryKey: ["solicitudes", tipo ?? "all"],
     queryFn: async () => {
-      let q = supabase.from("solicitudes").select("*").order("inicio", { ascending: false });
-      if (tipo) q = q.eq("tipo", tipo);
-      return unwrap(await q);
+      const all: Solicitud[] = [];
+      for (let offset = 0; ; offset += 1000) {
+        let q = supabase.from("solicitudes").select("*").order("inicio", { ascending: false }).order("id").range(offset, offset + 999);
+        if (tipo) q = q.eq("tipo", tipo);
+        const page = unwrap(await q);
+        all.push(...page);
+        if (page.length < 1000) return all;
+      }
     },
   });
 export const useNovedades = () =>

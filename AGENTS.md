@@ -12,3 +12,4 @@
 - Keep HR calculations and approval enforcement in PostgreSQL triggers; dashboards aggregate RLS-visible records without synthetic data.
 - Link employee records to accounts explicitly through HR-managed UUIDs; roles live only in protected user_roles and privileged account changes use authenticated database functions.
 - Share semantic multicolor tokens and reusable dashboard/calendar/export components across existing modules to preserve their workflows.
+- Store vacation planning separately and link requests by UUID; compute compliance from linked approval states and reserve pending ordinary requests under employee row locks to prevent overspending.

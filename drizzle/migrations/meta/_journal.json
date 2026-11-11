@@ -43,6 +43,13 @@
       "when": 1794355380273,
       "tag": "0005_justificaciones_precisas",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794356751316,
+      "tag": "0006_planificacion_y_control_vacaciones",
+      "breakpoints": true
     }
   ]
 }

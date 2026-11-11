@@ -260,8 +260,50 @@ export type Database = {
           },
         ]
       }
+      planificacion_vacaciones: {
+        Row: {
+          created_at: string
+          dias: number
+          empleado_id: string
+          estado: string
+          fin: string
+          id: string
+          inicio: string
+          observaciones: string | null
+        }
+        Insert: {
+          created_at?: string
+          dias?: number
+          empleado_id: string
+          estado?: string
+          fin: string
+          id?: string
+          inicio: string
+          observaciones?: string | null
+        }
+        Update: {
+          created_at?: string
+          dias?: number
+          empleado_id?: string
+          estado?: string
+          fin?: string
+          id?: string
+          inicio?: string
+          observaciones?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planificacion_vacaciones_empleado_id_fkey"
+            columns: ["empleado_id"]
+            isOneToOne: false
+            referencedRelation: "empleados"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       solicitudes: {
         Row: {
+          anticipo_vacaciones: boolean
           aprobador: string | null
           archivo_path: string | null
           categoria: string | null
@@ -277,10 +319,12 @@ export type Database = {
           inicio: string
           minutos: number
           motivo: string | null
+          planificacion_id: string | null
           saldo_descontado: boolean
           tipo: string
         }
         Insert: {
+          anticipo_vacaciones?: boolean
           aprobador?: string | null
           archivo_path?: string | null
           categoria?: string | null
@@ -296,10 +340,12 @@ export type Database = {
           inicio: string
           minutos?: number
           motivo?: string | null
+          planificacion_id?: string | null
           saldo_descontado?: boolean
           tipo: string
         }
         Update: {
+          anticipo_vacaciones?: boolean
           aprobador?: string | null
           archivo_path?: string | null
           categoria?: string | null
@@ -315,6 +361,7 @@ export type Database = {
           inicio?: string
           minutos?: number
           motivo?: string | null
+          planificacion_id?: string | null
           saldo_descontado?: boolean
           tipo?: string
         }
@@ -324,6 +371,13 @@ export type Database = {
             columns: ["empleado_id"]
             isOneToOne: false
             referencedRelation: "empleados"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitudes_planificacion_id_fkey"
+            columns: ["planificacion_id"]
+            isOneToOne: false
+            referencedRelation: "planificacion_vacaciones"
             referencedColumns: ["id"]
           },
         ]

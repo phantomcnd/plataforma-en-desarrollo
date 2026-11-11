@@ -35,7 +35,7 @@ function Aprobaciones() {
           <TableBody>
             {pendientes.map((s) => (
               <TableRow key={s.id}>
-                <TableCell>{tipoSolicitudLabel[s.tipo]}</TableCell>
+                <TableCell>{s.anticipo_vacaciones ? "Anticipo de vacaciones" : tipoSolicitudLabel[s.tipo]}{s.anticipo_vacaciones && <span className="block text-xs text-orange">{s.dias} d · Saldo: {empMap[s.empleado_id]?.saldo_vacaciones ?? "Por validar"}</span>}</TableCell>
                 <TableCell className="font-medium">{empMap[s.empleado_id]?.nombres}</TableCell>
                 <TableCell>{s.aprobador ?? empMap[s.empleado_id]?.jefe_inmediato}</TableCell>
                 <TableCell>{fmtFechaHora(s.inicio)}</TableCell><TableCell>{fmtFechaHora(s.fin)}</TableCell>

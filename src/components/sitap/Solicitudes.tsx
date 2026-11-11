@@ -13,6 +13,8 @@ import { Agenda } from "./Agenda";
 import { useAccess, accionesPermitidas } from "@/lib/access";
 import { intersecta } from "@/lib/dashboard";
 import { diasCalendario } from "@/lib/indicadores";
+import { PlanificacionVacaciones } from "./PlanificacionVacaciones";
+import { saldoDisponible, excedeSaldo, type PlanVacaciones } from "@/lib/vacaciones";
 
 type Tipo = "vacaciones" | "permiso_personal" | "permiso_institucional";
 
@@ -40,6 +42,7 @@ export function SolicitudesPage({ tipo, titulo, descripcion }: { tipo: Tipo; tit
       <Encabezado titulo={titulo} descripcion={descripcion}>
         <NuevaSolicitud tipo={tipo} />
       </Encabezado>
+      {tipo === "vacaciones" && <PlanificacionVacaciones solicitud={p => <NuevaSolicitud tipo="vacaciones" plan={p} />} />}
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <Kpi titulo="Solicitudes pendientes" valor={pend} acento={pend > 0} />
         <Kpi titulo="Próximas (15 días)" valor={proximas} />
@@ -76,7 +79,7 @@ export function SolicitudesPage({ tipo, titulo, descripcion }: { tipo: Tipo; tit
             {lista.map((s) => (
               <TableRow key={s.id}>
                 <TableCell className="font-medium">{empMap[s.empleado_id]?.nombres}</TableCell>
-                <TableCell>{s.categoria}</TableCell>
+                 <TableCell>{s.anticipo_vacaciones ? "Anticipo de vacaciones" : s.categoria}{s.planificacion_id && <span className="block text-xs text-muted-foreground">Según planificación</span>}</TableCell>
                 <TableCell>{tipo === "vacaciones" ? fmtFecha(s.inicio) : fmtFechaHora(s.inicio)}</TableCell>
                 <TableCell>{tipo === "vacaciones" ? fmtFecha(s.fin) : fmtFechaHora(s.fin)}</TableCell>
                 <TableCell>{tipo === "vacaciones" ? `${s.dias} d` : `${Math.round(s.minutos / 6) / 10} h`}</TableCell>
@@ -127,11 +130,14 @@ export function AccionesSolicitud({ s }: { s: Solicitud }) {
   );
 }
 
-function NuevaSolicitud({ tipo }: { tipo: Tipo }) {
+function NuevaSolicitud({ tipo, plan }: { tipo: Tipo; plan?: PlanVacaciones }) {
   const { data: emps = [] } = useEmpleados();
+  const { data: solicitudes = [] } = useSolicitudes();
   const inv = useInvalidate();
   const [open, setOpen] = useState(false);
-  const [f, setF] = useState({ empleado_id: "", inicio: "", fin: "", categoria: categorias[tipo][0] ?? "", motivo: "", documento: "", aprobador: "", con_cargo: false });
+  const inicial = { empleado_id: plan?.empleado_id ?? "", inicio: plan?.inicio ?? "", fin: plan?.fin ?? "", categoria: categorias[tipo][0] ?? "", motivo: "", documento: "", aprobador: "", con_cargo: false };
+  const [f, setF] = useState(inicial);
+  const [anticipo, setAnticipo] = useState(false);
   const set = (k: string, v: string | boolean) => setF((p) => ({ ...p, [k]: v }));
   const [archivo, setArchivo] = useState<File | null>(null);
   const [guardando, setGuardando] = useState(false);
@@ -139,13 +145,16 @@ function NuevaSolicitud({ tipo }: { tipo: Tipo }) {
   const dias = esVac && f.inicio && f.fin ? diasCalendario(f.inicio, f.fin) : 0;
   const minutos = !esVac && f.inicio && f.fin ? Math.max(0, Math.round((new Date(f.fin).getTime() - new Date(f.inicio).getTime()) / 60000)) : 0;
   const emp = emps.find((e) => e.id === f.empleado_id);
+  const saldo = saldoDisponible(emp?.saldo_vacaciones ?? null, f.empleado_id, solicitudes);
+  const sinSaldo = (esVac || f.con_cargo) && excedeSaldo(esVac ? dias : Math.round(minutos / 480 * 10) / 10, saldo.disponible, anticipo);
 
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (new Date(f.fin) < new Date(f.inicio)) { toast.error("La fecha de fin debe ser posterior al inicio"); return; }
     if (archivo && archivo.type !== "application/pdf" && !archivo.type.startsWith("image/")) { toast.error("Adjunte un PDF o una imagen"); return; }
     if (archivo && archivo.size > 10 * 1024 * 1024) { toast.error("El archivo supera los 10 MB"); return; }
-    if (esVac && emp?.saldo_vacaciones != null && dias > Number(emp.saldo_vacaciones)) toast.warning("Los días superan el saldo disponible; requiere revisión.");
+    if (sinSaldo) { toast.error("No puede solicitar más días que los disponibles. Para vacaciones, tramite un anticipo como excepción."); return; }
+    if (anticipo && !f.motivo.trim()) { toast.error("Indique el motivo del anticipo"); return; }
     if (guardando) return;
     setGuardando(true);
     let archivo_path: string | null = null;
@@ -160,11 +169,13 @@ function NuevaSolicitud({ tipo }: { tipo: Tipo }) {
       inicio: new Date(esVac ? f.inicio + "T00:00:00" : f.inicio).toISOString(),
       fin: new Date(esVac ? f.fin + "T23:59:00" : f.fin).toISOString(),
       dias, minutos, categoria: f.categoria, motivo: f.motivo, documento: f.documento || null, archivo_path,
-      aprobador: f.aprobador || emp?.jefe_inmediato || null, con_cargo_vacaciones: f.con_cargo,
+       aprobador: f.aprobador || emp?.jefe_inmediato || null, con_cargo_vacaciones: f.con_cargo,
+       anticipo_vacaciones: esVac && anticipo, planificacion_id: plan?.id ?? null,
     });
     setGuardando(false);
     if (error) { if (archivo_path) await supabase.storage.from("respaldos").remove([archivo_path]); toast.error(error.message); return; }
-    setF({ empleado_id: "", inicio: "", fin: "", categoria: categorias[tipo][0] ?? "", motivo: "", documento: "", aprobador: "", con_cargo: false });
+    setF(inicial);
+    setAnticipo(false);
     setArchivo(null);
     toast.success("Solicitud registrada");
     setOpen(false);
@@ -173,20 +184,22 @@ function NuevaSolicitud({ tipo }: { tipo: Tipo }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild><Button><Plus className="h-4 w-4" />Nueva solicitud</Button></DialogTrigger>
+      <DialogTrigger asChild><Button size={plan ? "sm" : "default"}><Plus className="h-4 w-4" />{plan ? "Solicitar" : "Nueva solicitud"}</Button></DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>Nueva solicitud</DialogTitle></DialogHeader>
         <form onSubmit={guardar} className="grid gap-3">
           <Campo label="Funcionario">
-            <select required className={selectCls} value={f.empleado_id} onChange={(e) => set("empleado_id", e.target.value)}>
+            <select required disabled={!!plan} className={selectCls} value={f.empleado_id} onChange={(e) => set("empleado_id", e.target.value)}>
               <option value="">Seleccione…</option>
               {emps.filter((e) => e.estado === "activo").map((e) => <option key={e.id} value={e.id}>{e.nombres}</option>)}
             </select>
           </Campo>
-          {emp && esVac && <p className="text-xs text-muted-foreground">Saldo disponible: {emp.saldo_vacaciones ?? "sin información validada"}</p>}
+          {emp && (esVac || f.con_cargo) && <p className="text-sm font-semibold text-turquoise">Días disponibles: {saldo.disponible ?? "Por validar"} · Reservados: {saldo.reservado} d</p>}
+          {esVac && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={anticipo} onChange={e=>setAnticipo(e.target.checked)} />Solicitar anticipo de vacaciones</label>}
+          {anticipo && <p className="text-xs text-orange">Anticipo sujeto a aprobación del jefe y verificación final de Talento Humano.</p>}
           <div className="grid grid-cols-2 gap-3">
-            <Campo label="Inicio"><Input required type={esVac ? "date" : "datetime-local"} value={f.inicio} onChange={(e) => set("inicio", e.target.value)} /></Campo>
-            <Campo label="Fin"><Input required type={esVac ? "date" : "datetime-local"} value={f.fin} onChange={(e) => set("fin", e.target.value)} /></Campo>
+            <Campo label="Inicio"><Input required disabled={!!plan} type={esVac ? "date" : "datetime-local"} value={f.inicio} onChange={(e) => set("inicio", e.target.value)} /></Campo>
+            <Campo label="Fin"><Input required disabled={!!plan} min={f.inicio} type={esVac ? "date" : "datetime-local"} value={f.fin} onChange={(e) => set("fin", e.target.value)} /></Campo>
           </div>
           <p className="text-sm font-semibold">{esVac ? `Días solicitados: ${dias}` : `Tiempo solicitado: ${minutos} min (${Math.round(minutos / 6) / 10} h)`}</p>
           <Campo label="Categoría">
@@ -194,14 +207,15 @@ function NuevaSolicitud({ tipo }: { tipo: Tipo }) {
               {categorias[tipo].map((c) => <option key={c}>{c}</option>)}
             </select>
           </Campo>
-          <Campo label="Motivo u observación"><Textarea value={f.motivo} onChange={(e) => set("motivo", e.target.value)} /></Campo>
+          {sinSaldo && <p role="alert" className="text-sm text-destructive">Saldo insuficiente o pendiente de validación.</p>}
+          <Campo label="Motivo u observación"><Textarea required={anticipo} value={f.motivo} onChange={(e) => set("motivo", e.target.value)} /></Campo>
           <Campo label="Documento de respaldo (referencia)"><Input value={f.documento} onChange={(e) => set("documento", e.target.value)} placeholder="Nº de oficio, certificado…" /></Campo>
           <Campo label="Archivo de respaldo (PDF o imagen, máx. 10 MB)"><Input type="file" accept=".pdf,image/*" onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} /></Campo>
           <Campo label="Responsable de aprobación"><Input value={f.aprobador} onChange={(e) => set("aprobador", e.target.value)} placeholder={emp?.jefe_inmediato ?? ""} /></Campo>
           {tipo === "permiso_personal" && (
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.con_cargo} onChange={(e) => set("con_cargo", e.target.checked)} />Con cargo a vacaciones</label>
           )}
-          <Button disabled={guardando}>{guardando ? "Guardando…" : "Guardar"}</Button>
+          <Button disabled={guardando || sinSaldo}>{guardando ? "Guardando…" : "Guardar"}</Button>
         </form>
       </DialogContent>
     </Dialog>

@@ -10,6 +10,7 @@ import { useAsistencias, useEmpleados, useSolicitudes, useNovedades, haceDias, h
 import { resumenDashboard } from '@/lib/dashboard';
 import { calcularIndicadores } from '@/lib/indicadores';
 import { exportarExcel, exportarPDF } from '@/lib/exportar';
+import { usePlanesVacaciones, estadoPlan, esAlertaPlan } from '@/lib/vacaciones';
 const colores = ['var(--electric)','var(--turquoise)','var(--success)','var(--orange)','var(--violet)'];
 const tooltipStyle = { background: 'var(--popover)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--foreground)', fontSize: 12 };
 export function Tablero({ completo }: { completo?: boolean }) {
@@ -19,6 +20,8 @@ export function Tablero({ completo }: { completo?: boolean }) {
   const [periodo,setPeriodo] = useState('30');
   const asis = useAsistencias(desde,hasta), empleados = useEmpleados(), solicitudes = useSolicitudes(), novedades = useNovedades();
   const inv = useInvalidate();
+  const planes = usePlanesVacaciones();
+  const alertasVacaciones = (planes.data ?? []).filter(p => (!dep || empleados.data?.find(e => e.id === p.empleado_id)?.departamento === dep) && esAlertaPlan(estadoPlan(p, solicitudes.data ?? [], hoy())));
   const emps = empleados.data ?? [];
   const d = useMemo(()=>resumenDashboard(asis.data??[],emps,solicitudes.data??[],novedades.data??[],desde,hasta,dep,tipo),[asis.data,emps,solicitudes.data,novedades.data,desde,hasta,dep,tipo]);
   const empMap = Object.fromEntries(emps.map(e=>[e.id,e]));
@@ -47,6 +50,7 @@ export function Tablero({ completo }: { completo?: boolean }) {
       <Kpi titulo="Vacaciones aprobadas" valor={d.vacaciones} detalle={`${d.enVacaciones} en vacaciones hoy (en el filtro)`} icon={Palmtree} tono="turquoise" />
       <Kpi titulo="Solicitudes pendientes" valor={d.pendientes.length} detalle={`${d.nov.filter(n=>n.estado==='pendiente').length} novedades por revisar`} icon={ClipboardCheck} tono="electric" />
     </div>
+    {alertasVacaciones.length > 0 && <div className="flex flex-wrap items-center gap-3 border-l-2 border-orange bg-orange/5 p-3"><Bell className="h-5 w-5 text-orange"/><div className="min-w-0 flex-1 text-sm"><p className="font-bold">Vacaciones planificadas: {alertasVacaciones.length} alertas de cumplimiento</p>{alertasVacaciones.slice(0,3).map(p=><p key={p.id} className="text-xs">{empMap[p.empleado_id]?.nombres} · {estadoPlan(p,solicitudes.data??[],hoy())}</p>)}</div><Button asChild size="sm" variant="outline"><Link to="/vacaciones">Revisar vacaciones <ArrowRight/></Link></Button></div>}
     <div className="grid gap-5 xl:grid-cols-3">
       <Panel titulo="Asistencia y puntualidad" subtitulo="Registros diarios del período" className="xl:col-span-2" empty={!porDia.length}><AreaChart data={porDia}><defs><linearGradient id="asistenciaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--electric)" stopOpacity={0.22} /><stop offset="100%" stopColor="var(--electric)" stopOpacity={0.01} /></linearGradient></defs><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" /><XAxis dataKey="fecha" fontSize={11} axisLine={false} tickLine={false} /><YAxis fontSize={11} axisLine={false} tickLine={false} allowDecimals={false} /><Tooltip contentStyle={tooltipStyle} /><Legend iconType="circle" wrapperStyle={{fontSize:12}} /><Area isAnimationActive={false} type="monotone" dataKey="Asistencia" stroke="var(--electric)" fill="url(#asistenciaFill)" strokeWidth={3} /><Area isAnimationActive={false} type="monotone" dataKey="Puntuales" stroke="var(--turquoise)" fill="transparent" strokeWidth={2} /></AreaChart></Panel>
       <Panel titulo="Estado de asistencia" subtitulo={`${d.ind.registros} registros analizados`} empty={!porEstado.length}><PieChart><Pie isAnimationActive={false} data={porEstado} dataKey="value" nameKey="name" innerRadius={62} outerRadius={90} paddingAngle={4} stroke="none">{porEstado.map((_,i)=><Cell key={i} fill={colores[i%5]} />)}</Pie><Tooltip contentStyle={tooltipStyle} /><Legend iconType="circle" wrapperStyle={{fontSize:11}} /></PieChart></Panel>
