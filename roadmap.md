@@ -11,4 +11,6 @@
 - [x] Implementar roles seguros con vinculación explícita de cuentas; jefes revisan todas las solicitudes.
 - [x] Verificar 14 pruebas, navegación autenticada de módulos, filtros, calendario y guardado de acceso; preservar datos.
 - [x] Paso 1: rol Administrador, «Cuentas y roles» y «Catálogos».
+- [x] Fase 0: documentos de reglas y guía en docs/.
+- [ ] Fase 1: seguridad y permisos (espera aprobación de fase 0 y respuestas a preguntas).
 - [ ] Verificar flujos completos con cuentas jefe/funcionario y subida real de respaldos: requiere cuentas vinculadas aprobadas para pruebas sin modificar accesos existentes.
