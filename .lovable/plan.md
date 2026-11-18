@@ -1,56 +1,134 @@
-# Paso 1 — Rol Administrador, «Cuentas y roles» y «Catálogos»
+# Plan general por fases: SITAP según las reglas v2
 
-## Lo que ya revisé en la base real
-- La cuenta **admin@admin.com** existe, está confirmada, es de correo y contraseña (no Google) y hoy tiene el rol **Funcionario**. Cumple las condiciones de F.
-- Hoy hay 6 cuentas: 4 con Talento Humano y 2 con Funcionario. Ninguna tiene dos roles ni le falta rol.
-- La tabla de roles solo impide repetir el mismo rol dos veces; todavía no impide dos roles distintos.
-- Los cambios de vinculación con una ficha ya quedan en el historial, porque modifican la ficha. Los cambios de rol **no** quedan registrados hoy.
-- Los respaldos adjuntos tienen tres reglas solo para Talento Humano (leer, subir y borrar), además de las reglas para lo propio.
+## Datos reales revisados hoy
+- Hay 9 fichas: BCL-001 a BCL-008 (ejemplo) y **BCL-020** (la única que no es de ejemplo).
+- Hay 168 filas de asistencia, 3 novedades, 1 planificación y 220 filas de historial.
+- Hay 7 solicitudes: 3 aprobadas, 2 cumplidas, 1 aprobada por jefe y 1 pendiente.
+- Departamentos de texto libre: Administración, ADMINISTRATIVO, Talento Humano, Operaciones, Financiero y Servicios Generales.
+- Hoy, si se borra una ficha, también se borran sus timbres, solicitudes y novedades.
 
-## 1. Base de datos y servidor
+Reglas para todas las fases:
+- Cada migración que cambie datos guarda antes una copia en una tabla de respaldo (`respaldo_<fase>_<tabla>`) e indica cómo se revierte.
+- Nada se borra: lo que deje de usarse se marca como obsoleto.
+- Los puntos de la sección 6 se le presentan antes de aplicarlos.
 
-**Migración 1 (solo esto):** agregar el valor `administrador` al tipo de rol.
+## Fase 0: documentos
+- Guardo `docs/REGLAS-NEGOCIO.md` y `docs/GUIA-DISENO.md` con el texto exacto, sin tocar la aplicación ni la base.
+- QA: comparo los archivos con el texto enviado y le entrego el resultado.
 
-**Migración 2:**
-1. **Un solo rol por cuenta:** regla de unicidad sobre la cuenta en la tabla de roles. Los datos actuales ya la cumplen, así que no cambia ningún rol.
-2. **Permisos completos del Administrador:** cambiar la función central `has_role` para que, cuando se pregunte por Talento Humano o por Jefe, también responda «sí» si la cuenta es Administrador. Así cada regla, función y validación que hoy usa `has_role(..., 'talento_humano')` o `has_role(..., 'jefe')` acepta también al Administrador, sin reescribir sus condiciones ni el flujo. Esto cubre:
-   - Reglas de acceso «TH full» en: asistencias, empleados, historial, horarios, novedades, solicitudes; «TH administra planificacion».
-   - Reglas que aceptan al Jefe: lectura de asistencias, empleados, horarios, novedades, planificación y solicitudes; «Jefe revisa solicitudes».
-   - Reglas de respaldos: «TH lee respaldos», «TH sube respaldos», «TH borra respaldos».
-   - Funciones y validaciones: `validar_revision_solicitud`, `validar_saldo_vacaciones`, `importar_colaboradores_sitap`.
-   - Lo propio (`es_empleado_propio`) no cambia: el Administrador solo lo usa si su cuenta está vinculada a una ficha.
-3. **Solo el Administrador gestiona cuentas:** nueva función de apoyo `es_administrador`, y cambio en `listar_usuarios_sitap` y `asignar_usuario_sitap` para que comprueben solo el rol Administrador (consultando la tabla directamente, no `has_role`). A cualquier otro rol le responden: «Esta acción es solo del Administrador.»
-4. **Último Administrador:** en `asignar_usuario_sitap`, si la cuenta es la única con rol Administrador y se le asigna otro rol, se rechaza con «Debe quedar al menos un Administrador.» La protección de Talento Humano queda igual.
-5. **Rastro:** `asignar_usuario_sitap` dejará de borrar y volver a crear el rol: lo **actualizará** en el mismo registro. Se agrega a la tabla de roles el mismo registro automático de historial que ya usan las demás tablas, que guarda quién (cuenta que actúa), cuándo, valor anterior y valor nuevo. Las vinculaciones siguen registrándose en el historial de la ficha (antes y después de la cuenta vinculada).
-6. **Designar Administrador:** volver a comprobar que admin@admin.com existe, está confirmada y es de correo; solo entonces cambiar su rol de Funcionario a Administrador. Si algo no coincide, no cambia nada y le aviso. Ninguna otra cuenta cambia.
+## Fase 1: seguridad y permisos
+Se divide en subpasos. Cada uno se le muestra antes de aplicar cambios en las reglas de acceso o en los datos.
 
-## 2. Código de la aplicación
-- `src/lib/access.ts`: rol nuevo `administrador` con etiqueta «Administrador»; se calcula `esAdmin`; `esTH` pasa a ser verdadero para Talento Humano **y** Administrador (así todas las pantallas que hoy usan `esTH` funcionan sin tocarlas una por una). En las acciones de aprobación, el Administrador recibe las mismas que Talento Humano (que ya incluyen las del Jefe).
-- `src/lib/access.test.ts`: pruebas nuevas: el Administrador tiene las acciones de TH, y su etiqueta.
-- Nueva pantalla `cuentas.tsx` («Cuentas y roles»): se mueve tal cual la tabla de cuentas.
-- Nueva pantalla `catalogos.tsx` («Catálogos»): se mueven tal cual horarios, tolerancias y «Nuevo horario».
-- `configuracion.tsx`: queda como redirección a «Catálogos», para no romper enlaces guardados.
-- Menú (`route.tsx`): reemplazar la entrada «Usuarios y configuración» por las dos nuevas.
+**1a. Ajustes pendientes del paso 1:** el historial de roles solo lo lee el Administrador, y se quita la frase indicada en «Cuentas y roles».
 
-## 3. Pantallas
-| Rol | Menú |
-|---|---|
-| Administrador | Todo el menú actual + «Cuentas y roles» + «Catálogos» |
-| Talento Humano | Todo el menú actual + «Catálogos» |
-| Jefe / Funcionario | Menú actual, sin ninguna de las dos |
+**1b. Cuentas por invitación**
+- Se desactiva el registro libre y se activa la confirmación de correo.
+- Google solo deja entrar a correos ya invitados.
+- Se agregan «¿Olvidó su contraseña?» y la página para definir una nueva.
+- En «Cuentas y roles», el Administrador tiene el botón «Invitar» (correo y rol). La invitación la envía el servidor, con una comprobación de Administrador.
+- La base bloquea a las fichas inactivas en todas sus solicitudes. Al iniciar sesión, la aplicación cierra la sesión de un inactivo y muestra un aviso.
+- Una cuenta sin ficha (que no sea Administrador) ve solo el mensaje indicado.
 
-- **Cuentas y roles:** lista de cuentas, selector de rol (ahora con «Administrador») y selector de ficha vinculada, igual que hoy. Texto: «Las cuentas nuevas ingresan como funcionario sin datos hasta su vinculación. Cada cuenta tiene un solo rol.» Mensajes de error del servidor tal cual.
-- **Catálogos:** igual a la sección actual de horarios y tolerancias.
-- **Entrar sin permiso:** se muestra «Esta pantalla es solo del Administrador.» o «Esta pantalla es solo de Talento Humano o del Administrador.», sin cargar datos. El servidor rechaza igualmente.
-- El encabezado muestra «Administrador».
+**1c. Departamentos**
+- Nueva tabla de departamentos, cada uno con un jefe (una persona activa con cuenta de rol Jefe).
+- Nueva columna en la ficha para el departamento del catálogo. El texto actual queda como obsoleto.
+- Le presento una tabla «valor actual → departamento». Mi propuesta: unir «ADMINISTRATIVO» con «Administración».
+- Función «mi equipo» para saber quién pertenece al equipo de cada jefe.
 
-## 4. Riesgos y dudas
-- **Riesgo bajo con datos:** la regla de un solo rol se crea sobre datos que ya la cumplen; si alguien añadiera un segundo rol antes de aplicarla, la migración falla sin cambiar nada.
-- La cuenta admin@admin.com no tiene ficha vinculada, así que no verá «lo propio» hasta que se vincule.
-- El Administrador, igual que Talento Humano hoy, puede hacer la verificación final y también la revisión del jefe. No cambio esa regla.
-- Cómo lo verificaré sin tocar cuentas reales: consultas de solo lectura a la base (roles, reglas, funciones), pruebas del código, y revisar pantallas con la sesión de admin@admin.com solo si usted la habilita en la vista previa; no crearé cuentas de prueba ni cambiaré roles.
+**1d. Lectura por rol**
+- El Jefe ya no lee las tablas directamente. Recibe funciones o vistas «equipo_*» sin identificación, correo, saldo ni descripción de novedades.
+- El Funcionario solo lee lo suyo.
+- Las reglas de los adjuntos se ajustan por rol.
+- Prueba del servidor: con la sesión de un jefe ficticio, compruebo que no recibe ninguna identificación ajena.
 
-**Preguntas:**
-1. ¿Le parece bien el cambio central (que la comprobación de TH/Jefe acepte al Administrador) o prefiere que cada regla nombre al Administrador una por una? El resultado es el mismo; lo segundo es más largo pero se lee explícito tabla por tabla.
-2. ¿Talento Humano debe seguir pudiendo leer en el historial los registros de cambios de rol, o solo el Administrador?
-3. ¿Puedo dejar la dirección antigua «configuración» llevando a «Catálogos», o prefiere eliminarla del todo?
+**1e. Flujo único**
+- Hay 2 solicitudes en «Cumplido» que pasan a «Aprobada», con respaldo previo.
+- Se agregan: motivo de decisión, «registrado por», primera aprobación por, aprobación final por y «sin jefe asignado».
+- Un disparador de la base exige:
+  - las 5 transiciones;
+  - motivo al rechazar o anular;
+  - nadie aprueba lo propio;
+  - las solicitudes de un Jefe o sin jefe van directo a la aprobación final;
+  - sin cruces de fechas, con el aviso de con qué se cruza.
+- La bandeja muestra a cada aprobador solo lo que le toca decidir, y la campana cuenta lo que realmente tiene pendiente.
+- Lo de anticipos se aborda en la fase 3.3.
+
+**1f. Nada se borra**
+- Se quitan los permisos de borrado en todas las tablas y en el historial.
+- Las relaciones dejan de arrastrar datos al borrar.
+- Baja y reactivación las hace una función con fecha y motivo. La baja anula las solicitudes pendientes con el motivo «Baja del funcionario».
+- Ventanas de confirmación en las acciones peligrosas.
+
+**1g. Rastro**
+- El historial se registra en todas las tablas, con el motivo.
+- En el expediente se muestra en español y con los nombres que ve el usuario, junto con la pestaña «Documentos».
+
+**1h. Archivos y Excel**
+- El almacenamiento solo acepta PDF, JPG y PNG de hasta 10 MB.
+- La librería `xlsx` se reemplaza por la versión corregida que publica su propio sitio, o por otra librería mantenida.
+
+**1i. Datos ficticios**
+- Nueva marca «ficticio» en la ficha y en todo lo que cuelga de ella. Se marcan BCL-001 a BCL-008.
+- Quedan fuera de indicadores, bandejas, reportes y agenda.
+- Filtro «Mostrar datos de ejemplo», solo para el Administrador.
+
+QA: las pruebas listadas para la fase 1, más pruebas automáticas de permisos, del flujo y de «nadie aprueba lo propio».
+
+## Fase 2: catálogos y parámetros
+- Nuevas tablas: tipos de permiso (personal e institucional), tipos de novedad, régimen, feriados y parámetros.
+- Los horarios pasan a tener clase semanal o turno rotativo, con días y almuerzo. Los horarios actuales quedan como semanales.
+- El servidor impide que un permiso institucional descuente vacaciones.
+- Se quitan del código las categorías fijas, los 480 minutos y los 7 días.
+- La pantalla «Catálogos» tiene una pestaña por catálogo.
+- QA: un cambio hecho en pantalla aparece en los formularios.
+
+## Fase 3: módulos
+- **3.1 Personal:**
+  - El código lo genera una secuencia y se conservan los actuales.
+  - Tipo y número de documento únicos, con validación de cédula en pantalla, en la carga masiva y en el servidor.
+  - Se quita «servicios». Hay 2 fichas en «Servicios Generales» (es departamento, no tipo de personal); reviso su tipo de personal antes de quitarlo.
+  - La carga masiva reconoce por documento y pide confirmación aparte para actualizar a personas existentes.
+- **3.2 Timbres (requiere su aprobación):**
+  - Nueva tabla, con un timbre por evento.
+  - Las 168 filas actuales se convierten en eventos y la tabla vieja queda obsoleta.
+  - Anular un timbre pide motivo; también hay importación CSV.
+  - Cálculos diarios hechos en la base, también para los turnos rotativos.
+- **3.3 Vacaciones:**
+  - Ajuste inicial de saldo confirmado por Talento Humano.
+  - Saldo calculado con ganancia diaria y máximo acumulable.
+  - Se quita el anticipo.
+  - Etiqueta «Ya gozada».
+  - Planificación hecha por cada persona.
+  - Reemplazo en la solicitud, del mismo departamento, con aviso en la campana.
+- **3.4 Permisos** según el tipo del catálogo, con respaldo obligatorio cuando el tipo lo exige.
+- **3.5 Novedades (requiere su aprobación):**
+  - Fechas desde y hasta, tipo del catálogo y referencia a la novedad anterior.
+  - Sin estado ni minutos; esas columnas quedan como obsoletas.
+  - Solo Talento Humano y el Administrador las registran.
+- **3.6 Justificaciones:** nuevo tipo de solicitud, con justificación automática cuando un permiso o una vacación aprobada cubre el horario.
+
+## Fase 4: indicadores, reportes, agenda, inicio y menú
+- Los indicadores son conteos simples calculados en la base.
+- Los 5 reportes salen solo en Excel y PDF.
+- La agenda es solo de lectura.
+- El inicio tiene como máximo 4 tarjetas por rol, y el menú es el de la guía.
+- Las carpetas se reorganizan por módulo, con un archivo único de textos.
+
+## Fase 5: calidad y limpieza
+- Estados de carga, error y vacío en todas las pantallas; páginas 404 y de error en español.
+- Paginación en el servidor; se quita la recarga cada 60 segundos.
+- Se corrigen los arreglos menores listados, se quita el código sin uso, se aplica Prettier y ningún archivo pasa de 300 líneas.
+- Se quitan los permisos sobrantes para usuarios sin sesión, y los datos de ejemplo salen de las migraciones.
+
+## Riesgos
+- El cambio de reglas de acceso de la fase 1 puede dejar pantallas vacías hasta que se adapten. Por eso cada subpaso cambia la base y las pantallas a la vez.
+- La convivencia entre la fila diaria y el timbre por evento durante la fase 3 necesita su aprobación.
+
+## Preguntas para usted
+1. **Novedades del Jefe y del Funcionario:** ¿dónde las ven? Propuesta: una pestaña en «Mi ficha» y otra en «Mi equipo».
+2. **Indicadores del Jefe:** ¿los agrego como «Indicadores y reportes» para su equipo, o el Jefe solo tiene Reportes?
+3. **Google:** las reglas permiten entrar con Google si la cuenta fue invitada, pero su fase 1 dice «sin alta automática por Google». ¿Mantengo el botón de Google solo para correos ya invitados, o lo quito?
+4. **Anticipos existentes:** si hay solicitudes con anticipo, ¿se conservan tal cual (marcadas como obsoletas) o se tratan de otra forma?
+5. **Último aprobador:** las reglas dicen que si el único aprobador posible es la propia persona, la solicitud pasa al Administrador. ¿Y si la solicitud es del propio Administrador y es el único?
+6. **Correo de invitación:** se enviará con el correo estándar de la plataforma. ¿Le basta, o quiere un correo propio con su dominio?
+7. ¿Confirma que **BCL-020** es real y que no debe marcarse como ficticia?
