@@ -237,3 +237,6 @@ Los listados se exportan a **Excel y PDF**. Cada rol exporta solo lo que puede v
 ## Datos reales y datos de ejemplo
 
 - **La base ya tiene datos reales** del personal y el QA se hace en producción. Por eso las correcciones de seguridad y permisos (pasos 1 a 8 del plan) van **antes** que todo lo demás.
+- Los datos reales no se copian a ninguna otra parte (archivos sueltos, mensajes, capturas compartidas).
+- Las fichas de ejemplo **BCL-001 a BCL-008**, con sus timbres, solicitudes y novedades, se **marcan como ficticias**: quedan fuera de indicadores, reportes, bandejas y la agenda, y solo el Administrador las ve con el filtro «Mostrar datos de ejemplo». **No se borran** (decisión del dueño, 18/11/2026).
+- Las pruebas de QA en producción usan datos marcados como ficticios y se anulan o marcan al terminar, nunca se borran.
