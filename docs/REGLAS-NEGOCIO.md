@@ -10,7 +10,7 @@ Las respuestas que la originaron están en `PREGUNTAS-REGLAS.md`. Lo marcado **[
 2. **Nada fijo en el código.** Días, límites, horarios, tipos y feriados se configuran en pantalla. La normativa vigente la aplica Talento Humano al configurar.
 3. **Nada se borra.** Los registros se desactivan, se anulan o se marcan, nunca se eliminan.
 4. **Los permisos se controlan en el servidor** (reglas de acceso de la base de datos). Ocultar un botón o un campo no basta: si un rol no puede ver un dato, el servidor no se lo entrega.
-5. **Todo cambio deja rastro:** quién, cuándo, qué cambió y el motivo cuando corresponda.
+5. **Todo cambio deja rastro:** quién, cuándo, qué cambió y el motivo cuando corresponde.
 6. **Textos para cualquier persona:** en usted, sin tecnicismos. Cada botón dice lo que hace y cada aviso dice qué pasó y qué hacer.
 
 ## Roles (4)
