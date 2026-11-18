@@ -416,6 +416,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      es_administrador: { Args: { _user_id: string }; Returns: boolean }
       es_empleado_propio: { Args: { _empleado: string }; Returns: boolean }
       has_role: {
         Args: {
@@ -437,7 +438,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "talento_humano" | "jefe" | "funcionario"
+      app_role: "talento_humano" | "jefe" | "funcionario" | "administrador"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -565,7 +566,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["talento_humano", "jefe", "funcionario"],
+      app_role: ["talento_humano", "jefe", "funcionario", "administrador"],
     },
   },
 } as const

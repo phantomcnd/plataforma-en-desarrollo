@@ -64,6 +64,20 @@
       "when": 1794361181251,
       "tag": "0008_carga_masiva_colaboradores",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795043140727,
+      "tag": "0009_rol_administrador_enum",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795043167362,
+      "tag": "0010_permisos_administrador",
+      "breakpoints": true
     }
   ]
 }

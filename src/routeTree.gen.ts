@@ -14,7 +14,9 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAprobacionesRouteImport } from './routes/_authenticated/aprobaciones'
 import { Route as AuthenticatedAsistenciaRouteImport } from './routes/_authenticated/asistencia'
+import { Route as AuthenticatedCatalogosRouteImport } from './routes/_authenticated/catalogos'
 import { Route as AuthenticatedConfiguracionRouteImport } from './routes/_authenticated/configuracion'
+import { Route as AuthenticatedCuentasRouteImport } from './routes/_authenticated/cuentas'
 import { Route as AuthenticatedIndicadoresRouteImport } from './routes/_authenticated/indicadores'
 import { Route as AuthenticatedNovedadesRouteImport } from './routes/_authenticated/novedades'
 import { Route as AuthenticatedPanelRouteImport } from './routes/_authenticated/panel'
@@ -50,12 +52,22 @@ const AuthenticatedAsistenciaRoute = AuthenticatedAsistenciaRouteImport.update({
   path: '/asistencia',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCatalogosRoute = AuthenticatedCatalogosRouteImport.update({
+  id: '/catalogos',
+  path: '/catalogos',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedConfiguracionRoute =
   AuthenticatedConfiguracionRouteImport.update({
     id: '/configuracion',
     path: '/configuracion',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedCuentasRoute = AuthenticatedCuentasRouteImport.update({
+  id: '/cuentas',
+  path: '/cuentas',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedIndicadoresRoute =
   AuthenticatedIndicadoresRouteImport.update({
     id: '/indicadores',
@@ -110,7 +122,9 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/aprobaciones': typeof AuthenticatedAprobacionesRoute
   '/asistencia': typeof AuthenticatedAsistenciaRoute
+  '/catalogos': typeof AuthenticatedCatalogosRoute
   '/configuracion': typeof AuthenticatedConfiguracionRoute
+  '/cuentas': typeof AuthenticatedCuentasRoute
   '/indicadores': typeof AuthenticatedIndicadoresRoute
   '/novedades': typeof AuthenticatedNovedadesRoute
   '/panel': typeof AuthenticatedPanelRoute
@@ -126,7 +140,9 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/aprobaciones': typeof AuthenticatedAprobacionesRoute
   '/asistencia': typeof AuthenticatedAsistenciaRoute
+  '/catalogos': typeof AuthenticatedCatalogosRoute
   '/configuracion': typeof AuthenticatedConfiguracionRoute
+  '/cuentas': typeof AuthenticatedCuentasRoute
   '/indicadores': typeof AuthenticatedIndicadoresRoute
   '/novedades': typeof AuthenticatedNovedadesRoute
   '/panel': typeof AuthenticatedPanelRoute
@@ -144,7 +160,9 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/aprobaciones': typeof AuthenticatedAprobacionesRoute
   '/_authenticated/asistencia': typeof AuthenticatedAsistenciaRoute
+  '/_authenticated/catalogos': typeof AuthenticatedCatalogosRoute
   '/_authenticated/configuracion': typeof AuthenticatedConfiguracionRoute
+  '/_authenticated/cuentas': typeof AuthenticatedCuentasRoute
   '/_authenticated/indicadores': typeof AuthenticatedIndicadoresRoute
   '/_authenticated/novedades': typeof AuthenticatedNovedadesRoute
   '/_authenticated/panel': typeof AuthenticatedPanelRoute
@@ -162,7 +180,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/aprobaciones'
     | '/asistencia'
+    | '/catalogos'
     | '/configuracion'
+    | '/cuentas'
     | '/indicadores'
     | '/novedades'
     | '/panel'
@@ -178,7 +198,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/aprobaciones'
     | '/asistencia'
+    | '/catalogos'
     | '/configuracion'
+    | '/cuentas'
     | '/indicadores'
     | '/novedades'
     | '/panel'
@@ -195,7 +217,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/aprobaciones'
     | '/_authenticated/asistencia'
+    | '/_authenticated/catalogos'
     | '/_authenticated/configuracion'
+    | '/_authenticated/cuentas'
     | '/_authenticated/indicadores'
     | '/_authenticated/novedades'
     | '/_authenticated/panel'
@@ -250,11 +274,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAsistenciaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/catalogos': {
+      id: '/_authenticated/catalogos'
+      path: '/catalogos'
+      fullPath: '/catalogos'
+      preLoaderRoute: typeof AuthenticatedCatalogosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/configuracion': {
       id: '/_authenticated/configuracion'
       path: '/configuracion'
       fullPath: '/configuracion'
       preLoaderRoute: typeof AuthenticatedConfiguracionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cuentas': {
+      id: '/_authenticated/cuentas'
+      path: '/cuentas'
+      fullPath: '/cuentas'
+      preLoaderRoute: typeof AuthenticatedCuentasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/indicadores': {
@@ -326,7 +364,9 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAprobacionesRoute: typeof AuthenticatedAprobacionesRoute
   AuthenticatedAsistenciaRoute: typeof AuthenticatedAsistenciaRoute
+  AuthenticatedCatalogosRoute: typeof AuthenticatedCatalogosRoute
   AuthenticatedConfiguracionRoute: typeof AuthenticatedConfiguracionRoute
+  AuthenticatedCuentasRoute: typeof AuthenticatedCuentasRoute
   AuthenticatedIndicadoresRoute: typeof AuthenticatedIndicadoresRoute
   AuthenticatedNovedadesRoute: typeof AuthenticatedNovedadesRoute
   AuthenticatedPanelRoute: typeof AuthenticatedPanelRoute
@@ -341,7 +381,9 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAprobacionesRoute: AuthenticatedAprobacionesRoute,
   AuthenticatedAsistenciaRoute: AuthenticatedAsistenciaRoute,
+  AuthenticatedCatalogosRoute: AuthenticatedCatalogosRoute,
   AuthenticatedConfiguracionRoute: AuthenticatedConfiguracionRoute,
+  AuthenticatedCuentasRoute: AuthenticatedCuentasRoute,
   AuthenticatedIndicadoresRoute: AuthenticatedIndicadoresRoute,
   AuthenticatedNovedadesRoute: AuthenticatedNovedadesRoute,
   AuthenticatedPanelRoute: AuthenticatedPanelRoute,

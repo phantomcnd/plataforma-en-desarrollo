@@ -10,4 +10,5 @@
 - [x] Completar exportación Excel/PDF y corregir errores funcionales.
 - [x] Implementar roles seguros con vinculación explícita de cuentas; jefes revisan todas las solicitudes.
 - [x] Verificar 14 pruebas, navegación autenticada de módulos, filtros, calendario y guardado de acceso; preservar datos.
+- [x] Paso 1: rol Administrador, «Cuentas y roles» y «Catálogos».
 - [ ] Verificar flujos completos con cuentas jefe/funcionario y subida real de respaldos: requiere cuentas vinculadas aprobadas para pruebas sin modificar accesos existentes.

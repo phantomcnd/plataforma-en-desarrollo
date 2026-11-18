@@ -15,3 +15,4 @@
 - Store vacation planning separately and link requests by UUID; compute compliance from linked approval states and reserve pending ordinary requests under employee row locks to prevent overspending.
 - Keep replacement employee UUIDs on vacation plans under the existing HR write policies; validate selected identities in PostgreSQL and allow coverage updates without changing linked request dates.
 - Bulk employee imports preview in the existing personnel module and commit through one HR-only, security-invoker PostgreSQL transaction; preserve employee UUIDs, omitted fields, account links and audit triggers, and reject stale previews to prevent lost updates.
+- The administrador role inherits talento_humano and jefe through has_role; account/role management checks es_administrador only, so HR cannot manage accounts.

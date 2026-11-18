@@ -1,7 +1,7 @@
 import { createFileRoute, redirect, Outlet, Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  LayoutDashboard, Users, Clock, Palmtree, UserRoundCheck, Building2, ClipboardList, CheckCheck, BarChart3, FileDown, Settings, LogOut, Flame, Bell,
+  LayoutDashboard, Users, Clock, Palmtree, UserRoundCheck, Building2, ClipboardList, CheckCheck, BarChart3, FileDown, Settings, KeyRound, LogOut, Flame, Bell,
 } from "lucide-react";
 import { useAccess, rolLabel } from "@/lib/access";
 import { Button } from "@/components/ui/button";
@@ -33,7 +33,8 @@ const menu = [
   { t: "Justificaciones y aprobaciones", to: "/aprobaciones", i: CheckCheck },
   { t: "Indicadores de TH", to: "/indicadores", i: BarChart3 },
   { t: "Reportes y exportaciones", to: "/reportes", i: FileDown },
-  { t: "Usuarios y configuración", to: "/configuracion", i: Settings },
+  { t: "Cuentas y roles", to: "/cuentas", i: KeyRound },
+  { t: "Catálogos", to: "/catalogos", i: Settings },
 ] as const;
 
 function Layout() {
@@ -71,7 +72,7 @@ function Layout() {
             <SidebarGroup>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {menu.filter(m => m.to !== "/configuracion" || access?.esTH).map((m) => (
+                  {menu.filter(m => (m.to !== "/cuentas" || access?.esAdmin) && (m.to !== "/catalogos" || access?.esTH)).map((m) => (
                     <SidebarMenuItem key={m.to}>
                       <SidebarMenuButton asChild isActive={path.startsWith(m.to)} tooltip={m.t}>
                         <Link to={m.to}>
