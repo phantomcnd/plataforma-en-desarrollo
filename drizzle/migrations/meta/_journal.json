@@ -225,6 +225,41 @@
       "when": 1795050948371,
       "tag": "0031_m20_indice_tipos_novedad",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1795087550652,
+      "tag": "0032_tanda_final_cruces_ruta_avisos_y_lecturas",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1795087613453,
+      "tag": "0033_tanda_final_adjuntos_y_vinculo_plan",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1795087672859,
+      "tag": "0034_tanda_final_justificaciones_controladas",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1795087865749,
+      "tag": "0035_tanda_final_eventos_justificables_y_detalle",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1795088040693,
+      "tag": "0036_tanda_final_catalogos_vigencia_validacion",
+      "breakpoints": true
     }
   ]
 }

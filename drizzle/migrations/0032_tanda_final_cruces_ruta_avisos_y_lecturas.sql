@@ -1,0 +1,51 @@
+-- Reversa sin datos: DISABLE TRIGGER tanda_ruta_persona/tanda_ruta_departamento; REVOKE EXECUTE sobre nuevos wrappers. Para retirar EXCLUDE, futura migracion autorizada DROP CONSTRAINT solicitudes_sin_cruces. No se ejecuta la reversa aqui.
+CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA extensions;
+ALTER TABLE public.solicitudes ADD CONSTRAINT solicitudes_sin_cruces EXCLUDE USING gist (empleado_id WITH =, rango WITH &&) WHERE (tipo <> 'justificacion' AND estado_v2 IN ('pendiente','aprobada_jefe','aprobada'));
+CREATE OR REPLACE FUNCTION privado.buscar_personas(p_buscar text DEFAULT '',p_ambito text DEFAULT 'todas',p_empleado_id uuid DEFAULT NULL,p_limite integer DEFAULT 20,p_desplazamiento integer DEFAULT 0) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=public,pg_temp AS $$
+DECLARE filas jsonb; n bigint;
+BEGIN
+ PERFORM public.sitap_exigir();
+ IF p_ambito NOT IN ('todas','equipo','mismo_departamento','jefes') THEN RAISE EXCEPTION 'FUERA_DE_CATALOGO'; END IF;
+ IF p_empleado_id IS NOT NULL AND NOT public.sitap_visible(p_empleado_id) THEN RAISE EXCEPTION 'SIN_PERMISO'; END IF;
+ WITH candidatos AS (SELECT e.id,e.codigo,e.nombres,d.nombre departamento FROM public.empleados e LEFT JOIN public.departamentos d ON d.id=e.departamento_id WHERE e.activo AND (NOT e.es_ejemplo OR public.sitap_rol()='administrador') AND (e.nombres ILIKE '%'||p_buscar||'%' OR e.codigo ILIKE '%'||p_buscar||'%') AND CASE p_ambito WHEN 'mismo_departamento' THEN e.id<>coalesce(p_empleado_id,public.sitap_ficha()) AND e.departamento_id=(SELECT departamento_id FROM public.empleados WHERE id=coalesce(p_empleado_id,public.sitap_ficha())) WHEN 'jefes' THEN public.sitap_th() AND EXISTS(SELECT 1 FROM public.user_roles r WHERE r.user_id=e.usuario_id AND r.role='jefe') ELSE public.sitap_visible(e.id) END), pagina AS (SELECT * FROM candidatos ORDER BY codigo LIMIT least(greatest(p_limite,1),20) OFFSET greatest(p_desplazamiento,0)) SELECT (SELECT count(*) FROM candidatos),coalesce(jsonb_agg(pagina),'[]') INTO n,filas FROM pagina;
+ RETURN jsonb_build_object('filas',filas,'total',n);
+END $$;
+CREATE OR REPLACE FUNCTION public.buscar_personas(p_buscar text DEFAULT '',p_ambito text DEFAULT 'todas',p_empleado_id uuid DEFAULT NULL,p_limite integer DEFAULT 20,p_desplazamiento integer DEFAULT 0) RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path=public,pg_temp AS $$ SELECT privado.buscar_personas(p_buscar,p_ambito,p_empleado_id,p_limite,p_desplazamiento) $$;
+CREATE OR REPLACE FUNCTION privado.catalogo_opciones(p_catalogo text,p_limite integer DEFAULT 25,p_desplazamiento integer DEFAULT 0) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=public,pg_temp AS $$ BEGIN PERFORM public.sitap_exigir(); RETURN public.listar_catalogo(p_catalogo,p_limite,p_desplazamiento); END $$;
+CREATE OR REPLACE FUNCTION public.catalogo_opciones(p_catalogo text,p_limite integer DEFAULT 25,p_desplazamiento integer DEFAULT 0) RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path=public,pg_temp AS $$ SELECT privado.catalogo_opciones(p_catalogo,p_limite,p_desplazamiento) $$;
+CREATE OR REPLACE FUNCTION privado.equipo_novedades(p_desde date,p_hasta date,p_limite integer DEFAULT 25,p_desplazamiento integer DEFAULT 0) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=public,pg_temp AS $$
+DECLARE filas jsonb;n bigint;
+BEGIN PERFORM public.sitap_exigir(); IF public.sitap_rol() NOT IN ('jefe','administrador','talento_humano') THEN RAISE EXCEPTION 'SIN_PERMISO'; END IF;
+ WITH visibles AS (SELECT n.id,n.empleado_id,e.codigo,e.nombres,t.nombre tipo,n.fecha_desde,n.fecha_hasta FROM public.novedades n JOIN public.empleados e ON e.id=n.empleado_id JOIN public.tipos_novedad t ON t.id=n.tipo_novedad_id WHERE public.sitap_visible(e.id) AND (NOT e.es_ejemplo OR public.sitap_rol()='administrador') AND n.fecha_desde<=p_hasta AND coalesce(n.fecha_hasta,n.fecha_desde)>=p_desde), pagina AS (SELECT * FROM visibles ORDER BY fecha_desde DESC,id LIMIT least(greatest(p_limite,1),5000) OFFSET greatest(p_desplazamiento,0)) SELECT (SELECT count(*) FROM visibles),coalesce(jsonb_agg(pagina),'[]') INTO n,filas FROM pagina;
+ RETURN jsonb_build_object('filas',filas,'total',n); END $$;
+CREATE OR REPLACE FUNCTION public.equipo_novedades(p_desde date,p_hasta date,p_limite integer DEFAULT 25,p_desplazamiento integer DEFAULT 0) RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path=public,pg_temp AS $$ SELECT privado.equipo_novedades(p_desde,p_hasta,p_limite,p_desplazamiento) $$;
+CREATE OR REPLACE FUNCTION privado.recalcular_ruta() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
+DECLARE s record; anterior_rpc text:=current_setting('sitap.rpc',true);anterior_motivo text:=current_setting('sitap.motivo',true);
+BEGIN
+ PERFORM set_config('sitap.rpc','1',true); PERFORM set_config('sitap.motivo','Cambio de departamento o jefe: nueva ruta de aprobacion',true);
+ IF TG_TABLE_NAME='empleados' AND NEW.departamento_id IS DISTINCT FROM OLD.departamento_id THEN UPDATE public.departamentos SET jefe_id=NULL WHERE jefe_id=NEW.id; END IF;
+ FOR s IN SELECT q.id,e.departamento_id,NOT EXISTS(SELECT 1 FROM public.departamentos d JOIN public.empleados j ON j.id=d.jefe_id JOIN public.user_roles r ON r.user_id=j.usuario_id WHERE d.id=e.departamento_id AND j.activo AND r.role='jefe') sin_jefe,coalesce((SELECT role::text FROM public.user_roles WHERE user_id=e.usuario_id),'') rol FROM public.solicitudes q JOIN public.empleados e ON e.id=q.empleado_id WHERE q.estado_v2='pendiente' AND CASE WHEN TG_TABLE_NAME='empleados' THEN e.id=NEW.id ELSE e.departamento_id=NEW.id END LOOP
+ UPDATE public.solicitudes SET departamento_id=s.departamento_id,sin_jefe=s.sin_jefe,requiere_primera=NOT s.sin_jefe AND s.rol NOT IN ('jefe','administrador') WHERE id=s.id;
+ END LOOP;
+ IF TG_TABLE_NAME='departamentos' AND NEW.jefe_id IS NULL THEN
+ INSERT INTO public.avisos(user_id,tipo,params,clave) SELECT user_id,'sin_jefe',jsonb_build_object('nombre',NEW.nombre),NEW.id||':sin_jefe:'||coalesce(txid_current()::text,'') FROM public.user_roles WHERE role IN ('talento_humano','administrador') ON CONFLICT(clave) DO NOTHING;
+ END IF;
+ PERFORM set_config('sitap.rpc',coalesce(anterior_rpc,''),true); PERFORM set_config('sitap.motivo',coalesce(anterior_motivo,''),true); RETURN NEW;
+END $$;
+CREATE TRIGGER tanda_ruta_persona AFTER UPDATE OF departamento_id ON public.empleados FOR EACH ROW WHEN (OLD.departamento_id IS DISTINCT FROM NEW.departamento_id) EXECUTE FUNCTION privado.recalcular_ruta();
+CREATE TRIGGER tanda_ruta_departamento AFTER UPDATE OF jefe_id ON public.departamentos FOR EACH ROW WHEN (OLD.jefe_id IS DISTINCT FROM NEW.jefe_id) EXECUTE FUNCTION privado.recalcular_ruta();
+CREATE OR REPLACE FUNCTION privado.generar_alertas() RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
+DECLARE p record;e record;dest uuid;s jsonb;anticipacion numeric;margen numeric;hoy date:=(now() AT TIME ZONE 'America/Guayaquil')::date;n integer:=0;
+BEGIN PERFORM public.sitap_exigir(); SELECT valor INTO anticipacion FROM public.parametros WHERE clave='dias_alerta_planificacion'; SELECT valor INTO margen FROM public.parametros WHERE clave='margen_alerta_maximo_dias';
+ FOR p IN SELECT pv.*,emp.usuario_id,emp.nombres,emp.departamento_id FROM public.planificacion_vacaciones pv JOIN public.empleados emp ON emp.id=pv.empleado_id WHERE emp.activo AND NOT emp.es_ejemplo AND public.sitap_visible(emp.id) AND coalesce(pv.estado_v2,pv.estado)='activa' AND pv.fecha_desde BETWEEN hoy AND hoy+coalesce(anticipacion,0)::integer AND NOT EXISTS(SELECT 1 FROM public.solicitudes q WHERE q.planificacion_id=pv.id AND q.estado_v2 IN ('pendiente','aprobada_jefe','aprobada')) LOOP
+ FOR dest IN SELECT p.usuario_id WHERE p.usuario_id IS NOT NULL UNION SELECT j.usuario_id FROM public.departamentos d JOIN public.empleados j ON j.id=d.jefe_id WHERE d.id=p.departamento_id AND j.activo AND j.usuario_id IS NOT NULL UNION SELECT user_id FROM public.user_roles WHERE role IN ('talento_humano','administrador') LOOP
+ INSERT INTO public.avisos(user_id,tipo,params,clave) VALUES(dest,'planificacion_proxima',jsonb_build_object('nombre',p.nombres,'fecha',p.fecha_desde,'planificacion_id',p.id),'plan:'||p.id||':'||dest) ON CONFLICT(clave) DO NOTHING; n:=n+1; END LOOP; END LOOP;
+ FOR e IN SELECT * FROM public.empleados WHERE activo AND NOT es_ejemplo AND (public.sitap_th() OR id=public.sitap_ficha()) LOOP
+ s:=public.saldo_vacaciones(e.id); IF margen IS NOT NULL AND s->>'saldo' IS NOT NULL AND (s->>'maximo')::numeric-(s->>'saldo')::numeric<=margen THEN
+ FOR dest IN SELECT e.usuario_id WHERE e.usuario_id IS NOT NULL UNION SELECT user_id FROM public.user_roles WHERE role IN ('talento_humano','administrador') LOOP
+ INSERT INTO public.avisos(user_id,tipo,params,clave) VALUES(dest,'maximo_acumulable',jsonb_build_object('nombre',e.nombres,'n',greatest(0,(s->>'maximo')::numeric-(s->>'saldo')::numeric),'max',s->'maximo'),'maximo:'||e.id||':'||hoy||':'||dest) ON CONFLICT(clave) DO NOTHING;n:=n+1; END LOOP; END IF; END LOOP;
+ RETURN jsonb_build_object('procesados',n); END $$;
+CREATE OR REPLACE FUNCTION public.generar_alertas() RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path=public,pg_temp AS $$ SELECT privado.generar_alertas() $$;
+REVOKE ALL ON FUNCTION privado.recalcular_ruta() FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION privado.buscar_personas(text,text,uuid,integer,integer),privado.catalogo_opciones(text,integer,integer),privado.equipo_novedades(date,date,integer,integer),privado.generar_alertas(),public.buscar_personas(text,text,uuid,integer,integer),public.catalogo_opciones(text,integer,integer),public.equipo_novedades(date,date,integer,integer),public.generar_alertas() FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION privado.buscar_personas(text,text,uuid,integer,integer),privado.catalogo_opciones(text,integer,integer),privado.equipo_novedades(date,date,integer,integer),privado.generar_alertas(),public.buscar_personas(text,text,uuid,integer,integer),public.catalogo_opciones(text,integer,integer),public.equipo_novedades(date,date,integer,integer),public.generar_alertas() TO authenticated;

@@ -30,7 +30,7 @@ export function useAccion(nombre: NombreRpc) {
   return useMutation({
     mutationFn: async (args: Record<string, unknown>) => {
       const r = await ejecutar({ data: { nombre, args } });
-      if (r.error) throw new ErrorServidor(r.error);
+      if (r.error) throw new ErrorServidor(r.error, "detalles" in r ? r.detalles : undefined);
       return r.data;
     },
     onSuccess: () => qc.invalidateQueries(),

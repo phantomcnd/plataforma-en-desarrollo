@@ -6,6 +6,7 @@ import { TablaDatos } from "@/compartido/componentes/TablaDatos";
 import { Formulario, type Campo } from "@/compartido/componentes/Formulario";
 import { Button } from "@/components/ui/button";
 import { textos } from "@/compartido/textos/textos";
+import { VisorAdjunto } from "@/compartido/componentes/VisorAdjunto";
 export function Novedades() {
   const [pagina, setPagina] = useState(1);
   const [abierto, setAbierto] = useState(false);
@@ -26,6 +27,7 @@ export function Novedades() {
     { clave: "fecha_hasta", tipo: "date", opcional: true },
     { clave: "tipo_novedad_id", opciones: opciones(tipos.data) },
     { clave: "descripcion", tipo: "area" },
+    { clave: "adjunto_path", tipo: "file", opcional: true },
   ];
   return (
     <Pagina
@@ -39,18 +41,25 @@ export function Novedades() {
         columnas={["fecha_desde", "fecha_hasta", "nombres", "tipo", "descripcion"]}
         pagina={pagina}
         alPagina={setPagina}
+        accion={(f) =>
+          typeof f["adjunto_path"] === "string" ? (
+            <VisorAdjunto path={f["adjunto_path"]} bucket="adjuntos-novedades" />
+          ) : null
+        }
       />
       {abierto && (
         <Formulario
           titulo={textos.comun.novedad}
           campos={campos}
           nombre="registrar_novedad"
+          adjuntos={{ bucket: "adjuntos-novedades", empleado: undefined }}
           convertir={(v) => ({
             p_empleado_id: v["empleado_id"],
             p_tipo_novedad_id: v["tipo_novedad_id"],
             p_fecha_desde: v["fecha_desde"],
             p_fecha_hasta: v["fecha_hasta"] || null,
             p_descripcion: v["descripcion"],
+            p_adjunto_path: v["adjunto_path"] || null,
           })}
           alCerrar={() => setAbierto(false)}
         />

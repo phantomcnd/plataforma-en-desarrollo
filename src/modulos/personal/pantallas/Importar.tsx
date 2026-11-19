@@ -4,11 +4,13 @@ import { TablaDatos } from "@/compartido/componentes/TablaDatos";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { leerArchivo } from "@/compartido/utilidades/archivoTabular";
-import { llamarRpc, type Lista } from "@/compartido/datos/rpc";
+import { llamarRpc, ErrorServidor, type Lista } from "@/compartido/datos/rpc";
 import { useAccion } from "@/compartido/datos/consultas";
 import { textos } from "@/compartido/textos/textos";
 import { errorAmigable } from "@/compartido/utilidades/errores";
-import { descargar } from "@/compartido/datos/exportar";
+import { descargarLibro } from "@/compartido/datos/plantillasExcel";
+import { interpolar } from "@/compartido/utilidades/plantilla";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 export function Importar({ timbres = false }: { timbres?: boolean }) {
   const [filas, setFilas] = useState<Record<string, string>[]>([]);
   const [preview, setPreview] = useState<Lista>();
@@ -16,6 +18,12 @@ export function Importar({ timbres = false }: { timbres?: boolean }) {
   const [error, setError] = useState("");
   const [actualizar, setActualizar] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [confirmacion, setConfirmacion] = useState(false);
+  const errores = preview?.filas.filter((f) => f["estado"] === "error") ?? [];
+  const correctas =
+    preview?.filas.filter(
+      (f) => f["estado"] === "correcta" || (!timbres && actualizar && f["estado"] === "existente"),
+    ) ?? [];
   const accion = useAccion(
     timbres ? "confirmar_importacion_timbres" : "confirmar_importacion_personal",
   );
@@ -44,16 +52,8 @@ export function Importar({ timbres = false }: { timbres?: boolean }) {
       <Button
         variant="outline"
         onClick={() =>
-          descargar(
-            new Blob(
-              [
-                timbres
-                  ? "codigo,fecha,hora,tipo\n"
-                  : "nombres,tipo_documento,documento,correo,cargo,departamento,tipo_personal,regimen,horario,fecha_ingreso\n",
-              ],
-              { type: "text/csv" },
-            ),
-            "SITAP.csv",
+          descargarLibro(
+            timbres ? textos.tandaFinal.plantillaTimbres : textos.tandaFinal.plantillaPersonal,
           )
         }
       >
@@ -88,6 +88,38 @@ export function Importar({ timbres = false }: { timbres?: boolean }) {
       )}
       {preview && (
         <>
+          <p className="my-4">
+            {interpolar(textos.tandaFinal.resumenImportacion, {
+              n: correctas.length,
+              m: errores.length,
+            })}
+          </p>
+          {errores.length > 0 && (
+            <Button
+              variant="outline"
+              onClick={() => {
+                const columnas = timbres
+                  ? textos.tandaFinal.plantillaTimbres
+                  : textos.tandaFinal.plantillaPersonal;
+                return descargarLibro(
+                  [...columnas, textos.tandaFinal.motivos],
+                  errores.map((f) => {
+                    const original = filas[Number(f["fila"]) - 1] ?? {};
+                    return [
+                      ...columnas.map((k) => original[k] ?? ""),
+                      Array.isArray(f["errores"])
+                        ? f["errores"]
+                            .map((c) => errorAmigable(new ErrorServidor(String(c))))
+                            .join("; ")
+                        : "",
+                    ];
+                  }),
+                );
+              }}
+            >
+              {textos.tandaFinal.errores}
+            </Button>
+          )}
           <TablaDatos
             consulta={{
               data: {
@@ -107,7 +139,10 @@ export function Importar({ timbres = false }: { timbres?: boolean }) {
               <input
                 type="checkbox"
                 checked={actualizar}
-                onChange={(e) => setActualizar(e.target.checked)}
+                onChange={(e) => {
+                  if (e.target.checked) setConfirmacion(true);
+                  else setActualizar(false);
+                }}
               />
               {textos.importacion.actualizar}
             </label>
@@ -131,6 +166,23 @@ export function Importar({ timbres = false }: { timbres?: boolean }) {
           </Button>
         </>
       )}
+      <Dialog open={confirmacion} onOpenChange={setConfirmacion}>
+        <DialogContent>
+          <DialogTitle>{textos.tandaFinal.confirmacion}</DialogTitle>
+          <p>{textos.tandaFinal.confirmarActualizacion}</p>
+          <Button
+            onClick={() => {
+              setActualizar(true);
+              setConfirmacion(false);
+            }}
+          >
+            {textos.comun.confirmar}
+          </Button>
+          <Button variant="outline" onClick={() => setConfirmacion(false)}>
+            {textos.comun.volver}
+          </Button>
+        </DialogContent>
+      </Dialog>
     </Pagina>
   );
 }

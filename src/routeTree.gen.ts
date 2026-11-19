@@ -12,9 +12,11 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CuentaInactivaRouteImport } from './routes/cuenta-inactiva'
 import { Route as DefinirContrasenaRouteImport } from './routes/definir-contrasena'
 import { Route as IngresoRouteImport } from './routes/ingreso'
 import { Route as RecuperarRouteImport } from './routes/recuperar'
+import { Route as SinFichaRouteImport } from './routes/sin-ficha'
 import { Route as AuthenticatedAgendaRouteImport } from './routes/_authenticated/agenda'
 import { Route as AuthenticatedAprobacionesRouteImport } from './routes/_authenticated/aprobaciones'
 import { Route as AuthenticatedAsistenciaRouteImport } from './routes/_authenticated/asistencia'
@@ -57,6 +59,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CuentaInactivaRoute = CuentaInactivaRouteImport.update({
+  id: '/cuenta-inactiva',
+  path: '/cuenta-inactiva',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DefinirContrasenaRoute = DefinirContrasenaRouteImport.update({
   id: '/definir-contrasena',
   path: '/definir-contrasena',
@@ -70,6 +77,11 @@ const IngresoRoute = IngresoRouteImport.update({
 const RecuperarRoute = RecuperarRouteImport.update({
   id: '/recuperar',
   path: '/recuperar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SinFichaRoute = SinFichaRouteImport.update({
+  id: '/sin-ficha',
+  path: '/sin-ficha',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAgendaRoute = AuthenticatedAgendaRouteImport.update({
@@ -225,9 +237,11 @@ const AuthenticatedMisSolicitudesNuevaTipoRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/cuenta-inactiva': typeof CuentaInactivaRoute
   '/definir-contrasena': typeof DefinirContrasenaRoute
   '/ingreso': typeof IngresoRoute
   '/recuperar': typeof RecuperarRoute
+  '/sin-ficha': typeof SinFichaRoute
   '/agenda': typeof AuthenticatedAgendaRoute
   '/aprobaciones': typeof AuthenticatedAprobacionesRoute
   '/asistencia': typeof AuthenticatedAsistenciaRoute
@@ -259,9 +273,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/cuenta-inactiva': typeof CuentaInactivaRoute
   '/definir-contrasena': typeof DefinirContrasenaRoute
   '/ingreso': typeof IngresoRoute
   '/recuperar': typeof RecuperarRoute
+  '/sin-ficha': typeof SinFichaRoute
   '/agenda': typeof AuthenticatedAgendaRoute
   '/aprobaciones': typeof AuthenticatedAprobacionesRoute
   '/asistencia': typeof AuthenticatedAsistenciaRoute
@@ -295,9 +311,11 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/cuenta-inactiva': typeof CuentaInactivaRoute
   '/definir-contrasena': typeof DefinirContrasenaRoute
   '/ingreso': typeof IngresoRoute
   '/recuperar': typeof RecuperarRoute
+  '/sin-ficha': typeof SinFichaRoute
   '/_authenticated/agenda': typeof AuthenticatedAgendaRoute
   '/_authenticated/aprobaciones': typeof AuthenticatedAprobacionesRoute
   '/_authenticated/asistencia': typeof AuthenticatedAsistenciaRoute
@@ -331,9 +349,11 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/cuenta-inactiva'
     | '/definir-contrasena'
     | '/ingreso'
     | '/recuperar'
+    | '/sin-ficha'
     | '/agenda'
     | '/aprobaciones'
     | '/asistencia'
@@ -365,9 +385,11 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/cuenta-inactiva'
     | '/definir-contrasena'
     | '/ingreso'
     | '/recuperar'
+    | '/sin-ficha'
     | '/agenda'
     | '/aprobaciones'
     | '/asistencia'
@@ -400,9 +422,11 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/cuenta-inactiva'
     | '/definir-contrasena'
     | '/ingreso'
     | '/recuperar'
+    | '/sin-ficha'
     | '/_authenticated/agenda'
     | '/_authenticated/aprobaciones'
     | '/_authenticated/asistencia'
@@ -436,9 +460,11 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  CuentaInactivaRoute: typeof CuentaInactivaRoute
   DefinirContrasenaRoute: typeof DefinirContrasenaRoute
   IngresoRoute: typeof IngresoRoute
   RecuperarRoute: typeof RecuperarRoute
+  SinFichaRoute: typeof SinFichaRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -464,6 +490,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cuenta-inactiva': {
+      id: '/cuenta-inactiva'
+      path: '/cuenta-inactiva'
+      fullPath: '/cuenta-inactiva'
+      preLoaderRoute: typeof CuentaInactivaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/definir-contrasena': {
       id: '/definir-contrasena'
       path: '/definir-contrasena'
@@ -483,6 +516,13 @@ declare module '@tanstack/react-router' {
       path: '/recuperar'
       fullPath: '/recuperar'
       preLoaderRoute: typeof RecuperarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sin-ficha': {
+      id: '/sin-ficha'
+      path: '/sin-ficha'
+      fullPath: '/sin-ficha'
+      preLoaderRoute: typeof SinFichaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/agenda': {
@@ -747,9 +787,11 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  CuentaInactivaRoute: CuentaInactivaRoute,
   DefinirContrasenaRoute: DefinirContrasenaRoute,
   IngresoRoute: IngresoRoute,
   RecuperarRoute: RecuperarRoute,
+  SinFichaRoute: SinFichaRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

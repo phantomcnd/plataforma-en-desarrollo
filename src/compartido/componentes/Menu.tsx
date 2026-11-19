@@ -1,15 +1,14 @@
 import { useState } from "react";
 import { Outlet, useRouterState } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useResumen } from "../datos/consultas";
-import { llamarRpc, salir } from "../datos/rpc";
+import { salir } from "../datos/rpc";
+import { CampanaAvisos } from "./CampanaAvisos";
 import { textos } from "../textos/textos";
 import { secciones } from "../utilidades/permisos";
 import {
   Flame,
-  Bell,
   PanelLeft,
   LogOut,
   LayoutDashboard,
@@ -44,11 +43,6 @@ export function Menu() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [plegado, setPlegado] = useState(false);
   const [abierto, setAbierto] = useState(false);
-  const avisos = useQuery({
-    queryKey: ["avisos_pendientes"],
-    queryFn: () => llamarRpc<{ no_leidos: number; por_aprobar: number }>("avisos_pendientes"),
-    refetchInterval: () => (typeof document !== "undefined" && !document.hidden ? 60000 : false),
-  });
   const contenido = (
     <>
       <div className="mb-4 flex items-center gap-2 border-b border-sidebar-border pb-5">
@@ -130,22 +124,7 @@ export function Menu() {
             <PanelLeft aria-hidden="true" />
           </Button>
           <p className="min-w-0 flex-1 text-base font-semibold">{textos.institucion}</p>
-          <Button
-            asChild
-            variant="ghost"
-            size="icon"
-            className="min-h-11 min-w-11"
-            title={textos.inicio.avisos}
-          >
-            <a href="/por-aprobar" aria-label={textos.inicio.avisos} className="relative">
-              <Bell aria-hidden="true" />
-              {(avisos.data?.no_leidos ?? 0) + (avisos.data?.por_aprobar ?? 0) > 0 && (
-                <span className="absolute -right-1 -top-1 rounded-full bg-warning px-1 text-base font-bold text-foreground">
-                  {(avisos.data?.no_leidos ?? 0) + (avisos.data?.por_aprobar ?? 0)}
-                </span>
-              )}
-            </a>
-          </Button>
+          <CampanaAvisos />
           <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gradient-primary text-base font-bold text-primary-foreground">
             {q.data?.nombre?.slice(0, 2).toUpperCase()}
           </div>

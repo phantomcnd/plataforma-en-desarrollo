@@ -40,6 +40,20 @@ export function Planificacion() {
         columnas={["nombres", "fecha_desde", "fecha_hasta", "estado", "nota"]}
         pagina={pagina}
         alPagina={setPagina}
+        accion={(f) => (
+          <Button asChild variant="outline">
+            <a
+              href={
+                "/mis-solicitudes/nueva/vacaciones?fecha=" +
+                f["fecha_desde"] +
+                "&hasta=" +
+                f["fecha_hasta"]
+              }
+            >
+              {textos.tandaFinal.pedirPlan}
+            </a>
+          </Button>
+        )}
       />
       {abierto && (
         <Formulario

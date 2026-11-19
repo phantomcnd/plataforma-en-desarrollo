@@ -4,8 +4,10 @@ import { Button } from "@/components/ui/button";
 import { textos } from "@/compartido/textos/textos";
 import { errorAmigable } from "@/compartido/utilidades/errores";
 import { Users, ClipboardCheck, Palmtree } from "lucide-react";
+import { useGenerarAlertas } from "@/compartido/datos/avisos";
 export function Inicio() {
   const q = useResumen();
+  useGenerarAlertas(q.data?.estado_cuenta === "ok");
   const saldo = useConsulta<{ disponible: number | null }>(
     "saldo_vacaciones",
     {},

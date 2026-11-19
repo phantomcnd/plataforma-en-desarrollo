@@ -1,5 +1,9 @@
 # Mejora integral de SITAP
 
+- [ ] Tanda final A–H: completar solo pendientes definidos, sin rediseño, sin tocar las seis cuentas ni auth.
+- [ ] Tanda final: QA SQL P1–P23 revertido, frontend grupos 1–9, asesor de seguridad y comparación anónima de cuentas.
+- [ ] Tanda final: informe por letras, aceptación UX y límites explícitos; no publicar.
+
 - [x] Pulido visual: marco, ingreso, KPI, estados, tablas y formularios recuperados desde c1f4bc5; CSS/textos/datos intactos; 36 pruebas y capturas públicas verificadas. Cuenta de ejemplo desactivada: verificación interna limitada a errores y ventanas, sin modificarla.
 
 - [x] Incorporar carga masiva Excel/CSV de colaboradores con plantilla, validación y vista previa; conservar UUIDs y campos no informados, sin ejecutar importación definitiva.

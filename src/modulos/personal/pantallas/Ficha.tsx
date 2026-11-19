@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import type { Fila, Lista } from "@/compartido/datos/rpc";
 import { textos, etiqueta } from "@/compartido/textos/textos";
 import { errorAmigable } from "@/compartido/utilidades/errores";
+import { EditarFicha } from "../componentes/EditarFicha";
+import { VisorAdjunto } from "@/compartido/componentes/VisorAdjunto";
 export function Ficha({ id }: { id?: string }) {
   const resumen = useResumen();
   const eid = id ?? resumen.data?.funcionario_id;
@@ -119,9 +121,10 @@ export function Ficha({ id }: { id?: string }) {
           {tab === "novedades" && (
             <TablaDatos
               consulta={novedades}
-              columnas={["fecha_desde", "fecha_hasta", "tipo", "descripcion"]}
+              columnas={esJefe ? ["fecha_desde", "fecha_hasta", "tipo"] : ["fecha_desde", "fecha_hasta", "tipo", "descripcion"]}
               pagina={pagina}
               alPagina={setPagina}
+              accion={!esJefe ? (f) => typeof f["adjunto_path"] === "string" ? <VisorAdjunto path={f["adjunto_path"]} bucket="adjuntos-novedades" /> : null : undefined}
             />
           )}{" "}
           {tab === "documentos" && (
@@ -134,6 +137,9 @@ export function Ficha({ id }: { id?: string }) {
           )}{" "}
           {esTH && (
             <div className="mt-8 flex gap-3">
+              <Button variant="outline" onClick={() => setAccion("editar")}>
+                {textos.comun.editar}
+              </Button>
               <Button
                 variant="outline"
                 onClick={() => setAccion(q.data?.["activo"] ? "baja" : "reactivar")}
@@ -144,7 +150,10 @@ export function Ficha({ id }: { id?: string }) {
           )}
         </>
       )}
-      {accion && (
+      {accion === "editar" && q.data && (
+        <EditarFicha ficha={q.data} alCerrar={() => setAccion("")} />
+      )}
+      {accion && accion !== "editar" && (
         <Formulario
           titulo={
             accion === "ajuste"

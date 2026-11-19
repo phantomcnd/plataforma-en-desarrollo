@@ -28,5 +28,9 @@ export const ejecutarAccion = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     if (!permitidas.includes(data.nombre)) return { error: "SIN_PERMISO", data: null };
     const respuesta = await context.supabase.rpc(data.nombre, data.args as never);
-    return { error: respuesta.error?.message ?? null, data: respuesta.data };
+    return {
+      error: respuesta.error?.message ?? null,
+      detalles: respuesta.error?.details,
+      data: respuesta.data,
+    };
   });

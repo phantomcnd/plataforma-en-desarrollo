@@ -1,5 +1,7 @@
 import { errores } from "./errores";
+import { tandaFinal } from "./tandaFinal";
 export const textos = {
+  tandaFinal,
   marca: "SITAP",
   institucion: "Cuerpo de Bomberos del Cantón Latacunga",
   comun: {
@@ -49,6 +51,8 @@ export const textos = {
     anulada: "Anulada",
     activa: "Activa",
     aceptada: "Activa",
+    inactiva: tandaFinal.inactiva,
+    fallida: tandaFinal.fallida,
   },
   etiquetas: {
     ya_gozada: "Ya gozada",
@@ -170,6 +174,11 @@ export const textos = {
     pendientes: "Solicitudes pendientes",
     aprobadas: "Solicitudes aprobadas",
     rechazadas: "Solicitudes rechazadas",
+    vigente_desde: tandaFinal.vigente,
+    adjunto_path: tandaFinal.adjunto,
+    justifica: tandaFinal.justifica,
+    errores: tandaFinal.motivos,
+    minutos: "Minutos",
   },
   tipos: {
     vacaciones: "Vacaciones",
@@ -190,6 +199,10 @@ export const textos = {
     dias: "Días",
     personal: "Personal",
     institucional: "Institucional",
+    atraso: tandaFinal.atraso,
+    falta: tandaFinal.falta,
+    salida_anticipada: tandaFinal.salida_anticipada,
+    justificado: tandaFinal.justificado,
   },
   catalogos: {
     departamentos: "Departamentos",

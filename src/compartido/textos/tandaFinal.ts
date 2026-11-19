@@ -1,0 +1,46 @@
+export const tandaFinal = {
+  vigente: "Vigente desde",
+  adjunto: "Adjunto",
+  abrir: "Abrir adjunto",
+  errores: "Descargar filas con error",
+  resumenImportacion: "Se guardarán {n} filas; {m} tienen errores y no se guardarán",
+  confirmarActualizacion:
+    "Se cambiarán los datos de las personas que ya existen. Queda en su historial.",
+  sinAvisos: "No tiene avisos nuevos.",
+  planificacion: "Ver planificación de vacaciones",
+  pedirPlan: "Pedir estas vacaciones",
+  justifica: "Qué justifica",
+  atraso: "Atraso",
+  falta: "Falta",
+  salida_anticipada: "Salida anticipada",
+  justificado: "Justificado",
+  justificacion: "Enviar justificación",
+  resumenJustificacion:
+    "Si se aprueba, el evento quedará como «Justificado»; seguirá contando en su historial.",
+  reenviar: "Reenviar invitación",
+  fallida: "Invitación fallida",
+  inactiva: "Inactiva",
+  solicitud: "Su solicitud quedó {estado}.",
+  reemplazo: "Le indicaron como reemplazo del {desde} al {hasta}. Estado: {estado}.",
+  planificacion_proxima:
+    "Las vacaciones planificadas de {nombre} empiezan el {fecha} y no tienen solicitud.",
+  maximo_acumulable:
+    "A {nombre} le faltan {n} días para el máximo acumulable ({max}). Al llegar, el saldo deja de crecer.",
+  sin_jefe:
+    "El departamento {nombre} quedó sin jefe. Sus solicitudes irán directo a Talento Humano.",
+  plantillaPersonal: [
+    "nombres",
+    "tipo_documento",
+    "documento",
+    "correo",
+    "cargo",
+    "departamento",
+    "tipo_personal",
+    "regimen",
+    "horario",
+    "fecha_ingreso",
+  ],
+  plantillaTimbres: ["codigo", "fecha", "hora", "tipo"],
+  motivos: "Motivo de cada error",
+  confirmacion: "Confirmar actualización",
+} as const;

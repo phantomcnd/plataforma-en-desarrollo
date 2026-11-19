@@ -21,18 +21,20 @@ export function Cuentas() {
           },
           { clave: "motivo", tipo: "area" },
         ]
-      : [
-          {
-            clave: "empleado_id",
-            opcional: true,
-            opciones:
-              personas.data?.filas.map((f) => ({
-                valor: String(f["id"]),
-                titulo: String(f["nombres"]),
-              })) ?? [],
-          },
-          { clave: "motivo", tipo: "area" },
-        ];
+      : accion === "desvincular"
+        ? [{ clave: "motivo", tipo: "area" }]
+        : [
+            {
+              clave: "empleado_id",
+              opcional: true,
+              opciones:
+                personas.data?.filas.map((f) => ({
+                  valor: String(f["id"]),
+                  titulo: String(f["nombres"]),
+                })) ?? [],
+            },
+            { clave: "motivo", tipo: "area" },
+          ];
   return (
     <Pagina
       titulo={textos.titulos.cuentas}
@@ -64,12 +66,29 @@ export function Cuentas() {
             >
               {textos.cuentas.vincular}
             </Button>
+            {f["empleado_id"] && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setFila(f);
+                  setAccion("desvincular");
+                }}
+              >
+                {textos.cuentas.desvincular}
+              </Button>
+            )}
           </div>
         )}
       />
       {fila && (
         <Formulario
-          titulo={accion === "rol" ? textos.cuentas.cambiar : textos.cuentas.vincular}
+          titulo={
+            accion === "rol"
+              ? textos.cuentas.cambiar
+              : accion === "desvincular"
+                ? textos.cuentas.desvincular
+                : textos.cuentas.vincular
+          }
           campos={campos}
           nombre={accion === "rol" ? "asignar_rol" : "vincular_cuenta_ficha"}
           convertir={(v) =>
@@ -77,7 +96,7 @@ export function Cuentas() {
               ? { p_user_id: fila["user_id"], p_rol: v["rol"], p_motivo: v["motivo"] }
               : {
                   p_user_id: fila["user_id"],
-                  p_empleado_id: v["empleado_id"] || null,
+                  p_empleado_id: accion === "desvincular" ? null : v["empleado_id"] || null,
                   p_motivo: v["motivo"],
                 }
           }

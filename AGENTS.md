@@ -22,3 +22,6 @@
 - Route feature screens through src/modulos and shared data/UI through src/compartido; components never query tables directly, so role projections stay centralized.
 - Re-export module text dictionaries from textos.ts and generate Excel/PDF only in the browser, keeping files below the approved line budget.
 - Render status pills through the shared presentation-only Estado component, preserving original semantic fills and accessible text/icon pairs without modifying data values.
+- Resolve signed attachments through an authenticated server function with the caller's Storage policies; normalize returned paths to the browser-facing storage origin.
+- Keep attachment inputs and field errors in the shared Formulario; pass only declared fields to action converters.
+- Compute on-open notices in PostgreSQL and poll only through the shared useAvisos hook, preventing duplicated client calculations.

@@ -1,0 +1,23 @@
+export const plantillasErrores: Record<string, string> = {
+  SALDO_INSUFICIENTE:
+    "Está pidiendo {n} días y tiene {m} disponibles. Pida {m} días o menos, o cambie las fechas.",
+  CRUCE_FECHAS:
+    "Las fechas se cruzan con su {tipo} del {desde} al {hasta}. Cambie las fechas o anule esa solicitud.",
+  ESTADO_INVALIDO:
+    "Esta solicitud ya no se puede cambiar: ahora está «{estado}». Actualice la pantalla para ver su estado actual.",
+  DOCUMENTO_DUPLICADO:
+    "Ya existe una persona con ese documento: {nombre} ({codigo}). Revise el número o abra su ficha.",
+  FUERA_DE_CATALOGO:
+    "«{valor}» no existe en {catalogo}. Elija una opción de la lista o agréguela en Catálogos.",
+  MAXIMO_EXCEDIDO:
+    "Este tipo de permiso permite como máximo {max} {unidad} por solicitud. Reduzca las fechas o elija otro tipo.",
+  CAMPO_REQUERIDO: "Falta completar «{campo}». Complételo para continuar.",
+  REEMPLAZO_INVALIDO:
+    "{nombre} no puede ser su reemplazo en esas fechas. Elija a otra persona de su departamento.",
+  TIMBRE_DUPLICADO:
+    "Ya existe un timbre de {tipo} para {nombre} a las {hora}. Revise el registro antes de agregar otro.",
+  FECHA_PASADA:
+    "No puede pedir {tipo} con fechas que ya pasaron. Si necesita justificar un día, use «Justificar» desde Mi asistencia.",
+  HORARIO_INCOMPLETO:
+    "El horario «{horario}» no tiene definidos sus días de trabajo. Talento Humano debe completarlo en Catálogos.",
+};

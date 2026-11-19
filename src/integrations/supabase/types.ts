@@ -1155,7 +1155,25 @@ export type Database = {
         }
         Returns: Json
       }
+      buscar_personas: {
+        Args: {
+          p_ambito?: string
+          p_buscar?: string
+          p_desplazamiento?: number
+          p_empleado_id?: string
+          p_limite?: number
+        }
+        Returns: Json
+      }
       candidatos_reemplazo: { Args: { p_empleado_id?: string }; Returns: Json }
+      catalogo_opciones: {
+        Args: {
+          p_catalogo: string
+          p_desplazamiento?: number
+          p_limite?: number
+        }
+        Returns: Json
+      }
       confirmar_importacion_personal: {
         Args: {
           p_archivo?: string
@@ -1191,9 +1209,29 @@ export type Database = {
       }
       detalle_solicitud: { Args: { p_solicitud_id: string }; Returns: Json }
       documentos_expediente: { Args: { p_empleado_id: string }; Returns: Json }
+      equipo_novedades: {
+        Args: {
+          p_desde: string
+          p_desplazamiento?: number
+          p_hasta: string
+          p_limite?: number
+        }
+        Returns: Json
+      }
       es_administrador: { Args: { _user_id: string }; Returns: boolean }
       es_empleado_propio: { Args: { _empleado: string }; Returns: boolean }
+      eventos_justificables: {
+        Args: {
+          p_desde: string
+          p_desplazamiento?: number
+          p_empleado_id?: string
+          p_hasta: string
+          p_limite?: number
+        }
+        Returns: Json
+      }
       ficha_personal: { Args: { p_empleado_id?: string }; Returns: Json }
+      generar_alertas: { Args: never; Returns: Json }
       guardar_catalogo: {
         Args: { p_catalogo: string; p_datos: Json }
         Returns: Json

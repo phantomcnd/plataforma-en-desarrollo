@@ -1,4 +1,4 @@
-import { CheckCheck, Clock, Activity } from "lucide-react";
+import { CheckCheck, Clock, Activity, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 export function Estado({ valor, label }: { valor: string; label: string }) {
   const aprobada = ["aprobada", "activo", "activa", "aceptada", "normal", "justificado"].includes(
@@ -7,7 +7,7 @@ export function Estado({ valor, label }: { valor: string; label: string }) {
   const rechazada = ["rechazada", "rechazado"].includes(valor);
   const pendiente = ["pendiente", "incompleto", "atraso"].includes(valor);
   const Icon = rechazada
-    ? Activity
+    ? X
     : aprobada
       ? CheckCheck
       : pendiente

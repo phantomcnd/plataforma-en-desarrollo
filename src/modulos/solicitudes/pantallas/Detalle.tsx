@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { textos, etiqueta } from "@/compartido/textos/textos";
 import { errorAmigable } from "@/compartido/utilidades/errores";
 import { Estado } from "@/compartido/componentes/Estado";
+import { VisorAdjunto } from "@/compartido/componentes/VisorAdjunto";
 export function Detalle({ id }: { id: string }) {
   const q = useConsulta<Fila>("detalle_solicitud", { p_solicitud_id: id });
   const [accion, setAccion] = useState("");
@@ -45,6 +46,14 @@ export function Detalle({ id }: { id: string }) {
               </div>
             ))}
           </dl>
+          {typeof q.data?.["adjunto_path"] === "string" && (
+            <VisorAdjunto path={q.data["adjunto_path"]} bucket="adjuntos-solicitudes" />
+          )}
+          {q.data?.["planificacion_id"] && (
+            <Button asChild variant="outline">
+              <a href="/mis-solicitudes/planificacion">{textos.tandaFinal.planificacion}</a>
+            </Button>
+          )}
           <h2 className="mt-8 mb-4 text-xl font-bold">{textos.detalle.linea}</h2>
           <ol className="space-y-4 border-l-2 border-turquoise pl-5">
             {pasos.map((p, i) => {

@@ -12,6 +12,15 @@ export function Asistencia({ propia = false }: { propia?: boolean }) {
   const [manual, setManual] = useState(false);
   const [anular, setAnular] = useState("");
   const resumen = useResumen();
+  const [justificar, setJustificar] = useState(false);
+  const hoy = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Guayaquil" }).format(
+    new Date(),
+  );
+  const eventos = useConsulta<Lista>(
+    "eventos_justificables",
+    { p_desde: hoy.slice(0, 7) + "-01", p_hasta: hoy, p_desplazamiento: (pagina - 1) * 25 },
+    propia && justificar && Boolean(resumen.data?.funcionario_id),
+  );
   const q = useConsulta<Lista>(
     "listar_timbres",
     {
@@ -63,7 +72,40 @@ export function Asistencia({ propia = false }: { propia?: boolean }) {
           </label>
         </div>
       )}
-      {propia && !resumen.data?.funcionario_id ? (
+      {propia && (
+        <Button
+          variant="outline"
+          className="mb-5"
+          onClick={() => {
+            setJustificar(!justificar);
+            setPagina(1);
+          }}
+        >
+          {textos.inicio.justificar}
+        </Button>
+      )}
+      {propia && justificar ? (
+        <TablaDatos
+          consulta={eventos}
+          columnas={["fecha", "tipo", "minutos"]}
+          pagina={pagina}
+          alPagina={setPagina}
+          accion={(f) => (
+            <Button asChild variant="outline">
+              <a
+                href={
+                  "/mis-solicitudes/nueva/justificacion?fecha=" +
+                  f["fecha"] +
+                  "&evento=" +
+                  f["tipo"]
+                }
+              >
+                {textos.inicio.justificar}
+              </a>
+            </Button>
+          )}
+        />
+      ) : propia && !resumen.data?.funcionario_id ? (
         <p>{textos.sistema.cuentaSinFicha}</p>
       ) : (
         <TablaDatos
