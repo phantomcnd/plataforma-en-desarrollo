@@ -1,0 +1,8 @@
+import { useState } from 'react';
+import { useConsulta } from '@/compartido/datos/consultas';
+import type { Lista } from '@/compartido/datos/rpc';
+import { Pagina } from '@/compartido/componentes/Pagina';
+import { TablaDatos } from '@/compartido/componentes/TablaDatos';
+import { Input } from '@/components/ui/input';
+import { textos } from '@/compartido/textos/textos';
+export function Agenda(){const [mes,setMes]=useState(new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Guayaquil',year:'numeric',month:'2-digit'}).format(new Date()));const [pagina,setPagina]=useState(1);const q=useConsulta<Lista>('agenda_mes',{p_desde:mes+'-01',p_hasta:mes+'-31'});return <Pagina titulo={textos.titulos.agenda} subtitulo={textos.subtitulos.agenda}><label>{textos.campos.fecha}<Input type="month" value={mes} onChange={e=>setMes(e.target.value)} className="my-4 max-w-xs"/></label><TablaDatos consulta={q} columnas={['nombres','tipo','fecha_desde','fecha_hasta','estado','reemplazo']} pagina={pagina} alPagina={setPagina}/></Pagina>;}

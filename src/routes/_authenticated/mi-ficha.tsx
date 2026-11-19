@@ -1,0 +1,5 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { Ficha } from '@/modulos/personal/pantallas/Ficha';
+import { textos } from '@/compartido/textos/textos';
+import { cabecera } from '@/compartido/datos/cabecera';
+export const Route=createFileRoute('/_authenticated/mi-ficha')({head:()=>cabecera(textos.titulos.ficha,textos.subtitulos.ficha),component:Ficha});

@@ -1,0 +1,9 @@
+import { useResumen, useConsulta } from '@/compartido/datos/consultas';
+import { Pagina } from '@/compartido/componentes/Pagina';
+import { Button } from '@/components/ui/button';
+import { textos } from '@/compartido/textos/textos';
+import { errorAmigable } from '@/compartido/utilidades/errores';
+export function Inicio() {
+  const q = useResumen(); const saldo = useConsulta<{ disponible: number | null }>('saldo_vacaciones',{},Boolean(q.data?.funcionario_id));
+  return <Pagina titulo={textos.titulos.inicio} subtitulo={textos.subtitulos.inicio}>{q.error ? <div role="alert"><p>{errorAmigable(q.error)}</p><Button onClick={()=>q.refetch()}>{textos.comun.reintentar}</Button></div> : <><div className="grid gap-5 md:grid-cols-3">{[[textos.inicio.activos,q.data?.personal_activo],[textos.inicio.pendientes,q.data?.pendientes],[textos.inicio.disponibles,saldo.data?.disponible ?? textos.comun.noRegistrado]].map(([t,v])=><div key={String(t)} className="border-b-4 border-turquoise bg-card p-5"><h2>{t}</h2><p className="mt-3 text-3xl font-bold">{v}</p></div>)}</div>{!q.data?.funcionario_id && <p className="my-6">{q.data?.rol==='administrador' ? textos.sistema.noFichaAdmin : textos.sistema.cuentaSinFicha}</p>}<div className="mt-6 flex flex-wrap gap-3"><Button asChild><a href="/mis-solicitudes/nueva/vacaciones">{textos.inicio.vacaciones}</a></Button><Button asChild variant="outline"><a href="/mis-solicitudes/nueva/permiso_personal">{textos.inicio.permiso}</a></Button><Button asChild variant="outline"><a href="/mi-asistencia">{textos.inicio.justificar}</a></Button></div></>}</Pagina>;
+}

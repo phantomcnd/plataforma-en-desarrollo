@@ -131,7 +131,7 @@
 @utility bg-gradient-soft { background-image: var(--gradient-soft); }
 @utility shadow-panel { box-shadow: var(--shadow-panel); }
 @layer base {
-  body { font-size: 14px; letter-spacing: 0; }
+  body { font-size: 16px; letter-spacing: 0; }
   h1, h2, h3 { font-family: var(--font-display); letter-spacing: 0; }
   main h1, main h2, main h3 { text-transform: none; }
   th { background: var(--muted); }
@@ -139,3 +139,8 @@
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
 @media print { [data-sidebar], header, button, input, select { display: none !important; } main { padding: 0 !important; } }
+@layer base {
+  button, input, select, textarea { min-height: 44px; font-size: 16px; }
+  :focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+  p, label, a, td, th { overflow-wrap: anywhere; }
+}

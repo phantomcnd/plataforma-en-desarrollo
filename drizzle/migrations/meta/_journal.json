@@ -85,6 +85,76 @@
       "when": 1795046801243,
       "tag": "0011_respaldo_m0",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795049311376,
+      "tag": "0012_m1_historial_y_cuentas_preservadas",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795049364287,
+      "tag": "0013_m2_modelo_aditivo_y_catalogos",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795049398457,
+      "tag": "0014_m3_integridad_acceso_y_rastro",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1795049426693,
+      "tag": "0015_m4_migracion_aprobada_conservando_legado",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795049467470,
+      "tag": "0016_m5_lecturas_y_saldo_no_registrado",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795049514699,
+      "tag": "0017_m6_escrituras_controladas",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795049553292,
+      "tag": "0018_m7_flujo_solicitudes_servidor",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1795049599860,
+      "tag": "0019_m8_listas_detalles_y_bandeja",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795049724056,
+      "tag": "0020_m9_baja_roles_y_lecturas_complementarias",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1795049916372,
+      "tag": "0021_m10_endurecimiento_funciones_y_adjuntos",
+      "breakpoints": true
     }
   ]
 }

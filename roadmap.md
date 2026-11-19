@@ -12,5 +12,9 @@
 - [x] Verificar 14 pruebas, navegación autenticada de módulos, filtros, calendario y guardado de acceso; preservar datos.
 - [x] Paso 1: rol Administrador, «Cuentas y roles» y «Catálogos».
 - [x] Fase 0: documentos de reglas y guía en docs/.
-- [ ] Fase 1: seguridad y permisos (espera aprobación de fase 0 y respuestas a preguntas).
-- [ ] Verificar flujos completos con cuentas jefe/funcionario y subida real de respaldos: requiere cuentas vinculadas aprobadas para pruebas sin modificar accesos existentes.
+- [ ] Reconstrucción aprobada: modelo y reglas del plano, sin borrar datos ni cambiar roles existentes.
+- [ ] Registrar y verificar las seis cuentas existentes como invitadas y activas antes de cerrar el registro libre.
+- [ ] Migrar departamentos y tipos «servicios» aprobados; no crear ajustes de saldo.
+- [ ] Reconstruir pantallas, datos, textos e importaciones según los seis documentos, que permanecen intactos.
+- [ ] Ejecutar QA del plano y simulación revertida de las seis cuentas; entregar evidencia y asesor de seguridad.
+- [ ] Entregar informe final de seis puntos, incluyendo lo incompleto; no publicar.

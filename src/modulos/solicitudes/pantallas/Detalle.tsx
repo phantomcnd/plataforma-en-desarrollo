@@ -1,0 +1,13 @@
+import { useState } from 'react';
+import { useConsulta } from '@/compartido/datos/consultas';
+import type { Fila } from '@/compartido/datos/rpc';
+import { Pagina } from '@/compartido/componentes/Pagina';
+import { valor } from '@/compartido/componentes/TablaDatos';
+import { Formulario } from '@/compartido/componentes/Formulario';
+import { Button } from '@/components/ui/button';
+import { textos,etiqueta } from '@/compartido/textos/textos';
+import { errorAmigable } from '@/compartido/utilidades/errores';
+export function Detalle({id}:{id:string}) {
+  const q=useConsulta<Fila>('detalle_solicitud',{p_solicitud_id:id});const [accion,setAccion]=useState('');const acciones=Array.isArray(q.data?.acciones)?q.data.acciones.map(String):[];const pasos=Array.isArray(q.data?.pasos)?q.data.pasos:[];
+  return <Pagina titulo={textos.titulos.detalle} subtitulo={textos.subtitulos.detalle}>{q.error?<p role="alert">{errorAmigable(q.error)}</p>:<><dl className="grid gap-4 md:grid-cols-2">{['nombres','tipo','fecha_desde','fecha_hasta','cantidad','unidad','estado','motivo','motivo_resolucion','destino','reemplazo'].map(k=><div key={k}><dt className="text-muted-foreground">{etiqueta(k)}</dt><dd>{valor(q.data?.[k])}</dd></div>)}</dl><h2 className="mt-8 mb-4 text-xl font-bold">{textos.detalle.linea}</h2><ol className="space-y-4 border-l-2 border-turquoise pl-5">{pasos.map((p,i)=>{const f=typeof p==='object'&&p!==null&&!Array.isArray(p)?p:{};return <li key={i}><strong>{f.etapa==='primera'?textos.detalle.primera:f.etapa==='final'?textos.detalle.final:textos.detalle.anulacion}</strong><p>{valor(f.nombre)} · {valor(f.fecha)}</p><p>{valor(f.motivo)}</p></li>;})}</ol><div className="mt-6 flex flex-wrap gap-3">{acciones.map(a=><Button key={a} variant={a==='aprobar'?'default':'outline'} onClick={()=>setAccion(a)}>{textos.acciones[a as keyof typeof textos.acciones]}</Button>)}</div></>}{accion&&<Formulario titulo={textos.acciones[accion as keyof typeof textos.acciones]} campos={accion==='aprobar'?[]:[{clave:'motivo',tipo:'area'}]} nombre={accion==='aprobar'?'aprobar_solicitud':accion==='rechazar'?'rechazar_solicitud':'anular_solicitud'} convertir={v=>accion==='aprobar'?{p_solicitud_id:id}:{p_solicitud_id:id,p_motivo:v.motivo}} alCerrar={()=>setAccion('')}/>}</Pagina>;
+}
