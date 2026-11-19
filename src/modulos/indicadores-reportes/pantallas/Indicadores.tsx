@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { exportarExcel, exportarPDF } from "@/compartido/datos/exportar";
 import { llamarRpc } from "@/compartido/datos/rpc";
 import { errorAmigable } from "@/compartido/utilidades/errores";
+import { Activity } from "lucide-react";
 export function Indicadores() {
   const fecha = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "America/Guayaquil",
@@ -69,9 +70,12 @@ export function Indicadores() {
       {q.error && <p role="alert">{errorAmigable(q.error)}</p>}
       <dl className="mb-8 grid gap-5 md:grid-cols-3">
         {Object.entries(q.data ?? {}).map(([k, v]) => (
-          <div key={k} className="border-b border-border p-4">
-            <dt>{etiqueta(k)}</dt>
-            <dd className="text-2xl font-bold">{valor(v)}</dd>
+          <div key={k} className="min-w-0 rounded-lg border border-border bg-card p-4 shadow-panel">
+            <span className="mb-3 flex size-10 items-center justify-center rounded-lg bg-electric/10 text-electric">
+              <Activity aria-hidden="true" className="size-5" />
+            </span>
+            <dt className="text-base font-medium text-muted-foreground">{etiqueta(k)}</dt>
+            <dd className="mt-1 break-words font-display text-3xl font-extrabold">{valor(v)}</dd>
           </div>
         ))}
       </dl>

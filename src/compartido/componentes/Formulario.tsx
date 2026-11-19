@@ -59,14 +59,14 @@ export function Formulario({
         if (!abierto && !accion.isPending) alCerrar();
       }}
     >
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-lg border-border bg-card p-6 shadow-panel [&>button]:min-w-11">
         <DialogHeader>
-          <DialogTitle>{titulo}</DialogTitle>
+          <DialogTitle className="text-2xl font-extrabold">{titulo}</DialogTitle>
         </DialogHeader>
         <form onSubmit={enviar} className="space-y-4">
           {campos.map((c) => (
-            <label className="block" key={c.clave}>
-              <span className="mb-2 block font-semibold">
+            <label className="grid gap-1.5 text-base" key={c.clave}>
+              <span className="font-medium">
                 {etiqueta(c.clave)} {c.opcional ? textos.comun.opcional : ""}
               </span>
               {c.opciones ? (

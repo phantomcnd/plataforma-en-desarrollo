@@ -21,3 +21,4 @@
 - Keep privileged database implementations in non-exposed privado with public invoker wrappers; authorization remains inside each implementation.
 - Route feature screens through src/modulos and shared data/UI through src/compartido; components never query tables directly, so role projections stay centralized.
 - Re-export module text dictionaries from textos.ts and generate Excel/PDF only in the browser, keeping files below the approved line budget.
+- Render status pills through the shared presentation-only Estado component, preserving original semantic fills and accessible text/icon pairs without modifying data values.

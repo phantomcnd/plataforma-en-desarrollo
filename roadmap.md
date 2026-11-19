@@ -1,5 +1,7 @@
 # Mejora integral de SITAP
 
+- [x] Pulido visual: marco, ingreso, KPI, estados, tablas y formularios recuperados desde c1f4bc5; CSS/textos/datos intactos; 36 pruebas y capturas públicas verificadas. Cuenta de ejemplo desactivada: verificación interna limitada a errores y ventanas, sin modificarla.
+
 - [x] Incorporar carga masiva Excel/CSV de colaboradores con plantilla, validación y vista previa; conservar UUIDs y campos no informados, sin ejecutar importación definitiva.
 - [x] Verificar 31 pruebas, lectura autenticada del Excel adjunto, errores, vista previa CSV, plantilla y pantalla móvil; guardado definitivo no ejecutado por restricción del usuario.
 - [x] Asignar múltiples reemplazos al registrar o editar planificación; verificar guardado, recarga, cambio de colaboradores y rechazo de autorreemplazo con sesión TH.

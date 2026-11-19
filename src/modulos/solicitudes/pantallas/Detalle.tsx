@@ -7,6 +7,7 @@ import { Formulario } from "@/compartido/componentes/Formulario";
 import { Button } from "@/components/ui/button";
 import { textos, etiqueta } from "@/compartido/textos/textos";
 import { errorAmigable } from "@/compartido/utilidades/errores";
+import { Estado } from "@/compartido/componentes/Estado";
 export function Detalle({ id }: { id: string }) {
   const q = useConsulta<Fila>("detalle_solicitud", { p_solicitud_id: id });
   const [accion, setAccion] = useState("");
@@ -34,7 +35,13 @@ export function Detalle({ id }: { id: string }) {
             ].map((k) => (
               <div key={k}>
                 <dt className="text-muted-foreground">{etiqueta(k)}</dt>
-                <dd>{valor(q.data?.[k])}</dd>
+                <dd>
+                  {k === "estado" ? (
+                    <Estado valor={String(q.data?.[k])} label={valor(q.data?.[k])} />
+                  ) : (
+                    valor(q.data?.[k])
+                  )}
+                </dd>
               </div>
             ))}
           </dl>

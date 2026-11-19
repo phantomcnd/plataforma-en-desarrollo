@@ -3,6 +3,7 @@ import { Pagina } from "@/compartido/componentes/Pagina";
 import { Button } from "@/components/ui/button";
 import { textos } from "@/compartido/textos/textos";
 import { errorAmigable } from "@/compartido/utilidades/errores";
+import { Users, ClipboardCheck, Palmtree } from "lucide-react";
 export function Inicio() {
   const q = useResumen();
   const saldo = useConsulta<{ disponible: number | null }>(
@@ -24,10 +25,26 @@ export function Inicio() {
               [textos.inicio.activos, q.data?.["personal_activo"]],
               [textos.inicio.pendientes, q.data?.["pendientes"]],
               [textos.inicio.disponibles, saldo.data?.["disponible"] ?? textos.comun.noRegistrado],
-            ].map(([t, v]) => (
-              <div key={String(t)} className="border-b-4 border-turquoise bg-card p-5">
-                <h2>{t}</h2>
-                <p className="mt-3 text-3xl font-bold">{v}</p>
+            ].map(([t, v], i) => (
+              <div
+                key={String(t)}
+                className="min-w-0 rounded-lg border border-border bg-card p-4 shadow-panel"
+              >
+                <span
+                  className={`mb-3 flex size-10 items-center justify-center rounded-lg ${i === 0 ? "bg-electric/10 text-electric" : i === 1 ? "bg-orange/10 text-foreground" : "bg-turquoise/10 text-foreground"}`}
+                >
+                  {i === 0 ? (
+                    <Users className="size-5" aria-hidden="true" />
+                  ) : i === 1 ? (
+                    <ClipboardCheck className="size-5" aria-hidden="true" />
+                  ) : (
+                    <Palmtree className="size-5" aria-hidden="true" />
+                  )}
+                </span>
+                <h2 className="text-base font-medium text-muted-foreground">{t}</h2>
+                <p className="mt-1 break-words font-display text-3xl font-extrabold text-foreground">
+                  {v}
+                </p>
               </div>
             ))}
           </div>

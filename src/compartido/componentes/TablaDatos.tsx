@@ -4,6 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { textos, etiqueta } from "../textos/textos";
 import { errorAmigable } from "../utilidades/errores";
 import type { Lista, Fila } from "../datos/rpc";
+import { Estado } from "./Estado";
 type Consulta = {
   data?: Lista | undefined;
   isPending: boolean;
@@ -47,7 +48,10 @@ export function TablaDatos({
   }, [consulta.isPending]);
   if (consulta.error || (consulta.isPending && agotado))
     return (
-      <div role="alert" className="space-y-4">
+      <div
+        role="alert"
+        className="space-y-4 rounded-md border border-border bg-card p-5 shadow-panel"
+      >
         <p>{consulta.error ? errorAmigable(consulta.error) : textos.errores.ERROR_CONEXION}</p>
         <Button variant="outline" onClick={() => consulta.refetch()}>
           {textos.comun.reintentar}
@@ -56,7 +60,7 @@ export function TablaDatos({
     );
   if (consulta.isPending)
     return (
-      <div className="space-y-3">
+      <div className="space-y-3 rounded-md border border-border bg-card p-5 shadow-panel">
         {[1, 2, 3].map((n) => (
           <Skeleton key={n} className="h-14 w-full" />
         ))}
@@ -67,15 +71,20 @@ export function TablaDatos({
   return (
     <div>
       {!filas.length ? (
-        <p className="py-10 text-muted-foreground">{textos.comun.vacio}</p>
+        <p className="rounded-md border border-border bg-card p-6 text-muted-foreground shadow-panel">
+          {textos.comun.vacio}
+        </p>
       ) : (
         <>
-          <div className="hidden overflow-auto md:block">
+          <div className="hidden overflow-x-auto rounded-md border border-border bg-card md:block">
             <table className="w-full border-collapse">
               <thead>
                 <tr>
                   {columnas.map((c) => (
-                    <th key={c} className="p-3 text-left">
+                    <th
+                      key={c}
+                      className="p-3 text-left text-base font-medium text-muted-foreground"
+                    >
                       {etiqueta(c)}
                     </th>
                   ))}
@@ -84,10 +93,17 @@ export function TablaDatos({
               </thead>
               <tbody>
                 {filas.map((f, i) => (
-                  <tr key={String(f["id"] ?? i)} className="border-b border-border">
+                  <tr
+                    key={String(f["id"] ?? i)}
+                    className="border-b border-border last:border-0 hover:bg-muted/50"
+                  >
                     {columnas.map((c) => (
                       <td key={c} className="p-3">
-                        {valor(f[c])}
+                        {c === "estado" ? (
+                          <Estado valor={String(f[c])} label={valor(f[c])} />
+                        ) : (
+                          valor(f[c])
+                        )}
                       </td>
                     ))}
                     {accion && <td className="p-3">{accion(f)}</td>}
@@ -100,7 +116,7 @@ export function TablaDatos({
             {filas.map((f, i) => (
               <article
                 key={String(f["id"] ?? i)}
-                className="rounded-md border border-border bg-card p-4"
+                className="rounded-md border border-border bg-card p-4 shadow-panel"
               >
                 <h2 className="font-bold">
                   {valor(f["nombres"] ?? f["nombre"] ?? f["correo"] ?? f["tipo"])}
@@ -109,7 +125,13 @@ export function TablaDatos({
                   {columnas.map((c) => (
                     <div key={c} className="mt-2">
                       <dt className="text-muted-foreground">{etiqueta(c)}</dt>
-                      <dd className="break-words">{valor(f[c])}</dd>
+                      <dd className="break-words">
+                        {c === "estado" ? (
+                          <Estado valor={String(f[c])} label={valor(f[c])} />
+                        ) : (
+                          valor(f[c])
+                        )}
+                      </dd>
                     </div>
                   ))}
                 </dl>
