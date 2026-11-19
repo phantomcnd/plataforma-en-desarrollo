@@ -191,3 +191,13 @@ Retirados:
 | funciones_0                |    15 | ef2d16cab4c34ae130b47cdaa5fd3510 |
 
 BCL-020: Administración, administrativo, real; saldo No registrado. BCL-005/BCL-006: administrativo, Servicios Generales, ejemplo. BCL-001–008 se marcaron como ejemplo según aprobación y se conservaron. Exportación externa no realizada conforme a su decisión. Estos md5 son el manifiesto M0 consultado, no una prueba de reversión P23 ejecutada.
+
+## 7. Revisión adicional contra la petición (19/11/2026, después de la entrega)
+
+Se abrieron `/ingreso`, `/recuperar`, `/definir-contrasena` y una dirección inexistente a 1280×1800 y 360×800. Las 16 capturas (dos tamaños y clase de tema claro/oscuro) se inspeccionaron. Ninguna mostró desbordamiento horizontal. El enlace «¿Olvidó su contraseña?» llegó a `/recuperar` en los cuatro casos. No se enviaron formularios ni correos, ni se iniciaron sesiones.
+
+**Tema:** la aplicación actual solo define una paleta en `:root`; no tiene una paleta `.dark` ni selector de tema. Añadir la clase oscura no cambia la apariencia. Por tanto, no hay un segundo tema implementado que se pueda certificar; las capturas iguales no demuestran compatibilidad con un tema oscuro.
+
+Se intentaron además 16 destinos protegidos en ambos tamaños: panel, personal, importación de personal, asistencia, importación de timbres, catálogos, cuentas, Mi ficha, Mi equipo, Mis solicitudes, planificación, solicitudes, Por aprobar, novedades, agenda e indicadores/reportes. Los 32 intentos llegaron a `/ingreso` sin sesión. **Esto comprueba únicamente el rechazo sin sesión; no verifica las pantallas internas, sus datos ni un paso posterior dentro de cada módulo.** La prohibición del dueño de iniciar sesiones reales se conservó y no se eludió mediante una sesión fabricada en el navegador.
+
+La petición original exige todo el plano, todas las pruebas y recorridos completos. La entrega no los satisface: siguen pendientes las funciones y QA de las secciones 1, 4 y 5. La revisión adicional no convierte esos pendientes en aprobados. No se modificó la aplicación ni la base de datos en esta revisión; solo se añadió esta evidencia al informe. No se publicó nada.
