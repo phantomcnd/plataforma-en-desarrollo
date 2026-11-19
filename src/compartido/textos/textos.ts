@@ -1,3 +1,4 @@
+import { errores } from "./errores";
 export const textos = {
   marca: "SITAP",
   institucion: "Cuerpo de Bomberos del Cantón Latacunga",
@@ -159,6 +160,16 @@ export const textos = {
     creado: "Cuándo",
     accion: "Qué cambió",
     motivo_resolucion: "Motivo de la decisión",
+    dias_descuento: "Días que se descontarán",
+    saldo_posterior: "Saldo después de aprobar",
+    personal_activo: "Personal activo",
+    atrasos: "Atrasos",
+    minutos_atraso: "Minutos de atraso",
+    faltas: "Faltas",
+    salidas_anticipadas: "Salidas anticipadas",
+    pendientes: "Solicitudes pendientes",
+    aprobadas: "Solicitudes aprobadas",
+    rechazadas: "Solicitudes rechazadas",
   },
   tipos: {
     vacaciones: "Vacaciones",
@@ -204,53 +215,7 @@ export const textos = {
     googleFallo:
       "Este correo no tiene una cuenta en SITAP. Pida a Talento Humano o al Administrador que le envíe una invitación.",
   },
-  errores: {
-    SIN_PERMISO:
-      "No tiene permiso para hacer esto. Si cree que debería poder, comuníquese con el Administrador del sistema.",
-    SIN_FICHA:
-      "Su cuenta todavía no está vinculada a su ficha. Comuníquese con Talento Humano o con el Administrador del sistema.",
-    CUENTA_INACTIVA: "Su cuenta está desactivada. Comuníquese con Talento Humano.",
-    SALDO_INSUFICIENTE:
-      "Está pidiendo más días que los disponibles. Reduzca los días o cambie las fechas.",
-    CRUCE_FECHAS:
-      "Las fechas se cruzan con otra solicitud. Cambie las fechas o anule la solicitud en trámite.",
-    AUTOAPROBACION:
-      "No puede aprobar ni rechazar sus propias solicitudes. Otra persona debe revisarla.",
-    ESTADO_INVALIDO:
-      "Esta solicitud ya no se puede cambiar. Actualice la pantalla para ver su estado actual.",
-    MOTIVO_REQUERIDO: "Escriba el motivo para continuar. Debe tener al menos 10 caracteres.",
-    RESPALDO_REQUERIDO:
-      "Este tipo de permiso necesita un documento de respaldo. Adjunte un PDF, JPG o PNG de hasta 10 MB y vuelva a enviar.",
-    DOCUMENTO_DUPLICADO:
-      "Ya existe una persona con ese documento. Revise el número o abra su ficha.",
-    CEDULA_INVALIDA:
-      "La cédula no es válida. Revise que tenga 10 números. Si la persona es extranjera, elija Pasaporte.",
-    FUERA_DE_CATALOGO:
-      "La opción no existe en el catálogo. Elija una opción de la lista o agréguela en Catálogos.",
-    SIN_APROBADOR:
-      "Su solicitud quedó pendiente porque no hay otra persona que pueda aprobarla. Talento Humano y el Administrador pueden verla.",
-    MAXIMO_EXCEDIDO:
-      "Este tipo de permiso supera el máximo por solicitud. Reduzca las fechas o elija otro tipo.",
-    FECHAS_INVALIDAS: "Las fechas u horas no son correctas. Revise el inicio y el fin.",
-    CAMPO_REQUERIDO: "Falta completar un dato obligatorio. Complételo para continuar.",
-    REEMPLAZO_INVALIDO:
-      "La persona no puede ser su reemplazo. Elija otra persona de su departamento.",
-    TIMBRE_DUPLICADO: "Ya existe este timbre. Revise el dato antes de agregar otro.",
-    ULTIMO_ADMINISTRADOR:
-      "No se puede quitar el rol al último Administrador. Asigne primero ese rol a otra cuenta.",
-    CORREO_DUPLICADO: "Ya existe una cuenta con ese correo. Revise la lista de cuentas.",
-    ARCHIVO_INVALIDO: "El archivo debe ser PDF, JPG o PNG de hasta 10 MB.",
-    SESION_VENCIDA: "Su sesión terminó. Ingrese de nuevo para continuar.",
-    SALDO_NO_CONFIGURADO:
-      "Su saldo de vacaciones todavía no está registrado. Talento Humano debe registrar su saldo inicial.",
-    FECHA_PASADA:
-      "No puede pedir con fechas que ya pasaron. Si necesita justificar un día, use Justificar desde Mi asistencia.",
-    HORARIO_INCOMPLETO:
-      "El horario no tiene definidos sus días de trabajo. Talento Humano debe completarlo en Catálogos.",
-    ERROR_CONEXION: "No se pudo cargar la información. Revise su conexión y presione Reintentar.",
-    ERROR_DESCONOCIDO:
-      "No pudimos completar esta acción. Intente de nuevo; si sigue igual, avise a Talento Humano.",
-  },
+  errores,
   sistema: {
     noEncontrada: "No encontramos esta página. Revise la dirección o vuelva al inicio.",
     fallo: "Esta pantalla no se pudo mostrar. Presione Reintentar.",

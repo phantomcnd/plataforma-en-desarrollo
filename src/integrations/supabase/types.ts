@@ -1156,6 +1156,18 @@ export type Database = {
         Returns: Json
       }
       candidatos_reemplazo: { Args: { p_empleado_id?: string }; Returns: Json }
+      confirmar_importacion_personal: {
+        Args: {
+          p_archivo?: string
+          p_filas: Json
+          p_sobrescribir_existentes?: boolean
+        }
+        Returns: Json
+      }
+      confirmar_importacion_timbres: {
+        Args: { p_archivo?: string; p_filas: Json }
+        Returns: Json
+      }
       crear_solicitud: {
         Args: {
           p_adjunto_path?: string
@@ -1299,12 +1311,32 @@ export type Database = {
       }
       marcar_aviso_leido: { Args: { p_aviso_id: string }; Returns: undefined }
       mi_resumen: { Args: never; Returns: Json }
+      previsualizar_importacion_personal: {
+        Args: { p_filas: Json }
+        Returns: Json
+      }
+      previsualizar_importacion_timbres: {
+        Args: { p_filas: Json }
+        Returns: Json
+      }
       previsualizar_solicitud: {
         Args: {
           p_empleado_id?: string
           p_fecha_desde: string
           p_fecha_hasta: string
           p_tipo: string
+        }
+        Returns: Json
+      }
+      previsualizar_solicitud_completa: {
+        Args: {
+          p_empleado_id?: string
+          p_fecha_desde: string
+          p_fecha_hasta: string
+          p_hora_desde?: string
+          p_hora_hasta?: string
+          p_tipo: string
+          p_tipo_permiso_id?: string
         }
         Returns: Json
       }

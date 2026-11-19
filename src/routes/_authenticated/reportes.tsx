@@ -3,6 +3,7 @@ import { Indicadores } from "@/modulos/indicadores-reportes/pantallas/Indicadore
 import { textos } from "@/compartido/textos/textos";
 import { cabecera } from "@/compartido/datos/cabecera";
 export const Route = createFileRoute("/_authenticated/reportes")({
-  head: () => cabecera(textos.titulos.indicadores, textos.subtitulos.indicadores),
+  head: () =>
+    cabecera(textos.comun.excel + " – " + textos.comun.pdf, textos.subtitulos.indicadores),
   component: () => <Indicadores />,
 });

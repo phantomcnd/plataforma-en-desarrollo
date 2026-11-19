@@ -1,0 +1,13 @@
+CREATE INDEX IF NOT EXISTS idx_ajustes_solicitud ON public.ajustes_saldo(solicitud_id);
+CREATE INDEX IF NOT EXISTS idx_avisos_solicitud ON public.avisos(solicitud_id);
+CREATE INDEX IF NOT EXISTS idx_departamentos_jefe ON public.departamentos(jefe_id);
+CREATE INDEX IF NOT EXISTS idx_empleados_horario ON public.empleados(horario_id);
+CREATE INDEX IF NOT EXISTS idx_empleados_regimen ON public.empleados(regimen_id);
+CREATE INDEX IF NOT EXISTS idx_invitaciones_empleado ON public.invitaciones(empleado_id);
+CREATE INDEX IF NOT EXISTS idx_novedades_corrige ON public.novedades(corrige_a);
+CREATE INDEX IF NOT EXISTS idx_novedades_empleado ON public.novedades(empleado_id);
+CREATE INDEX IF NOT EXISTS idx_pasos_empleado ON public.solicitud_pasos(empleado_id);
+CREATE INDEX IF NOT EXISTS idx_solicitudes_reemplazo ON public.solicitudes(reemplazo_id);
+CREATE INDEX IF NOT EXISTS idx_solicitudes_permiso ON public.solicitudes(tipo_permiso_id);
+CREATE INDEX IF NOT EXISTS idx_timbres_importacion ON public.timbres(importacion_id);
+CREATE INDEX IF NOT EXISTS idx_timbres_empleado ON public.timbres(empleado_id);

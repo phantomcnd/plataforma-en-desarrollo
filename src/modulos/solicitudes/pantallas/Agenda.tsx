@@ -14,8 +14,9 @@ export function Agenda() {
     }).format(new Date()),
   );
   const [pagina, setPagina] = useState(1);
-  const partes=mes.split('-').map(Number);const ultimo=new Date(partes[0]??2026,partes[1]??1,0).getDate();
-  const q = useConsulta<Lista>("agenda_mes", { p_desde: mes + "-01", p_hasta: mes + '-' + ultimo });
+  const partes = mes.split("-").map(Number);
+  const ultimo = new Date(partes[0] ?? 2026, partes[1] ?? 1, 0).getDate();
+  const q = useConsulta<Lista>("agenda_mes", { p_desde: mes + "-01", p_hasta: mes + "-" + ultimo });
   return (
     <Pagina titulo={textos.titulos.agenda} subtitulo={textos.subtitulos.agenda}>
       <label>

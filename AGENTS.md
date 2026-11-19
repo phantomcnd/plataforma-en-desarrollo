@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -7,6 +8,7 @@
 >
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
+
 <!-- LOVABLE:END -->
 
 - Keep HR calculations and approval enforcement in PostgreSQL triggers; dashboards aggregate RLS-visible records without synthetic data.
@@ -16,3 +18,6 @@
 - Keep replacement employee UUIDs on vacation plans under the existing HR write policies; validate selected identities in PostgreSQL and allow coverage updates without changing linked request dates.
 - Bulk employee imports preview in the existing personnel module and commit through one HR-only, security-invoker PostgreSQL transaction; preserve employee UUIDs, omitted fields, account links and audit triggers, and reject stale previews to prevent lost updates.
 - The administrador role inherits talento_humano and jefe through has_role; account/role management checks es_administrador only, so HR cannot manage accounts.
+- Keep privileged database implementations in non-exposed privado with public invoker wrappers; authorization remains inside each implementation.
+- Route feature screens through src/modulos and shared data/UI through src/compartido; components never query tables directly, so role projections stay centralized.
+- Re-export module text dictionaries from textos.ts and generate Excel/PDF only in the browser, keeping files below the approved line budget.

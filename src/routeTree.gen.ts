@@ -36,8 +36,10 @@ import { Route as AuthenticatedPorAprobarRouteImport } from './routes/_authentic
 import { Route as AuthenticatedReportesRouteImport } from './routes/_authenticated/reportes'
 import { Route as AuthenticatedSolicitudesRouteImport } from './routes/_authenticated/solicitudes'
 import { Route as AuthenticatedVacacionesRouteImport } from './routes/_authenticated/vacaciones'
+import { Route as AuthenticatedAsistenciaImportarRouteImport } from './routes/_authenticated/asistencia_.importar'
 import { Route as AuthenticatedMisSolicitudesPlanificacionRouteImport } from './routes/_authenticated/mis-solicitudes_.planificacion'
 import { Route as AuthenticatedPersonalIdRouteImport } from './routes/_authenticated/personal_.$id'
+import { Route as AuthenticatedPersonalImportarRouteImport } from './routes/_authenticated/personal_.importar'
 import { Route as AuthenticatedSolicitudIdRouteImport } from './routes/_authenticated/solicitud.$id'
 import { Route as AuthenticatedMisSolicitudesNuevaTipoRouteImport } from './routes/_authenticated/mis-solicitudes_.nueva.$tipo'
 
@@ -184,6 +186,12 @@ const AuthenticatedVacacionesRoute = AuthenticatedVacacionesRouteImport.update({
   path: '/vacaciones',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAsistenciaImportarRoute =
+  AuthenticatedAsistenciaImportarRouteImport.update({
+    id: '/asistencia_/importar',
+    path: '/asistencia/importar',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedMisSolicitudesPlanificacionRoute =
   AuthenticatedMisSolicitudesPlanificacionRouteImport.update({
     id: '/mis-solicitudes_/planificacion',
@@ -195,6 +203,12 @@ const AuthenticatedPersonalIdRoute = AuthenticatedPersonalIdRouteImport.update({
   path: '/personal/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPersonalImportarRoute =
+  AuthenticatedPersonalImportarRouteImport.update({
+    id: '/personal_/importar',
+    path: '/personal/importar',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSolicitudIdRoute =
   AuthenticatedSolicitudIdRouteImport.update({
     id: '/solicitud/$id',
@@ -235,8 +249,10 @@ export interface FileRoutesByFullPath {
   '/reportes': typeof AuthenticatedReportesRoute
   '/solicitudes': typeof AuthenticatedSolicitudesRoute
   '/vacaciones': typeof AuthenticatedVacacionesRoute
+  '/asistencia/importar': typeof AuthenticatedAsistenciaImportarRoute
   '/mis-solicitudes/planificacion': typeof AuthenticatedMisSolicitudesPlanificacionRoute
   '/personal/$id': typeof AuthenticatedPersonalIdRoute
+  '/personal/importar': typeof AuthenticatedPersonalImportarRoute
   '/solicitud/$id': typeof AuthenticatedSolicitudIdRoute
   '/mis-solicitudes/nueva/$tipo': typeof AuthenticatedMisSolicitudesNuevaTipoRoute
 }
@@ -267,8 +283,10 @@ export interface FileRoutesByTo {
   '/reportes': typeof AuthenticatedReportesRoute
   '/solicitudes': typeof AuthenticatedSolicitudesRoute
   '/vacaciones': typeof AuthenticatedVacacionesRoute
+  '/asistencia/importar': typeof AuthenticatedAsistenciaImportarRoute
   '/mis-solicitudes/planificacion': typeof AuthenticatedMisSolicitudesPlanificacionRoute
   '/personal/$id': typeof AuthenticatedPersonalIdRoute
+  '/personal/importar': typeof AuthenticatedPersonalImportarRoute
   '/solicitud/$id': typeof AuthenticatedSolicitudIdRoute
   '/mis-solicitudes/nueva/$tipo': typeof AuthenticatedMisSolicitudesNuevaTipoRoute
 }
@@ -301,8 +319,10 @@ export interface FileRoutesById {
   '/_authenticated/reportes': typeof AuthenticatedReportesRoute
   '/_authenticated/solicitudes': typeof AuthenticatedSolicitudesRoute
   '/_authenticated/vacaciones': typeof AuthenticatedVacacionesRoute
+  '/_authenticated/asistencia_/importar': typeof AuthenticatedAsistenciaImportarRoute
   '/_authenticated/mis-solicitudes_/planificacion': typeof AuthenticatedMisSolicitudesPlanificacionRoute
   '/_authenticated/personal_/$id': typeof AuthenticatedPersonalIdRoute
+  '/_authenticated/personal_/importar': typeof AuthenticatedPersonalImportarRoute
   '/_authenticated/solicitud/$id': typeof AuthenticatedSolicitudIdRoute
   '/_authenticated/mis-solicitudes_/nueva/$tipo': typeof AuthenticatedMisSolicitudesNuevaTipoRoute
 }
@@ -335,8 +355,10 @@ export interface FileRouteTypes {
     | '/reportes'
     | '/solicitudes'
     | '/vacaciones'
+    | '/asistencia/importar'
     | '/mis-solicitudes/planificacion'
     | '/personal/$id'
+    | '/personal/importar'
     | '/solicitud/$id'
     | '/mis-solicitudes/nueva/$tipo'
   fileRoutesByTo: FileRoutesByTo
@@ -367,8 +389,10 @@ export interface FileRouteTypes {
     | '/reportes'
     | '/solicitudes'
     | '/vacaciones'
+    | '/asistencia/importar'
     | '/mis-solicitudes/planificacion'
     | '/personal/$id'
+    | '/personal/importar'
     | '/solicitud/$id'
     | '/mis-solicitudes/nueva/$tipo'
   id:
@@ -400,8 +424,10 @@ export interface FileRouteTypes {
     | '/_authenticated/reportes'
     | '/_authenticated/solicitudes'
     | '/_authenticated/vacaciones'
+    | '/_authenticated/asistencia_/importar'
     | '/_authenticated/mis-solicitudes_/planificacion'
     | '/_authenticated/personal_/$id'
+    | '/_authenticated/personal_/importar'
     | '/_authenticated/solicitud/$id'
     | '/_authenticated/mis-solicitudes_/nueva/$tipo'
   fileRoutesById: FileRoutesById
@@ -606,6 +632,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVacacionesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/asistencia_/importar': {
+      id: '/_authenticated/asistencia_/importar'
+      path: '/asistencia/importar'
+      fullPath: '/asistencia/importar'
+      preLoaderRoute: typeof AuthenticatedAsistenciaImportarRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/mis-solicitudes_/planificacion': {
       id: '/_authenticated/mis-solicitudes_/planificacion'
       path: '/mis-solicitudes/planificacion'
@@ -618,6 +651,13 @@ declare module '@tanstack/react-router' {
       path: '/personal/$id'
       fullPath: '/personal/$id'
       preLoaderRoute: typeof AuthenticatedPersonalIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/personal_/importar': {
+      id: '/_authenticated/personal_/importar'
+      path: '/personal/importar'
+      fullPath: '/personal/importar'
+      preLoaderRoute: typeof AuthenticatedPersonalImportarRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/solicitud/$id': {
@@ -659,8 +699,10 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedReportesRoute: typeof AuthenticatedReportesRoute
   AuthenticatedSolicitudesRoute: typeof AuthenticatedSolicitudesRoute
   AuthenticatedVacacionesRoute: typeof AuthenticatedVacacionesRoute
+  AuthenticatedAsistenciaImportarRoute: typeof AuthenticatedAsistenciaImportarRoute
   AuthenticatedMisSolicitudesPlanificacionRoute: typeof AuthenticatedMisSolicitudesPlanificacionRoute
   AuthenticatedPersonalIdRoute: typeof AuthenticatedPersonalIdRoute
+  AuthenticatedPersonalImportarRoute: typeof AuthenticatedPersonalImportarRoute
   AuthenticatedSolicitudIdRoute: typeof AuthenticatedSolicitudIdRoute
   AuthenticatedMisSolicitudesNuevaTipoRoute: typeof AuthenticatedMisSolicitudesNuevaTipoRoute
 }
@@ -688,9 +730,11 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedReportesRoute: AuthenticatedReportesRoute,
   AuthenticatedSolicitudesRoute: AuthenticatedSolicitudesRoute,
   AuthenticatedVacacionesRoute: AuthenticatedVacacionesRoute,
+  AuthenticatedAsistenciaImportarRoute: AuthenticatedAsistenciaImportarRoute,
   AuthenticatedMisSolicitudesPlanificacionRoute:
     AuthenticatedMisSolicitudesPlanificacionRoute,
   AuthenticatedPersonalIdRoute: AuthenticatedPersonalIdRoute,
+  AuthenticatedPersonalImportarRoute: AuthenticatedPersonalImportarRoute,
   AuthenticatedSolicitudIdRoute: AuthenticatedSolicitudIdRoute,
   AuthenticatedMisSolicitudesNuevaTipoRoute:
     AuthenticatedMisSolicitudesNuevaTipoRoute,

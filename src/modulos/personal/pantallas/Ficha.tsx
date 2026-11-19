@@ -11,7 +11,12 @@ export function Ficha({ id }: { id?: string }) {
   const resumen = useResumen();
   const eid = id ?? resumen.data?.funcionario_id;
   const q = useConsulta<Fila>("ficha_personal", eid ? { p_empleado_id: eid } : {}, Boolean(eid));
-  const saldo = useConsulta<Fila>("saldo_vacaciones", { p_funcionario_id: eid }, Boolean(eid));
+  const esJefe = resumen.data?.rol === "jefe" && eid !== resumen.data.funcionario_id;
+  const saldo = useConsulta<Fila>(
+    "saldo_vacaciones",
+    { p_funcionario_id: eid },
+    Boolean(eid && !esJefe),
+  );
   const [tab, setTab] = useState("datos");
   const [pagina, setPagina] = useState(1);
   const [accion, setAccion] = useState("");
@@ -40,7 +45,10 @@ export function Ficha({ id }: { id?: string }) {
       ) : (
         <>
           <div className="mb-5 flex flex-wrap gap-3">
-            {["datos", "vacaciones", "novedades", "historial", "documentos"].map((t) => (
+            {(esJefe
+              ? ["datos", "novedades"]
+              : ["datos", "vacaciones", "novedades", "historial", "documentos"]
+            ).map((t) => (
               <Button
                 key={t}
                 variant="outline"

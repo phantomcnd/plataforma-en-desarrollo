@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -20,6 +20,9 @@ export function Formulario({
   convertir,
   inicial = {},
   alCerrar,
+  alGuardar,
+  alCambiar,
+  resumen,
 }: {
   titulo: string;
   campos: Campo[];
@@ -27,16 +30,24 @@ export function Formulario({
   convertir: (valores: Record<string, string>) => Record<string, unknown>;
   inicial?: Record<string, string>;
   alCerrar: () => void;
+  alGuardar?: ((resultado: unknown) => void) | undefined;
+  alCambiar?: ((valores: Record<string, string>) => void) | undefined;
+  resumen?: React.ReactNode;
 }) {
   const [valores, setValores] = useState(inicial);
   const [error, setError] = useState("");
   const accion = useAccion(nombre);
+  useEffect(() => {
+    const t = setTimeout(() => alCambiar?.(valores), 300);
+    return () => clearTimeout(t);
+  }, [valores]);
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     try {
-      await accion.mutateAsync(convertir(valores));
-      alCerrar();
+      const resultado = await accion.mutateAsync(convertir(valores));
+      if (alGuardar) alGuardar(resultado);
+      else alCerrar();
     } catch (err) {
       setError(errorAmigable(err));
     }
@@ -89,6 +100,7 @@ export function Formulario({
               )}
             </label>
           ))}
+          {resumen}
           {error && (
             <p role="alert" className="text-destructive">
               {error}

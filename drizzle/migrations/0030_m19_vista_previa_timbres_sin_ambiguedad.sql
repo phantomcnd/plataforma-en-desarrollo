@@ -1,0 +1,1 @@
+DO $$ DECLARE d text; BEGIN SELECT pg_get_functiondef('privado.previsualizar_importacion_timbres(jsonb)'::regprocedure) INTO d; d:=replace(d,'momento timestamptz;','instante timestamptz;'); d:=replace(d,'momento:=','instante:='); d:=replace(d,'previsualizar_importacion_timbres.momento','instante'); d:=replace(d,'''momento'',momento','''momento'',instante'); EXECUTE d; END $$;

@@ -1,0 +1,1 @@
+DO $$ DECLARE d text; BEGIN SELECT pg_get_functiondef('privado.confirmar_importacion_timbres(jsonb,text)'::regprocedure) INTO d; d:=replace(d,'''csv'',lote','''importacion'',lote'); EXECUTE d; END $$;

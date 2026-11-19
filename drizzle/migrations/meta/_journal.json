@@ -169,6 +169,62 @@
       "when": 1795050329136,
       "tag": "0023_m12_reportes_y_previsualizacion",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1795050432083,
+      "tag": "0024_m13_importacion_personal_revalidada",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795050550740,
+      "tag": "0025_m14_frontera_privada_de_funciones",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1795050573349,
+      "tag": "0026_m15_validaciones_y_previsualizacion_unificadas",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1795050690690,
+      "tag": "0027_m16_indices_referencias",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1795050720009,
+      "tag": "0028_m17_importacion_timbres_revalidada",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1795050775185,
+      "tag": "0029_m18_origen_importacion_correcto",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1795050794222,
+      "tag": "0030_m19_vista_previa_timbres_sin_ambiguedad",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1795050948371,
+      "tag": "0031_m20_indice_tipos_novedad",
+      "breakpoints": true
     }
   ]
 }

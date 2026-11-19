@@ -11,6 +11,14 @@ type Consulta = {
   refetch: () => unknown;
 };
 export function valor(v: unknown): string {
+  if (Array.isArray(v))
+    return v
+      .map((x) =>
+        typeof x === "string" && x in textos.errores
+          ? textos.errores[x as keyof typeof textos.errores]
+          : valor(x),
+      )
+      .join("; ");
   if (typeof v === "boolean") return v ? textos.estados.activa : textos.estados.anulada;
   if (v === null || v === undefined || v === "") return textos.comun.noRegistrado;
   if (typeof v === "object") return textos.comun.noRegistrado;

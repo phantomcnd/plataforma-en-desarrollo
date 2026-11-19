@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS idx_novedades_tipo ON public.novedades(tipo_novedad_id);

@@ -1,4 +1,5 @@
 # Mejora integral de SITAP
+
 - [x] Incorporar carga masiva Excel/CSV de colaboradores con plantilla, validación y vista previa; conservar UUIDs y campos no informados, sin ejecutar importación definitiva.
 - [x] Verificar 31 pruebas, lectura autenticada del Excel adjunto, errores, vista previa CSV, plantilla y pantalla móvil; guardado definitivo no ejecutado por restricción del usuario.
 - [x] Asignar múltiples reemplazos al registrar o editar planificación; verificar guardado, recarga, cambio de colaboradores y rechazo de autorreemplazo con sesión TH.
@@ -13,8 +14,9 @@
 - [x] Paso 1: rol Administrador, «Cuentas y roles» y «Catálogos».
 - [x] Fase 0: documentos de reglas y guía en docs/.
 - [ ] Reconstrucción aprobada: modelo y reglas del plano, sin borrar datos ni cambiar roles existentes.
-- [ ] Registrar y verificar las seis cuentas existentes como invitadas y activas antes de cerrar el registro libre.
-- [ ] Migrar departamentos y tipos «servicios» aprobados; no crear ajustes de saldo.
+- [x] Registrar y verificar las seis cuentas existentes como invitadas y activas antes de cerrar el registro libre; roles, métodos y confirmación intactos (6/6).
+- [x] Migrar departamentos y tipos «servicios» aprobados; ajustes de saldo: 0.
 - [ ] Reconstruir pantallas, datos, textos e importaciones según los seis documentos, que permanecen intactos.
 - [ ] Ejecutar QA del plano y simulación revertida de las seis cuentas; entregar evidencia y asesor de seguridad.
-- [ ] Entregar informe final de seis puntos, incluyendo lo incompleto; no publicar.
+- [x] Entregar informe de seis puntos con evidencia y lista explícita de lo incompleto; no publicar.
+- [ ] Cierre no certificado: faltan invitaciones nuevas, justificaciones, adjuntos, alertas completas, historial de vigencias y QA P1–P23 integral. Detalle en informe; no considerar la reconstrucción terminada.

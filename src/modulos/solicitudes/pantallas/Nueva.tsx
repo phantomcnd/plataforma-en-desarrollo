@@ -5,8 +5,11 @@ import { Pagina } from "@/compartido/componentes/Pagina";
 import { Formulario, type Campo } from "@/compartido/componentes/Formulario";
 import { Button } from "@/components/ui/button";
 import { textos, etiqueta } from "@/compartido/textos/textos";
+import { llamarRpc, type Fila } from "@/compartido/datos/rpc";
+import { valor } from "@/compartido/componentes/TablaDatos";
 export function Nueva({ tipo }: { tipo: string }) {
   const [abierto, setAbierto] = useState(true);
+  const [preview, setPreview] = useState<Fila>();
   const resumen = useResumen();
   const personas = useConsulta<Lista>("listar_personal", { p_limite: 5000 });
   const tipos = useConsulta<Lista>("listar_catalogo", {
@@ -51,6 +54,40 @@ export function Nueva({ tipo }: { tipo: string }) {
           titulo={etiqueta(tipo)}
           campos={campos}
           nombre="crear_solicitud"
+          alCambiar={async (v) => {
+            if (!v["fecha_desde"] || !v["fecha_hasta"]) return;
+            try {
+              setPreview(
+                await llamarRpc<Fila>("previsualizar_solicitud_completa", {
+                  p_tipo: tipo,
+                  p_fecha_desde: v["fecha_desde"],
+                  p_fecha_hasta: v["fecha_hasta"],
+                  p_empleado_id: v["empleado_id"] || null,
+                  p_tipo_permiso_id: v["tipo_permiso_id"] || null,
+                  p_hora_desde: v["hora_desde"] || null,
+                  p_hora_hasta: v["hora_hasta"] || null,
+                }),
+              );
+            } catch {
+              setPreview(undefined);
+            }
+          }}
+          resumen={
+            preview && (
+              <dl>
+                <dt>{textos.campos.dias_descuento}</dt>
+                <dd>{valor(preview["dias_descuento"])}</dd>
+                <dt>{textos.campos.disponible}</dt>
+                <dd>{valor(preview["disponible"])}</dd>
+                <dt>{textos.campos.saldo_posterior}</dt>
+                <dd>{valor(preview["saldo_posterior"])}</dd>
+              </dl>
+            )
+          }
+          alGuardar={(r) => {
+            const id = typeof r === "object" && r !== null && "id" in r ? r.id : null;
+            if (typeof id === "string") window.location.href = "/solicitud/" + id;
+          }}
           convertir={(v) => ({
             p_tipo: tipo,
             p_fecha_desde: v["fecha_desde"],
