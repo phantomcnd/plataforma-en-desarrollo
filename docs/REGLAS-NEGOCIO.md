@@ -133,6 +133,7 @@ Cada horario es de una de dos clases:
 - Se indica fecha de inicio y de fin; el sistema cuenta los días **calendario**, incluidos el primero y el último. Solo días enteros; para fracciones se usa un permiso en horas que descuenta de vacaciones (§4).
 - **No se puede pedir más días que el saldo.** No existe el anticipo de vacaciones.
 - Los días se descuentan **solo cuando la solicitud queda aprobada** y se devuelven si se anula.
+- **Disponible para pedir** = saldo − días de solicitudes en trámite (Pendiente o Aprobada por jefe). Así dos solicitudes en trámite no pueden pasar del saldo. Lo reservado se libera si se rechaza o se anula.
 - Una vacación aprobada cuyas fechas ya pasaron muestra la etiqueta «Ya gozada» (el estado sigue siendo «Aprobada»).
 - Sigue el flujo de aprobación (§7).
 
