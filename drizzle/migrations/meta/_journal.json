@@ -155,6 +155,20 @@
       "when": 1795049916372,
       "tag": "0021_m10_endurecimiento_funciones_y_adjuntos",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1795050246431,
+      "tag": "0022_m11_asistencia_periodo_e_indicadores",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1795050329136,
+      "tag": "0023_m12_reportes_y_previsualizacion",
+      "breakpoints": true
     }
   ]
 }

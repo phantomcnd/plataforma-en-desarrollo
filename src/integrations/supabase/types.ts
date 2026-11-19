@@ -1136,6 +1136,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      asistencia_periodo: {
+        Args: {
+          p_desde: string
+          p_desplazamiento?: number
+          p_empleado_id?: string
+          p_hasta: string
+          p_limite?: number
+        }
+        Returns: Json
+      }
       avisos_pendientes: { Args: never; Returns: Json }
       bandeja_aprobacion: {
         Args: {
@@ -1208,6 +1218,10 @@ export type Database = {
         Returns: Json
       }
       importar_colaboradores_sitap: { Args: { _filas: Json }; Returns: Json }
+      indicadores: {
+        Args: { p_departamento_id?: string; p_desde: string; p_hasta: string }
+        Returns: Json
+      }
       listar_catalogo: {
         Args: {
           p_catalogo: string
@@ -1285,6 +1299,15 @@ export type Database = {
       }
       marcar_aviso_leido: { Args: { p_aviso_id: string }; Returns: undefined }
       mi_resumen: { Args: never; Returns: Json }
+      previsualizar_solicitud: {
+        Args: {
+          p_empleado_id?: string
+          p_fecha_desde: string
+          p_fecha_hasta: string
+          p_tipo: string
+        }
+        Returns: Json
+      }
       reactivar_funcionario: {
         Args: { p_empleado_id: string; p_motivo: string }
         Returns: undefined
@@ -1324,6 +1347,27 @@ export type Database = {
           p_tipo: string
         }
         Returns: string
+      }
+      reporte_asistencia: {
+        Args: {
+          p_desde: string
+          p_desplazamiento?: number
+          p_hasta: string
+          p_limite?: number
+        }
+        Returns: Json
+      }
+      reporte_nomina: {
+        Args: { p_desplazamiento?: number; p_limite?: number }
+        Returns: Json
+      }
+      reporte_novedades: {
+        Args: { p_desplazamiento?: number; p_limite?: number }
+        Returns: Json
+      }
+      reporte_solicitudes: {
+        Args: { p_desplazamiento?: number; p_limite?: number }
+        Returns: Json
       }
       saldo_vacaciones: { Args: { p_funcionario_id?: string }; Returns: Json }
       sitap_acciones: { Args: { p_id: string }; Returns: string[] }

@@ -1,17 +1,133 @@
-import { useEffect, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { textos, etiqueta } from '../textos/textos';
-import { errorAmigable } from '../utilidades/errores';
-import type { Lista, Fila } from '../datos/rpc';
-type Consulta = { data?: Lista; isPending: boolean; error: unknown; refetch: () => unknown };
-export function valor(v: unknown): string { if (typeof v === 'boolean') return v ? textos.estados.activa : textos.estados.anulada; if (v === null || v === undefined || v === '') return textos.comun.noRegistrado; if (typeof v === 'object') return textos.comun.noRegistrado; const s = String(v); const traducida = etiqueta(s); return traducida !== textos.comun.noRegistrado ? traducida : s; }
-export function TablaDatos({ consulta, columnas, pagina, alPagina, accion }: { consulta: Consulta; columnas: string[]; pagina: number; alPagina: (n: number) => void; accion?: (fila: Fila) => React.ReactNode }) {
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { textos, etiqueta } from "../textos/textos";
+import { errorAmigable } from "../utilidades/errores";
+import type { Lista, Fila } from "../datos/rpc";
+type Consulta = {
+  data?: Lista | undefined;
+  isPending: boolean;
+  error: unknown;
+  refetch: () => unknown;
+};
+export function valor(v: unknown): string {
+  if (typeof v === "boolean") return v ? textos.estados.activa : textos.estados.anulada;
+  if (v === null || v === undefined || v === "") return textos.comun.noRegistrado;
+  if (typeof v === "object") return textos.comun.noRegistrado;
+  const s = String(v);
+  const traducida = etiqueta(s);
+  return traducida !== textos.comun.noRegistrado ? traducida : s;
+}
+export function TablaDatos({
+  consulta,
+  columnas,
+  pagina,
+  alPagina,
+  accion,
+}: {
+  consulta: Consulta;
+  columnas: string[];
+  pagina: number;
+  alPagina: (n: number) => void;
+  accion?: ((fila: Fila) => React.ReactNode) | undefined;
+}) {
   const [agotado, setAgotado] = useState(false);
-  useEffect(() => { setAgotado(false); const id = setTimeout(() => setAgotado(true), 15000); return () => clearTimeout(id); }, [consulta.isPending]);
-  if (consulta.error || (consulta.isPending && agotado)) return <div role="alert" className="space-y-4"><p>{consulta.error ? errorAmigable(consulta.error) : textos.errores.ERROR_CONEXION}</p><Button variant="outline" onClick={() => consulta.refetch()}>{textos.comun.reintentar}</Button></div>;
-  if (consulta.isPending) return <div className="space-y-3">{[1,2,3].map(n => <Skeleton key={n} className="h-14 w-full" />)}</div>;
-  const filas = consulta.data?.filas ?? []; const total = consulta.data?.total ?? 0;
-  return <div>{!filas.length ? <p className="py-10 text-muted-foreground">{textos.comun.vacio}</p> : <><div className="hidden overflow-auto md:block"><table className="w-full border-collapse"><thead><tr>{columnas.map(c => <th key={c} className="p-3 text-left">{etiqueta(c)}</th>)}{accion && <th />}</tr></thead><tbody>{filas.map((f,i) => <tr key={String(f.id ?? i)} className="border-b border-border">{columnas.map(c => <td key={c} className="p-3">{valor(f[c])}</td>)}{accion && <td className="p-3">{accion(f)}</td>}</tr>)}</tbody></table></div><div className="space-y-3 md:hidden">{filas.map((f,i) => <article key={String(f.id ?? i)} className="rounded-md border border-border bg-card p-4"><h2 className="font-bold">{valor(f.nombres ?? f.nombre ?? f.correo ?? f.tipo)}</h2><dl>{columnas.map(c => <div key={c} className="mt-2"><dt className="text-muted-foreground">{etiqueta(c)}</dt><dd className="break-words">{valor(f[c])}</dd></div>)}</dl><div className="mt-4">{accion?.(f)}</div></article>)}</div></>}
-  <div className="mt-5 flex flex-wrap items-center justify-between gap-3"><p>{Math.min(total,(pagina-1)*25+1)}–{Math.min(total,pagina*25)} / {total}</p><div className="flex gap-2"><Button variant="outline" disabled={pagina===1} onClick={() => alPagina(pagina-1)}>{textos.comun.anterior}</Button><Button variant="outline" disabled={pagina*25>=total} onClick={() => alPagina(pagina+1)}>{textos.comun.siguiente}</Button></div></div></div>;
+  useEffect(() => {
+    setAgotado(false);
+    const id = setTimeout(() => setAgotado(true), 15000);
+    return () => clearTimeout(id);
+  }, [consulta.isPending]);
+  if (consulta.error || (consulta.isPending && agotado))
+    return (
+      <div role="alert" className="space-y-4">
+        <p>{consulta.error ? errorAmigable(consulta.error) : textos.errores.ERROR_CONEXION}</p>
+        <Button variant="outline" onClick={() => consulta.refetch()}>
+          {textos.comun.reintentar}
+        </Button>
+      </div>
+    );
+  if (consulta.isPending)
+    return (
+      <div className="space-y-3">
+        {[1, 2, 3].map((n) => (
+          <Skeleton key={n} className="h-14 w-full" />
+        ))}
+      </div>
+    );
+  const filas = consulta.data?.filas ?? [];
+  const total = consulta.data?.total ?? 0;
+  return (
+    <div>
+      {!filas.length ? (
+        <p className="py-10 text-muted-foreground">{textos.comun.vacio}</p>
+      ) : (
+        <>
+          <div className="hidden overflow-auto md:block">
+            <table className="w-full border-collapse">
+              <thead>
+                <tr>
+                  {columnas.map((c) => (
+                    <th key={c} className="p-3 text-left">
+                      {etiqueta(c)}
+                    </th>
+                  ))}
+                  {accion && <th />}
+                </tr>
+              </thead>
+              <tbody>
+                {filas.map((f, i) => (
+                  <tr key={String(f["id"] ?? i)} className="border-b border-border">
+                    {columnas.map((c) => (
+                      <td key={c} className="p-3">
+                        {valor(f[c])}
+                      </td>
+                    ))}
+                    {accion && <td className="p-3">{accion(f)}</td>}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="space-y-3 md:hidden">
+            {filas.map((f, i) => (
+              <article
+                key={String(f["id"] ?? i)}
+                className="rounded-md border border-border bg-card p-4"
+              >
+                <h2 className="font-bold">
+                  {valor(f["nombres"] ?? f["nombre"] ?? f["correo"] ?? f["tipo"])}
+                </h2>
+                <dl>
+                  {columnas.map((c) => (
+                    <div key={c} className="mt-2">
+                      <dt className="text-muted-foreground">{etiqueta(c)}</dt>
+                      <dd className="break-words">{valor(f[c])}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="mt-4">{accion?.(f)}</div>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <p>
+          {Math.min(total, (pagina - 1) * 25 + 1)}–{Math.min(total, pagina * 25)} / {total}
+        </p>
+        <div className="flex gap-2">
+          <Button variant="outline" disabled={pagina === 1} onClick={() => alPagina(pagina - 1)}>
+            {textos.comun.anterior}
+          </Button>
+          <Button
+            variant="outline"
+            disabled={pagina * 25 >= total}
+            onClick={() => alPagina(pagina + 1)}
+          >
+            {textos.comun.siguiente}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
 }

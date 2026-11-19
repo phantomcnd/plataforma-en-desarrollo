@@ -13,19 +13,19 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
-import { escucharSesion } from '@/compartido/datos/rpc';
-import { textos } from '@/compartido/textos/textos';
-import { Button } from '@/components/ui/button';
+import { escucharSesion } from "@/compartido/datos/rpc";
+import { textos } from "@/compartido/textos/textos";
+import { Button } from "@/components/ui/button";
 
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">{textos.sistema.noEncontrada}</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <h2 className="mt-4 text-xl font-semibold text-foreground">
           {textos.sistema.noEncontrada}
-        </p>
+        </h2>
+        <p className="mt-2 text-sm text-muted-foreground">{textos.sistema.noEncontrada}</p>
         <div className="mt-6">
           <Link
             to="/"
@@ -52,9 +52,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
           {textos.sistema.fallo}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {textos.errores.ERROR_CONEXION}
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{textos.errores.ERROR_CONEXION}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Button
             onClick={() => {
@@ -85,7 +83,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "SITAP – Talento Humano" },
       { name: "description", content: "Sistema Integral de Talento Humano, Asistencia y Permisos" },
       { property: "og:title", content: "SITAP – Talento Humano" },
-      { property: "og:description", content: "Sistema Integral de Talento Humano, Asistencia y Permisos" },
+      {
+        property: "og:description",
+        content: "Sistema Integral de Talento Humano, Asistencia y Permisos",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -95,7 +96,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap",
+      },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),
@@ -126,7 +130,7 @@ function RootComponent() {
     const { data } = escucharSesion((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
-      if (event === 'SIGNED_OUT') queryClient.clear();
+      if (event === "SIGNED_OUT") queryClient.clear();
       else queryClient.invalidateQueries();
     });
     return () => data.subscription.unsubscribe();
