@@ -2,6 +2,8 @@
 
 ## Resultado y límites
 
+Revisión adicional: se abrieron cinco rutas públicas y quince destinos protegidos a 1280×1800 y 360×800, sin iniciar sesiones. Las públicas no mostraron desbordamiento; recuperación llegó al paso siguiente. Todos los destinos protegidos terminaron en Ingreso. En escritorio aparecieron tres errores recuperables de renderizado/hidratación durante ese recorrido; no quedaron diagnosticados ni corregidos. No se verificaron las pantallas internas. El proyecto no define tema oscuro independiente. Los créditos disponibles se agotaron durante esta revisión; continuar los pendientes requiere créditos disponibles.
+
 **Entrega parcial: no se certifica terminado todo el plano.** Se conservaron diseño, documentos, seis cuentas, roles y métodos de ingreso. No se publicó, no se crearon cuentas, no se cargó personal ni se registró ajuste de saldo. No se añadió ninguna barrera ni trigger sobre `auth`.
 
 Las pruebas de base se hicieron con `BEGIN … ROLLBACK`, usando sesiones simuladas. No se inició sesión real. Las pantallas internas nuevas no tienen verificación autenticada de extremo a extremo: la prohibición de iniciar sesiones y crear cuentas se respetó. Las pruebas unitarias no reemplazan ese recorrido.
