@@ -34,6 +34,10 @@ export function useAccion(nombre: NombreRpc) {
       if (r.error) throw new ErrorServidor(r.error, "detalles" in r ? r.detalles : undefined);
       return r.data;
     },
-    onSuccess: async () => { await Promise.all((invalidaciones[nombre] ?? []).map((clave) => qc.invalidateQueries({ queryKey: [clave] }))); },
+    onSuccess: async () => {
+      await Promise.all(
+        (invalidaciones[nombre] ?? []).map((clave) => qc.invalidateQueries({ queryKey: [clave] })),
+      );
+    },
   });
 }

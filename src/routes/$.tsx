@@ -6,7 +6,8 @@ export const Route = createFileRoute("/$")({
   beforeLoad: ({ params }) => {
     const partes = params._splat?.split("/") ?? [];
     const id = partes[1];
-    if (partes[0] === "personal_" && id && partes.length === 2) throw redirect({ to: "/personal/$id", params: { id }, replace: true });
+    if (partes[0] === "personal_" && id && partes.length === 2)
+      throw redirect({ to: "/personal/$id", params: { id }, replace: true });
     throw notFound();
   },
 });

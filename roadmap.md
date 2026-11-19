@@ -1,8 +1,12 @@
 # Mejora integral de SITAP
 
-- [ ] Tanda final A–H: completar solo pendientes definidos, sin rediseño, sin tocar las seis cuentas ni auth.
-- [ ] Tanda final: QA SQL P1–P23 revertido, frontend grupos 1–9, asesor de seguridad y comparación anónima de cuentas.
-- [ ] Tanda final: informe por letras, aceptación UX y límites explícitos; no publicar.
+- [x] Tanda final: completar pendientes alcanzables A–H sin rediseño ni tocar seis cuentas; informe parcial 0032–0037.
+- [x] Tanda final: 88 pruebas frontend, QA SQL parcial revertido, asesor 1 INFO justificado, cuentas idénticas.
+- [x] Tanda final: informe por letras, 21 criterios UX, P1–P23 y límites explícitos; no publicar.
+- [ ] Bloqueado: invitaciones/correos requieren resolver contrato Edge Function frente al servidor actual y alta sin tocar auth.
+- [ ] Bloqueado: MIME del bucket no expuesto por herramientas; no certificar restricciones por validación del navegador.
+- [ ] Bloqueado: QA Jefe con UUID fijo incompatible con FK a auth.users y prohibición de crear/cambiar cuentas; P11/P23 sin entorno aislado.
+- [ ] Pendiente no certificado: B4 histórico y pruebas integrales restantes; detalle en reports/SITAP-TANDA-FINAL.md.
 
 - [x] Pulido visual: marco, ingreso, KPI, estados, tablas y formularios recuperados desde c1f4bc5; CSS/textos/datos intactos; 36 pruebas y capturas públicas verificadas. Cuenta de ejemplo desactivada: verificación interna limitada a errores y ventanas, sin modificarla.
 

@@ -67,13 +67,11 @@ export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<s
       opciones: candidatos.map((f) => ({ valor: String(f["id"]), titulo: String(f["nombres"]) })),
     });
   if (porHoras)
-    campos.push(
-      { clave: "hora_desde", tipo: "time" },
-      { clave: "hora_hasta", tipo: "time" },
-    );
+    campos.push({ clave: "hora_desde", tipo: "time" }, { clave: "hora_hasta", tipo: "time" });
   if (tipo === "permiso_institucional") campos.push({ clave: "destino" });
   campos.push({ clave: "motivo", tipo: "area", opcional: tipo === "vacaciones" });
-  if (tipo !== "vacaciones") campos.push({ clave: "adjunto_path", tipo: "file", opcional: !permiso?.["requiere_respaldo"] });
+  if (tipo !== "vacaciones")
+    campos.push({ clave: "adjunto_path", tipo: "file", opcional: !permiso?.["requiere_respaldo"] });
   return (
     <Pagina titulo={etiqueta(tipo)} subtitulo={textos.subtitulos.propias}>
       <Button onClick={() => setAbierto(true)}>{textos.comun.enviar}</Button>
@@ -130,7 +128,8 @@ export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<s
           convertir={(v) => ({
             p_tipo: tipo,
             p_fecha_desde: v["fecha_desde"],
-            p_fecha_hasta: tipo === "justificacion" || porHoras ? v["fecha_desde"] : v["fecha_hasta"],
+            p_fecha_hasta:
+              tipo === "justificacion" || porHoras ? v["fecha_desde"] : v["fecha_hasta"],
             p_empleado_id: v["empleado_id"] || null,
             p_tipo_permiso_id: v["tipo_permiso_id"] || null,
             p_hora_desde: v["hora_desde"] || null,

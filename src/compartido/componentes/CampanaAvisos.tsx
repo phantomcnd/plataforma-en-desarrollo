@@ -36,7 +36,11 @@ export function CampanaAvisos() {
         <DialogContent>
           <DialogTitle>{textos.inicio.avisos}</DialogTitle>
           {q.error && <p role="alert">{errorAmigable(q.error)}</p>}
-          {q.error && <Button variant="outline" onClick={() => q.refetch()}>{textos.comun.reintentar}</Button>}
+          {q.error && (
+            <Button variant="outline" onClick={() => q.refetch()}>
+              {textos.comun.reintentar}
+            </Button>
+          )}
           {error && <p role="alert">{error}</p>}
           {(q.data?.por_aprobar ?? 0) > 0 && (
             <Button asChild variant="outline">
