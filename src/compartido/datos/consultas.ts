@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { llamarRpc, ErrorServidor, type NombreRpc } from "./rpc";
 import { ejecutarAccion } from "./acciones.functions";
+import { invalidaciones } from "./invalidaciones";
 export type Resumen = {
   rol: "administrador" | "talento_humano" | "jefe" | "funcionario";
   funcionario_id: string | null;
@@ -33,6 +34,6 @@ export function useAccion(nombre: NombreRpc) {
       if (r.error) throw new ErrorServidor(r.error, "detalles" in r ? r.detalles : undefined);
       return r.data;
     },
-    onSuccess: () => qc.invalidateQueries(),
+    onSuccess: async () => { await Promise.all((invalidaciones[nombre] ?? []).map((clave) => qc.invalidateQueries({ queryKey: [clave] }))); },
   });
 }

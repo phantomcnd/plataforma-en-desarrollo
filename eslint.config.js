@@ -37,4 +37,5 @@ export default tseslint.config(
     },
   },
   eslintPluginPrettier,
+  { files: ["src/modulos/**/*.{ts,tsx}", "src/compartido/**/*.{ts,tsx}"], rules: { "max-lines": ["error", { max: 300, skipBlankLines: false, skipComments: false }] } },
 );

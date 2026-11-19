@@ -121,10 +121,21 @@ export function Ficha({ id }: { id?: string }) {
           {tab === "novedades" && (
             <TablaDatos
               consulta={novedades}
-              columnas={esJefe ? ["fecha_desde", "fecha_hasta", "tipo"] : ["fecha_desde", "fecha_hasta", "tipo", "descripcion"]}
+              columnas={
+                esJefe
+                  ? ["fecha_desde", "fecha_hasta", "tipo"]
+                  : ["fecha_desde", "fecha_hasta", "tipo", "descripcion"]
+              }
               pagina={pagina}
               alPagina={setPagina}
-              accion={!esJefe ? (f) => typeof f["adjunto_path"] === "string" ? <VisorAdjunto path={f["adjunto_path"]} bucket="adjuntos-novedades" /> : null : undefined}
+              accion={
+                !esJefe
+                  ? (f) =>
+                      typeof f["adjunto_path"] === "string" ? (
+                        <VisorAdjunto path={f["adjunto_path"]} bucket="adjuntos-novedades" />
+                      ) : null
+                  : undefined
+              }
             />
           )}{" "}
           {tab === "documentos" && (

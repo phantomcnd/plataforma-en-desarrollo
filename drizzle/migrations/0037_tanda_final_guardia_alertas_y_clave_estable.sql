@@ -1,0 +1,2 @@
+-- Reversa: restaurar privado.generar_alertas desde 0032; no eliminar avisos.
+DO $$ DECLARE d text;BEGIN SELECT pg_get_functiondef('privado.generar_alertas()'::regprocedure) INTO d; d:=replace(d,'BEGIN PERFORM public.sitap_exigir();','BEGIN PERFORM public.sitap_exigir(); PERFORM set_config(''sitap.rpc'',''1'',true);');d:=replace(d,'''maximo:''||e.id||'':''||hoy||'':''||dest','''maximo:''||e.id||'':''||dest');EXECUTE d;END $$;

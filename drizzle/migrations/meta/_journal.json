@@ -260,6 +260,13 @@
       "when": 1795088040693,
       "tag": "0036_tanda_final_catalogos_vigencia_validacion",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1795088247527,
+      "tag": "0037_tanda_final_guardia_alertas_y_clave_estable",
+      "breakpoints": true
     }
   ]
 }

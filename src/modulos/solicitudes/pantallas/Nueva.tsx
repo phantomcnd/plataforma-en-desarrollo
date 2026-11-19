@@ -26,6 +26,8 @@ export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<s
     p_limite: 5000,
   });
   const esTH = ["administrador", "talento_humano"].includes(resumen.data?.rol ?? "");
+  const permiso = tipos.data?.filas.find((f) => f["id"] === valores["tipo_permiso_id"]);
+  const porHoras = tipo === "permiso_institucional" || permiso?.["unidad"] === "horas";
   const campos: Campo[] = [];
   if (esTH)
     campos.push({
@@ -48,7 +50,7 @@ export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<s
           .map((f) => ({ valor: String(f["id"]), titulo: String(f["nombre"]) })) ?? [],
     });
   campos.push({ clave: "fecha_desde", tipo: "date", soloLectura: tipo === "justificacion" });
-  if (tipo !== "justificacion") campos.push({ clave: "fecha_hasta", tipo: "date" });
+  if (tipo !== "justificacion" && !porHoras) campos.push({ clave: "fecha_hasta", tipo: "date" });
   if (tipo === "justificacion")
     campos.push({
       clave: "justifica",
@@ -64,14 +66,14 @@ export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<s
       opcional: true,
       opciones: candidatos.map((f) => ({ valor: String(f["id"]), titulo: String(f["nombres"]) })),
     });
-  if (tipo !== "vacaciones" && tipo !== "justificacion")
+  if (porHoras)
     campos.push(
-      { clave: "hora_desde", tipo: "time", opcional: true },
-      { clave: "hora_hasta", tipo: "time", opcional: true },
+      { clave: "hora_desde", tipo: "time" },
+      { clave: "hora_hasta", tipo: "time" },
     );
   if (tipo === "permiso_institucional") campos.push({ clave: "destino" });
   campos.push({ clave: "motivo", tipo: "area", opcional: tipo === "vacaciones" });
-  campos.push({ clave: "adjunto_path", tipo: "file", opcional: true });
+  if (tipo !== "vacaciones") campos.push({ clave: "adjunto_path", tipo: "file", opcional: !permiso?.["requiere_respaldo"] });
   return (
     <Pagina titulo={etiqueta(tipo)} subtitulo={textos.subtitulos.propias}>
       <Button onClick={() => setAbierto(true)}>{textos.comun.enviar}</Button>
@@ -88,13 +90,13 @@ export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<s
           alCambiar={async (v) => {
             setValores(v);
             if (tipo === "justificacion") return;
-            if (!v["fecha_desde"] || !v["fecha_hasta"]) return;
+            if (!v["fecha_desde"] || (!porHoras && !v["fecha_hasta"])) return;
             try {
               setPreview(
                 await llamarRpc<Fila>("previsualizar_solicitud_completa", {
                   p_tipo: tipo,
                   p_fecha_desde: v["fecha_desde"],
-                  p_fecha_hasta: v["fecha_hasta"],
+                  p_fecha_hasta: porHoras ? v["fecha_desde"] : v["fecha_hasta"],
                   p_empleado_id: v["empleado_id"] || null,
                   p_tipo_permiso_id: v["tipo_permiso_id"] || null,
                   p_hora_desde: v["hora_desde"] || null,
@@ -128,7 +130,7 @@ export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<s
           convertir={(v) => ({
             p_tipo: tipo,
             p_fecha_desde: v["fecha_desde"],
-            p_fecha_hasta: tipo === "justificacion" ? v["fecha_desde"] : v["fecha_hasta"],
+            p_fecha_hasta: tipo === "justificacion" || porHoras ? v["fecha_desde"] : v["fecha_hasta"],
             p_empleado_id: v["empleado_id"] || null,
             p_tipo_permiso_id: v["tipo_permiso_id"] || null,
             p_hora_desde: v["hora_desde"] || null,
