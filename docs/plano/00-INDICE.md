@@ -1,5 +1,22 @@
 # SITAP — Plano completo: índice, contrato unificado y decisiones de cierre
 
+## 0. Versión 1: alcance y correcciones del plano (19/11/2026, decisión del dueño)
+
+**Regla maestra: arquitectura simple.** Ante una duda gana lo que ya existe en el código o lo más simple. No se agregan tablas, funciones ni pantallas que no sean imprescindibles.
+
+**Fuera de la versión 1** (no se hace ni se propone): B4 (valor «desde la fecha del cambio» de horarios y parámetros), topes de `p_limite`, historial por columnas, normalizar finales de línea a LF, `ALTER DEFAULT PRIVILEGES`, pruebas SQL que requieran tocar `auth`, pulido visual extra.
+
+**Correcciones del plano** (donde este bloque y otro texto del plano difieran, manda este bloque y lo implementado):
+- Códigos de error: los nombres de 03-UX y del código (`ERROR_DESCONOCIDO`, `SESION_VENCIDA`, `ARCHIVO_INVALIDO`). `TIEMPO_AGOTADO` pasa a `ERROR_CONEXION`; `SESION_TERMINADA` es `SESION_VENCIDA`. Son 27 códigos, no 28 (13 + 12 + 2).
+- Invitaciones: sin gancho ni trigger en `auth` (§8 y §4.16 de 01-BACKEND quedan sin efecto). Se hacen con `invitar_cuenta` (solo Administrador), `activar_cuenta` (se ejecuta dentro de `mi_resumen` y solo lee el JWT) y una función de servidor TanStack que llama a `inviteUserByEmail`. No hay Edge Function.
+- Contraseña mínima: 8 caracteres.
+- Registro: **no existe el registro libre** (decisión del dueño, 20/11/2026: vale lo de 02-FRONTEND y REGLAS). Las cuentas las crea Talento Humano al crear a la persona (rol Funcionario, correo obligatorio, contraseña inicial = documento).
+- Prettier a 100 columnas (como el repo). Foco visible de 2 px. El botón de enviar se desactiva mientras envía.
+- `mi_resumen()` no lanza `CUENTA_INACTIVA` ni `SIN_FICHA`: devuelve `estado_cuenta` (`ok`, `sin_ficha`, `inactiva`). Solo el Administrador puede existir sin ficha.
+- Rutas, cifras y conteos: manda lo implementado (`/panel` es Inicio; `permiso_personal` y `permiso_institucional` son los tipos de solicitud; `_authenticated` es el grupo de rutas con sesión; 5 departamentos, 4 cuentas de Google, 589 filas de historial; `rango` es columna normal).
+- Los permisos de «Cuentas» y la lectura del historial siguen 01-BACKEND §3, con las migraciones 0038 y 0039 (`drizzle/migrations`).
+
+
 ## 1. Documentos y precedencia
 
 | Orden | Documento | Manda sobre |
@@ -64,7 +81,7 @@ Abreviaturas: **B** = `01-BACKEND.md` §11, **F** = `02-FRONTEND.md` §11.A, **U
 **Asistencia**
 - **B2★:** atraso = minutos desde la hora de entrada, **solo si se pasó la tolerancia**. Ejemplo: entrada 08:00, tolerancia 10 min; llega 08:12 → 12 min de atraso; llega 08:09 → sin atraso.
 - **B3:** un día con entrada y sin salida, o con dos entradas seguidas, queda como **«Incompleto»**. Es una incidencia que se justifica igual que un atraso; no es salida anticipada.
-- **B4:** cambiar un parámetro o el horario de una persona vale **desde la fecha del cambio**, sin recalcular el pasado. El horario de la persona y los parámetros guardan su fecha «vigente desde».
+- **B4 — FUERA DE LA VERSIÓN 1** (decisión del dueño, 19/11/2026, por simplicidad): cambiar un parámetro o el horario de una persona se aplica con el valor actual, también al calcular el pasado. No se agregan tablas de historial. Se retomará en una versión posterior (idea: guardar la fecha «vigente desde» del horario y de los parámetros).
 - **B19:** mientras un horario no tenga sus días completos, no se calculan faltas para él y TH ve HORARIO_INCOMPLETO.
 - **B9:** los permisos institucionales también justifican automáticamente. Los permisos en días cuentan días calendario.
 

@@ -16,6 +16,7 @@ export function Importar({ timbres = false }: { timbres?: boolean }) {
   const [preview, setPreview] = useState<Lista>();
   const [pagina, setPagina] = useState(1);
   const [error, setError] = useState("");
+  const [exito, setExito] = useState("");
   const [actualizar, setActualizar] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirmacion, setConfirmacion] = useState(false);
@@ -72,6 +73,7 @@ export function Importar({ timbres = false }: { timbres?: boolean }) {
               setFilas(await leerArchivo(f));
               setPreview(undefined);
               setError("");
+              setExito("");
             } catch {
               setError(textos.importacion.error);
             }
@@ -84,6 +86,11 @@ export function Importar({ timbres = false }: { timbres?: boolean }) {
       {error && (
         <p className="my-4 text-destructive" role="alert">
           {error}
+        </p>
+      )}
+      {exito && (
+        <p className="my-4 font-semibold" role="status">
+          {exito}
         </p>
       )}
       {preview && (
@@ -148,16 +155,24 @@ export function Importar({ timbres = false }: { timbres?: boolean }) {
             </label>
           )}
           <Button
-            disabled={accion.isPending}
+            disabled={accion.isPending || correctas.length === 0}
             onClick={async () => {
               try {
-                await accion.mutateAsync({
+                const r = await accion.mutateAsync({
                   p_filas: filas,
                   ...(!timbres ? { p_sobrescribir_existentes: actualizar } : {}),
                 });
+                const n =
+                  typeof r === "object" && r !== null && "aplicadas" in r ? r["aplicadas"] : null;
                 setPreview(undefined);
-                setError(textos.comun.correcto);
+                setError("");
+                setExito(
+                  typeof n === "number"
+                    ? interpolar(textos.tandaFinal.importadas, { n })
+                    : textos.comun.correcto,
+                );
               } catch (e) {
+                setExito("");
                 setError(errorAmigable(e));
               }
             }}

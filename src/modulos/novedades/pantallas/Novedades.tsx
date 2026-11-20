@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useConsulta } from "@/compartido/datos/consultas";
+import { useConsulta, useResumen } from "@/compartido/datos/consultas";
 import type { Lista } from "@/compartido/datos/rpc";
 import { Pagina } from "@/compartido/componentes/Pagina";
 import { TablaDatos } from "@/compartido/componentes/TablaDatos";
@@ -10,12 +10,35 @@ import { VisorAdjunto } from "@/compartido/componentes/VisorAdjunto";
 export function Novedades() {
   const [pagina, setPagina] = useState(1);
   const [abierto, setAbierto] = useState(false);
-  const q = useConsulta<Lista>("listar_novedades", { p_desplazamiento: (pagina - 1) * 25 });
-  const personas = useConsulta<Lista>("listar_personal", { p_limite: 5000 });
-  const tipos = useConsulta<Lista>("listar_catalogo", {
-    p_catalogo: "tipos_novedad",
-    p_limite: 5000,
-  });
+  const rol = useResumen().data?.rol;
+  // El Jefe ve solo tipo y fecha de las novedades de su equipo (reglas v2); Talento Humano y el
+  // Administrador ven y registran todo.
+  const esJefe = rol === "jefe";
+  const anio = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "America/Guayaquil",
+    year: "numeric",
+  }).format(new Date());
+  const q = useConsulta<Lista>(
+    esJefe ? "equipo_novedades" : "listar_novedades",
+    esJefe
+      ? {
+          p_desde: `${anio}-01-01`,
+          p_hasta: `${anio}-12-31`,
+          p_desplazamiento: (pagina - 1) * 25,
+        }
+      : { p_desplazamiento: (pagina - 1) * 25 },
+    Boolean(rol),
+  );
+  const personas = useConsulta<Lista>(
+    "listar_personal",
+    { p_limite: 5000 },
+    Boolean(rol) && !esJefe,
+  );
+  const tipos = useConsulta<Lista>(
+    "listar_catalogo",
+    { p_catalogo: "tipos_novedad", p_limite: 5000 },
+    Boolean(rol) && !esJefe,
+  );
   const opciones = (l?: Lista) =>
     l?.filas.map((f) => ({
       valor: String(f["id"]),
@@ -32,22 +55,29 @@ export function Novedades() {
   return (
     <Pagina
       titulo={textos.titulos.novedades}
-      subtitulo={textos.subtitulos.novedades}
-      roles={["administrador", "talento_humano"]}
-      accion={<Button onClick={() => setAbierto(true)}>{textos.comun.novedad}</Button>}
+      subtitulo={esJefe ? textos.panel.novedadesAnio : textos.subtitulos.novedades}
+      roles={["administrador", "talento_humano", "jefe"]}
+      accion={!esJefe && <Button onClick={() => setAbierto(true)}>{textos.comun.novedad}</Button>}
     >
       <TablaDatos
         consulta={q}
-        columnas={["fecha_desde", "fecha_hasta", "nombres", "tipo", "descripcion"]}
+        columnas={
+          esJefe
+            ? ["fecha_desde", "fecha_hasta", "nombres", "tipo"]
+            : ["fecha_desde", "fecha_hasta", "nombres", "tipo", "descripcion"]
+        }
         pagina={pagina}
         alPagina={setPagina}
-        accion={(f) =>
-          typeof f["adjunto_path"] === "string" ? (
-            <VisorAdjunto path={f["adjunto_path"]} bucket="adjuntos-novedades" />
-          ) : null
+        accion={
+          esJefe
+            ? undefined
+            : (f) =>
+                typeof f["adjunto_path"] === "string" ? (
+                  <VisorAdjunto path={f["adjunto_path"]} bucket="adjuntos-novedades" />
+                ) : null
         }
       />
-      {abierto && (
+      {abierto && !esJefe && (
         <Formulario
           titulo={textos.comun.novedad}
           campos={campos}

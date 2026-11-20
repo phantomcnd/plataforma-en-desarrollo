@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useConsulta, useResumen } from "@/compartido/datos/consultas";
 import type { Lista } from "@/compartido/datos/rpc";
 import { Pagina } from "@/compartido/componentes/Pagina";
@@ -12,6 +13,8 @@ export function Asistencia({ propia = false }: { propia?: boolean }) {
   const [manual, setManual] = useState(false);
   const [anular, setAnular] = useState("");
   const resumen = useResumen();
+  const esAdmin = resumen.data?.rol === "administrador";
+  const esJefe = resumen.data?.rol === "jefe";
   const [justificar, setJustificar] = useState(false);
   const hoy = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Guayaquil" }).format(
     new Date(),
@@ -30,7 +33,7 @@ export function Asistencia({ propia = false }: { propia?: boolean }) {
     },
     !propia || Boolean(resumen.data?.funcionario_id),
   );
-  const personas = useConsulta<Lista>("listar_personal", { p_limite: 5000 });
+  const personas = useConsulta<Lista>("listar_personal", { p_limite: 5000 }, !propia && !esJefe);
   const campos: Campo[] = [
     {
       clave: "empleado_id",
@@ -54,22 +57,26 @@ export function Asistencia({ propia = false }: { propia?: boolean }) {
     <Pagina
       titulo={propia ? textos.titulos.miAsistencia : textos.titulos.asistencia}
       subtitulo={propia ? textos.subtitulos.miAsistencia : textos.subtitulos.asistencia}
-      roles={propia ? undefined : ["administrador", "talento_humano"]}
-      accion={!propia && <Button onClick={() => setManual(true)}>{textos.comun.timbre}</Button>}
+      roles={propia ? undefined : ["administrador", "talento_humano", "jefe"]}
+      accion={
+        !propia && !esJefe && <Button onClick={() => setManual(true)}>{textos.comun.timbre}</Button>
+      }
     >
-      {!propia && (
+      {!propia && !esJefe && (
         <div className="mb-5 flex gap-3">
           <Button asChild variant="outline">
-            <a href="/asistencia/importar">{textos.importacion.timbres}</a>
+            <Link to="/asistencia/importar">{textos.importacion.timbres}</Link>
           </Button>
-          <label>
-            <input
-              type="checkbox"
-              checked={ejemplo}
-              onChange={(e) => setEjemplo(e.target.checked)}
-            />
-            {textos.comun.ejemplo}
-          </label>
+          {esAdmin && (
+            <label>
+              <input
+                type="checkbox"
+                checked={ejemplo}
+                onChange={(e) => setEjemplo(e.target.checked)}
+              />
+              {textos.comun.ejemplo}
+            </label>
+          )}
         </div>
       )}
       {propia && (
@@ -92,16 +99,13 @@ export function Asistencia({ propia = false }: { propia?: boolean }) {
           alPagina={setPagina}
           accion={(f) => (
             <Button asChild variant="outline">
-              <a
-                href={
-                  "/mis-solicitudes/nueva/justificacion?fecha=" +
-                  f["fecha"] +
-                  "&evento=" +
-                  f["tipo"]
-                }
+              <Link
+                to="/mis-solicitudes/nueva/$tipo"
+                params={{ tipo: "justificacion" }}
+                search={{ fecha: String(f["fecha"]), evento: String(f["tipo"]) }}
               >
                 {textos.inicio.justificar}
-              </a>
+              </Link>
             </Button>
           )}
         />
@@ -114,7 +118,7 @@ export function Asistencia({ propia = false }: { propia?: boolean }) {
           pagina={pagina}
           alPagina={setPagina}
           accion={
-            !propia
+            !propia && !esJefe
               ? (f) => (
                   <Button
                     variant="outline"
@@ -127,7 +131,7 @@ export function Asistencia({ propia = false }: { propia?: boolean }) {
               : undefined
           }
         />
-      )}{" "}
+      )}
       {manual && (
         <Formulario
           titulo={textos.comun.timbre}
@@ -141,12 +145,13 @@ export function Asistencia({ propia = false }: { propia?: boolean }) {
           })}
           alCerrar={() => setManual(false)}
         />
-      )}{" "}
+      )}
       {anular && (
         <Formulario
           titulo={textos.acciones.anular}
           campos={[{ clave: "motivo", tipo: "area" }]}
           nombre="anular_timbre"
+          exito={textos.hecho.timbreAnulado}
           convertir={(v) => ({ p_timbre_id: anular, p_motivo: v["motivo"] })}
           alCerrar={() => setAnular("")}
         />

@@ -267,6 +267,48 @@
       "when": 1795088247527,
       "tag": "0037_tanda_final_guardia_alertas_y_clave_estable",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1795116061520,
+      "tag": "0038_seguridad_base",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1795116254537,
+      "tag": "0039_invitaciones_estado_cuenta_sin_aprobador",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1795124278944,
+      "tag": "0040_timbres_variable_omitidas",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1795124279944,
+      "tag": "0041_disparador_ruta_departamentos",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1795124280944,
+      "tag": "0042_catalogo_cargos",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1795124281944,
+      "tag": "0043_invitar_cuenta_talento_humano",
+      "breakpoints": true
     }
   ]
 }

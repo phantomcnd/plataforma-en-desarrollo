@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Outlet, useRouterState } from "@tanstack/react-router";
+import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useResumen } from "../datos/consultas";
@@ -40,6 +40,7 @@ const iconos: Record<string, typeof Users> = {
 };
 export function Menu() {
   const q = useResumen();
+  const navegar = useNavigate();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [plegado, setPlegado] = useState(false);
   const [abierto, setAbierto] = useState(false);
@@ -57,7 +58,10 @@ export function Menu() {
           </div>
         )}
       </div>
-      <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
+      <nav
+        aria-label={textos.panel.menuPrincipal}
+        className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto"
+      >
         {q.data &&
           secciones
             .filter(
@@ -65,9 +69,10 @@ export function Menu() {
                 s.roles.includes(q.data.rol) && (!("ficha" in s) || Boolean(q.data.funcionario_id)),
             )
             .map((s) => (
-              <a
+              <Link
                 key={s.ruta}
-                href={s.ruta}
+                to={s.ruta}
+                onClick={() => setAbierto(false)}
                 aria-current={path === s.ruta || path.startsWith(s.ruta + "/") ? "page" : undefined}
                 title={s.titulo}
                 className={`flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-base hover:bg-sidebar-accent ${path === s.ruta || path.startsWith(s.ruta + "/") ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground" : ""}`}
@@ -77,7 +82,7 @@ export function Menu() {
                   return <Icon aria-hidden="true" className="size-5 shrink-0" />;
                 })()}
                 <span className={plegado ? "sr-only" : ""}>{s.titulo}</span>
-              </a>
+              </Link>
             ))}
       </nav>
       <div className="mt-4 border-t border-sidebar-border pt-4">
@@ -87,7 +92,7 @@ export function Menu() {
           title={textos.comun.salir}
           onClick={async () => {
             await salir();
-            window.location.href = "/ingreso";
+            await navegar({ to: "/ingreso" });
           }}
         >
           <LogOut aria-hidden="true" className="size-5 shrink-0" />
@@ -98,8 +103,15 @@ export function Menu() {
   );
   return (
     <div className="flex min-h-screen">
+      <button
+        type="button"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-card focus:px-4 focus:py-2 focus:font-semibold focus:shadow-panel"
+        onClick={() => document.getElementById("contenido")?.focus()}
+      >
+        {textos.panel.saltar}
+      </button>
       <aside
-        className={`sticky top-0 hidden h-svh shrink-0 flex-col bg-sidebar p-3 text-sidebar-foreground lg:flex ${plegado ? "w-20" : "w-64"}`}
+        className={`foco-claro sticky top-0 hidden h-svh shrink-0 flex-col bg-sidebar p-3 text-sidebar-foreground lg:flex ${plegado ? "w-20" : "w-64"}`}
       >
         {contenido}
       </aside>
@@ -110,6 +122,7 @@ export function Menu() {
             variant="ghost"
             className="min-h-11 min-w-11 lg:hidden"
             aria-label={textos.comun.menu}
+            aria-expanded={abierto}
             onClick={() => setAbierto(true)}
           >
             <PanelLeft aria-hidden="true" />
@@ -119,6 +132,7 @@ export function Menu() {
             variant="ghost"
             className="hidden min-h-11 min-w-11 lg:inline-flex"
             aria-label={textos.comun.menu}
+            aria-expanded={!plegado}
             onClick={() => setPlegado(!plegado)}
           >
             <PanelLeft aria-hidden="true" />
@@ -133,14 +147,18 @@ export function Menu() {
             <p className="text-muted-foreground">{q.data ? textos.roles[q.data.rol] : ""}</p>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-[1600px] p-4 md:p-6 lg:p-8">
+        <main
+          id="contenido"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-[1600px] p-4 outline-none md:p-6 lg:p-8"
+        >
           <Outlet />
         </main>
       </div>
       <Sheet open={abierto} onOpenChange={setAbierto}>
         <SheetContent
           side="left"
-          className="flex w-72 max-w-[90vw] flex-col overflow-y-auto bg-sidebar p-4 text-sidebar-foreground [&>button]:min-w-11"
+          className="foco-claro flex w-72 max-w-[90vw] flex-col overflow-y-auto bg-sidebar p-4 text-sidebar-foreground [&>button]:min-w-11"
         >
           <SheetTitle className="text-base text-sidebar-foreground">{textos.comun.menu}</SheetTitle>
           {contenido}

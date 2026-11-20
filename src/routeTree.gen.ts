@@ -24,7 +24,6 @@ import { Route as AuthenticatedAsistenciaRouteImport } from './routes/_authentic
 import { Route as AuthenticatedCatalogosRouteImport } from './routes/_authenticated/catalogos'
 import { Route as AuthenticatedConfiguracionRouteImport } from './routes/_authenticated/configuracion'
 import { Route as AuthenticatedCuentasRouteImport } from './routes/_authenticated/cuentas'
-import { Route as AuthenticatedIndicadoresRouteImport } from './routes/_authenticated/indicadores'
 import { Route as AuthenticatedIndicadoresReportesRouteImport } from './routes/_authenticated/indicadores-reportes'
 import { Route as AuthenticatedMiAsistenciaRouteImport } from './routes/_authenticated/mi-asistencia'
 import { Route as AuthenticatedMiEquipoRouteImport } from './routes/_authenticated/mi-equipo'
@@ -32,13 +31,10 @@ import { Route as AuthenticatedMiFichaRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedMisSolicitudesRouteImport } from './routes/_authenticated/mis-solicitudes'
 import { Route as AuthenticatedNovedadesRouteImport } from './routes/_authenticated/novedades'
 import { Route as AuthenticatedPanelRouteImport } from './routes/_authenticated/panel'
-import { Route as AuthenticatedPermisosInstitucionalesRouteImport } from './routes/_authenticated/permisos-institucionales'
-import { Route as AuthenticatedPermisosPersonalesRouteImport } from './routes/_authenticated/permisos-personales'
 import { Route as AuthenticatedPersonalRouteImport } from './routes/_authenticated/personal'
 import { Route as AuthenticatedPorAprobarRouteImport } from './routes/_authenticated/por-aprobar'
 import { Route as AuthenticatedReportesRouteImport } from './routes/_authenticated/reportes'
 import { Route as AuthenticatedSolicitudesRouteImport } from './routes/_authenticated/solicitudes'
-import { Route as AuthenticatedVacacionesRouteImport } from './routes/_authenticated/vacaciones'
 import { Route as AuthenticatedAsistenciaImportarRouteImport } from './routes/_authenticated/asistencia_.importar'
 import { Route as AuthenticatedMisSolicitudesPlanificacionRouteImport } from './routes/_authenticated/mis-solicitudes_.planificacion'
 import { Route as AuthenticatedPersonalIdRouteImport } from './routes/_authenticated/personal_.$id'
@@ -122,12 +118,6 @@ const AuthenticatedCuentasRoute = AuthenticatedCuentasRouteImport.update({
   path: '/cuentas',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedIndicadoresRoute =
-  AuthenticatedIndicadoresRouteImport.update({
-    id: '/indicadores',
-    path: '/indicadores',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedIndicadoresReportesRoute =
   AuthenticatedIndicadoresReportesRouteImport.update({
     id: '/indicadores-reportes',
@@ -166,18 +156,6 @@ const AuthenticatedPanelRoute = AuthenticatedPanelRouteImport.update({
   path: '/panel',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedPermisosInstitucionalesRoute =
-  AuthenticatedPermisosInstitucionalesRouteImport.update({
-    id: '/permisos-institucionales',
-    path: '/permisos-institucionales',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedPermisosPersonalesRoute =
-  AuthenticatedPermisosPersonalesRouteImport.update({
-    id: '/permisos-personales',
-    path: '/permisos-personales',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedPersonalRoute = AuthenticatedPersonalRouteImport.update({
   id: '/personal',
   path: '/personal',
@@ -199,11 +177,6 @@ const AuthenticatedSolicitudesRoute =
     path: '/solicitudes',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedVacacionesRoute = AuthenticatedVacacionesRouteImport.update({
-  id: '/vacaciones',
-  path: '/vacaciones',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedAsistenciaImportarRoute =
   AuthenticatedAsistenciaImportarRouteImport.update({
     id: '/asistencia_/importar',
@@ -255,7 +228,6 @@ export interface FileRoutesByFullPath {
   '/catalogos': typeof AuthenticatedCatalogosRoute
   '/configuracion': typeof AuthenticatedConfiguracionRoute
   '/cuentas': typeof AuthenticatedCuentasRoute
-  '/indicadores': typeof AuthenticatedIndicadoresRoute
   '/indicadores-reportes': typeof AuthenticatedIndicadoresReportesRoute
   '/mi-asistencia': typeof AuthenticatedMiAsistenciaRoute
   '/mi-equipo': typeof AuthenticatedMiEquipoRoute
@@ -263,13 +235,10 @@ export interface FileRoutesByFullPath {
   '/mis-solicitudes': typeof AuthenticatedMisSolicitudesRoute
   '/novedades': typeof AuthenticatedNovedadesRoute
   '/panel': typeof AuthenticatedPanelRoute
-  '/permisos-institucionales': typeof AuthenticatedPermisosInstitucionalesRoute
-  '/permisos-personales': typeof AuthenticatedPermisosPersonalesRoute
   '/personal': typeof AuthenticatedPersonalRoute
   '/por-aprobar': typeof AuthenticatedPorAprobarRoute
   '/reportes': typeof AuthenticatedReportesRoute
   '/solicitudes': typeof AuthenticatedSolicitudesRoute
-  '/vacaciones': typeof AuthenticatedVacacionesRoute
   '/asistencia/importar': typeof AuthenticatedAsistenciaImportarRoute
   '/mis-solicitudes/planificacion': typeof AuthenticatedMisSolicitudesPlanificacionRoute
   '/personal/$id': typeof AuthenticatedPersonalIdRoute
@@ -292,7 +261,6 @@ export interface FileRoutesByTo {
   '/catalogos': typeof AuthenticatedCatalogosRoute
   '/configuracion': typeof AuthenticatedConfiguracionRoute
   '/cuentas': typeof AuthenticatedCuentasRoute
-  '/indicadores': typeof AuthenticatedIndicadoresRoute
   '/indicadores-reportes': typeof AuthenticatedIndicadoresReportesRoute
   '/mi-asistencia': typeof AuthenticatedMiAsistenciaRoute
   '/mi-equipo': typeof AuthenticatedMiEquipoRoute
@@ -300,13 +268,10 @@ export interface FileRoutesByTo {
   '/mis-solicitudes': typeof AuthenticatedMisSolicitudesRoute
   '/novedades': typeof AuthenticatedNovedadesRoute
   '/panel': typeof AuthenticatedPanelRoute
-  '/permisos-institucionales': typeof AuthenticatedPermisosInstitucionalesRoute
-  '/permisos-personales': typeof AuthenticatedPermisosPersonalesRoute
   '/personal': typeof AuthenticatedPersonalRoute
   '/por-aprobar': typeof AuthenticatedPorAprobarRoute
   '/reportes': typeof AuthenticatedReportesRoute
   '/solicitudes': typeof AuthenticatedSolicitudesRoute
-  '/vacaciones': typeof AuthenticatedVacacionesRoute
   '/asistencia/importar': typeof AuthenticatedAsistenciaImportarRoute
   '/mis-solicitudes/planificacion': typeof AuthenticatedMisSolicitudesPlanificacionRoute
   '/personal/$id': typeof AuthenticatedPersonalIdRoute
@@ -331,7 +296,6 @@ export interface FileRoutesById {
   '/_authenticated/catalogos': typeof AuthenticatedCatalogosRoute
   '/_authenticated/configuracion': typeof AuthenticatedConfiguracionRoute
   '/_authenticated/cuentas': typeof AuthenticatedCuentasRoute
-  '/_authenticated/indicadores': typeof AuthenticatedIndicadoresRoute
   '/_authenticated/indicadores-reportes': typeof AuthenticatedIndicadoresReportesRoute
   '/_authenticated/mi-asistencia': typeof AuthenticatedMiAsistenciaRoute
   '/_authenticated/mi-equipo': typeof AuthenticatedMiEquipoRoute
@@ -339,13 +303,10 @@ export interface FileRoutesById {
   '/_authenticated/mis-solicitudes': typeof AuthenticatedMisSolicitudesRoute
   '/_authenticated/novedades': typeof AuthenticatedNovedadesRoute
   '/_authenticated/panel': typeof AuthenticatedPanelRoute
-  '/_authenticated/permisos-institucionales': typeof AuthenticatedPermisosInstitucionalesRoute
-  '/_authenticated/permisos-personales': typeof AuthenticatedPermisosPersonalesRoute
   '/_authenticated/personal': typeof AuthenticatedPersonalRoute
   '/_authenticated/por-aprobar': typeof AuthenticatedPorAprobarRoute
   '/_authenticated/reportes': typeof AuthenticatedReportesRoute
   '/_authenticated/solicitudes': typeof AuthenticatedSolicitudesRoute
-  '/_authenticated/vacaciones': typeof AuthenticatedVacacionesRoute
   '/_authenticated/asistencia_/importar': typeof AuthenticatedAsistenciaImportarRoute
   '/_authenticated/mis-solicitudes_/planificacion': typeof AuthenticatedMisSolicitudesPlanificacionRoute
   '/_authenticated/personal_/$id': typeof AuthenticatedPersonalIdRoute
@@ -370,7 +331,6 @@ export interface FileRouteTypes {
     | '/catalogos'
     | '/configuracion'
     | '/cuentas'
-    | '/indicadores'
     | '/indicadores-reportes'
     | '/mi-asistencia'
     | '/mi-equipo'
@@ -378,13 +338,10 @@ export interface FileRouteTypes {
     | '/mis-solicitudes'
     | '/novedades'
     | '/panel'
-    | '/permisos-institucionales'
-    | '/permisos-personales'
     | '/personal'
     | '/por-aprobar'
     | '/reportes'
     | '/solicitudes'
-    | '/vacaciones'
     | '/asistencia/importar'
     | '/mis-solicitudes/planificacion'
     | '/personal/$id'
@@ -407,7 +364,6 @@ export interface FileRouteTypes {
     | '/catalogos'
     | '/configuracion'
     | '/cuentas'
-    | '/indicadores'
     | '/indicadores-reportes'
     | '/mi-asistencia'
     | '/mi-equipo'
@@ -415,13 +371,10 @@ export interface FileRouteTypes {
     | '/mis-solicitudes'
     | '/novedades'
     | '/panel'
-    | '/permisos-institucionales'
-    | '/permisos-personales'
     | '/personal'
     | '/por-aprobar'
     | '/reportes'
     | '/solicitudes'
-    | '/vacaciones'
     | '/asistencia/importar'
     | '/mis-solicitudes/planificacion'
     | '/personal/$id'
@@ -445,7 +398,6 @@ export interface FileRouteTypes {
     | '/_authenticated/catalogos'
     | '/_authenticated/configuracion'
     | '/_authenticated/cuentas'
-    | '/_authenticated/indicadores'
     | '/_authenticated/indicadores-reportes'
     | '/_authenticated/mi-asistencia'
     | '/_authenticated/mi-equipo'
@@ -453,13 +405,10 @@ export interface FileRouteTypes {
     | '/_authenticated/mis-solicitudes'
     | '/_authenticated/novedades'
     | '/_authenticated/panel'
-    | '/_authenticated/permisos-institucionales'
-    | '/_authenticated/permisos-personales'
     | '/_authenticated/personal'
     | '/_authenticated/por-aprobar'
     | '/_authenticated/reportes'
     | '/_authenticated/solicitudes'
-    | '/_authenticated/vacaciones'
     | '/_authenticated/asistencia_/importar'
     | '/_authenticated/mis-solicitudes_/planificacion'
     | '/_authenticated/personal_/$id'
@@ -587,13 +536,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCuentasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/indicadores': {
-      id: '/_authenticated/indicadores'
-      path: '/indicadores'
-      fullPath: '/indicadores'
-      preLoaderRoute: typeof AuthenticatedIndicadoresRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/indicadores-reportes': {
       id: '/_authenticated/indicadores-reportes'
       path: '/indicadores-reportes'
@@ -643,20 +585,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPanelRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/permisos-institucionales': {
-      id: '/_authenticated/permisos-institucionales'
-      path: '/permisos-institucionales'
-      fullPath: '/permisos-institucionales'
-      preLoaderRoute: typeof AuthenticatedPermisosInstitucionalesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/permisos-personales': {
-      id: '/_authenticated/permisos-personales'
-      path: '/permisos-personales'
-      fullPath: '/permisos-personales'
-      preLoaderRoute: typeof AuthenticatedPermisosPersonalesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/personal': {
       id: '/_authenticated/personal'
       path: '/personal'
@@ -683,13 +611,6 @@ declare module '@tanstack/react-router' {
       path: '/solicitudes'
       fullPath: '/solicitudes'
       preLoaderRoute: typeof AuthenticatedSolicitudesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/vacaciones': {
-      id: '/_authenticated/vacaciones'
-      path: '/vacaciones'
-      fullPath: '/vacaciones'
-      preLoaderRoute: typeof AuthenticatedVacacionesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/asistencia_/importar': {
@@ -744,7 +665,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCatalogosRoute: typeof AuthenticatedCatalogosRoute
   AuthenticatedConfiguracionRoute: typeof AuthenticatedConfiguracionRoute
   AuthenticatedCuentasRoute: typeof AuthenticatedCuentasRoute
-  AuthenticatedIndicadoresRoute: typeof AuthenticatedIndicadoresRoute
   AuthenticatedIndicadoresReportesRoute: typeof AuthenticatedIndicadoresReportesRoute
   AuthenticatedMiAsistenciaRoute: typeof AuthenticatedMiAsistenciaRoute
   AuthenticatedMiEquipoRoute: typeof AuthenticatedMiEquipoRoute
@@ -752,13 +672,10 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMisSolicitudesRoute: typeof AuthenticatedMisSolicitudesRoute
   AuthenticatedNovedadesRoute: typeof AuthenticatedNovedadesRoute
   AuthenticatedPanelRoute: typeof AuthenticatedPanelRoute
-  AuthenticatedPermisosInstitucionalesRoute: typeof AuthenticatedPermisosInstitucionalesRoute
-  AuthenticatedPermisosPersonalesRoute: typeof AuthenticatedPermisosPersonalesRoute
   AuthenticatedPersonalRoute: typeof AuthenticatedPersonalRoute
   AuthenticatedPorAprobarRoute: typeof AuthenticatedPorAprobarRoute
   AuthenticatedReportesRoute: typeof AuthenticatedReportesRoute
   AuthenticatedSolicitudesRoute: typeof AuthenticatedSolicitudesRoute
-  AuthenticatedVacacionesRoute: typeof AuthenticatedVacacionesRoute
   AuthenticatedAsistenciaImportarRoute: typeof AuthenticatedAsistenciaImportarRoute
   AuthenticatedMisSolicitudesPlanificacionRoute: typeof AuthenticatedMisSolicitudesPlanificacionRoute
   AuthenticatedPersonalIdRoute: typeof AuthenticatedPersonalIdRoute
@@ -774,7 +691,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCatalogosRoute: AuthenticatedCatalogosRoute,
   AuthenticatedConfiguracionRoute: AuthenticatedConfiguracionRoute,
   AuthenticatedCuentasRoute: AuthenticatedCuentasRoute,
-  AuthenticatedIndicadoresRoute: AuthenticatedIndicadoresRoute,
   AuthenticatedIndicadoresReportesRoute: AuthenticatedIndicadoresReportesRoute,
   AuthenticatedMiAsistenciaRoute: AuthenticatedMiAsistenciaRoute,
   AuthenticatedMiEquipoRoute: AuthenticatedMiEquipoRoute,
@@ -782,14 +698,10 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMisSolicitudesRoute: AuthenticatedMisSolicitudesRoute,
   AuthenticatedNovedadesRoute: AuthenticatedNovedadesRoute,
   AuthenticatedPanelRoute: AuthenticatedPanelRoute,
-  AuthenticatedPermisosInstitucionalesRoute:
-    AuthenticatedPermisosInstitucionalesRoute,
-  AuthenticatedPermisosPersonalesRoute: AuthenticatedPermisosPersonalesRoute,
   AuthenticatedPersonalRoute: AuthenticatedPersonalRoute,
   AuthenticatedPorAprobarRoute: AuthenticatedPorAprobarRoute,
   AuthenticatedReportesRoute: AuthenticatedReportesRoute,
   AuthenticatedSolicitudesRoute: AuthenticatedSolicitudesRoute,
-  AuthenticatedVacacionesRoute: AuthenticatedVacacionesRoute,
   AuthenticatedAsistenciaImportarRoute: AuthenticatedAsistenciaImportarRoute,
   AuthenticatedMisSolicitudesPlanificacionRoute:
     AuthenticatedMisSolicitudesPlanificacionRoute,

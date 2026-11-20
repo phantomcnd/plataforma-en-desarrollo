@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { useConsulta, useResumen } from "@/compartido/datos/consultas";
 import type { Lista } from "@/compartido/datos/rpc";
 import { Pagina } from "@/compartido/componentes/Pagina";
@@ -6,9 +7,10 @@ import { Formulario, type Campo } from "@/compartido/componentes/Formulario";
 import { Button } from "@/components/ui/button";
 import { textos, etiqueta } from "@/compartido/textos/textos";
 import { llamarRpc, type Fila } from "@/compartido/datos/rpc";
-import { valor } from "@/compartido/componentes/TablaDatos";
+import { valor } from "@/compartido/utilidades/valor";
 export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<string, string> }) {
   const [abierto, setAbierto] = useState(true);
+  const navegar = useNavigate();
   const [preview, setPreview] = useState<Fila>();
   const resumen = useResumen();
   const [valores, setValores] = useState(inicial);
@@ -74,12 +76,15 @@ export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<s
     campos.push({ clave: "adjunto_path", tipo: "file", opcional: !permiso?.["requiere_respaldo"] });
   return (
     <Pagina titulo={etiqueta(tipo)} subtitulo={textos.subtitulos.propias}>
-      <Button onClick={() => setAbierto(true)}>{textos.comun.enviar}</Button>
       {abierto && (
         <Formulario
           titulo={etiqueta(tipo)}
           campos={campos}
           nombre="crear_solicitud"
+          etiquetaEnviar={
+            tipo === "justificacion" ? textos.tandaFinal.justificacion : textos.comun.enviar
+          }
+          exito={textos.detalle.enviada}
           inicial={inicial}
           adjuntos={{
             bucket: "adjuntos-solicitudes",
@@ -123,7 +128,7 @@ export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<s
           }
           alGuardar={(r) => {
             const id = typeof r === "object" && r !== null && "id" in r ? r.id : null;
-            if (typeof id === "string") window.location.href = "/solicitud/" + id;
+            if (typeof id === "string") void navegar({ to: "/solicitud/$id", params: { id } });
           }}
           convertir={(v) => ({
             p_tipo: tipo,
@@ -142,7 +147,7 @@ export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<s
           })}
           alCerrar={() => {
             setAbierto(false);
-            window.location.href = "/mis-solicitudes";
+            void navegar({ to: "/mis-solicitudes" });
           }}
         />
       )}

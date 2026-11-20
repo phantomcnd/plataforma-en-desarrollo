@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { textos, etiqueta } from "../textos/textos";
 import { errorAmigable } from "../utilidades/errores";
+import { interpolar } from "../utilidades/plantilla";
+import { valor } from "../utilidades/valor";
 import type { Lista, Fila } from "../datos/rpc";
 import { Estado } from "./Estado";
 type Consulta = {
@@ -11,34 +13,20 @@ type Consulta = {
   error: unknown;
   refetch: () => unknown;
 };
-export function valor(v: unknown): string {
-  if (Array.isArray(v))
-    return v
-      .map((x) =>
-        typeof x === "string" && x in textos.errores
-          ? textos.errores[x as keyof typeof textos.errores]
-          : valor(x),
-      )
-      .join("; ");
-  if (typeof v === "boolean") return v ? textos.estados.activa : textos.estados.anulada;
-  if (v === null || v === undefined || v === "") return textos.comun.noRegistrado;
-  if (typeof v === "object") return textos.comun.noRegistrado;
-  const s = String(v);
-  const traducida = etiqueta(s);
-  return traducida !== textos.comun.noRegistrado ? traducida : s;
-}
 export function TablaDatos({
   consulta,
   columnas,
   pagina,
   alPagina,
   accion,
+  alQuitarFiltros,
 }: {
   consulta: Consulta;
   columnas: string[];
   pagina: number;
   alPagina: (n: number) => void;
   accion?: ((fila: Fila) => React.ReactNode) | undefined;
+  alQuitarFiltros?: (() => void) | undefined;
 }) {
   const [agotado, setAgotado] = useState(false);
   useEffect(() => {
@@ -60,7 +48,12 @@ export function TablaDatos({
     );
   if (consulta.isPending)
     return (
-      <div className="space-y-3 rounded-md border border-border bg-card p-5 shadow-panel">
+      <div
+        role="status"
+        aria-busy="true"
+        className="space-y-3 rounded-md border border-border bg-card p-5 shadow-panel"
+      >
+        <span className="sr-only">{textos.panel.cargandoLista}</span>
         {[1, 2, 3].map((n) => (
           <Skeleton key={n} className="h-14 w-full" />
         ))}
@@ -71,9 +64,14 @@ export function TablaDatos({
   return (
     <div>
       {!filas.length ? (
-        <p className="rounded-md border border-border bg-card p-6 text-muted-foreground shadow-panel">
-          {textos.comun.vacio}
-        </p>
+        <div className="space-y-4 rounded-md border border-border bg-card p-6 text-muted-foreground shadow-panel">
+          <p>{textos.comun.vacio}</p>
+          {alQuitarFiltros && (
+            <Button variant="outline" onClick={alQuitarFiltros}>
+              {textos.panel.quitarFiltros}
+            </Button>
+          )}
+        </div>
       ) : (
         <>
           <div className="hidden overflow-x-auto rounded-md border border-border bg-card md:block">
@@ -83,12 +81,17 @@ export function TablaDatos({
                   {columnas.map((c) => (
                     <th
                       key={c}
+                      scope="col"
                       className="p-3 text-left text-base font-medium text-muted-foreground"
                     >
                       {etiqueta(c)}
                     </th>
                   ))}
-                  {accion && <th />}
+                  {accion && (
+                    <th scope="col">
+                      <span className="sr-only">{textos.panel.acciones}</span>
+                    </th>
+                  )}
                 </tr>
               </thead>
               <tbody>
@@ -142,8 +145,12 @@ export function TablaDatos({
         </>
       )}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <p>
-          {Math.min(total, (pagina - 1) * 25 + 1)}–{Math.min(total, pagina * 25)} / {total}
+        <p aria-live="polite">
+          {interpolar(textos.panel.mostrando, {
+            desde: Math.min(total, (pagina - 1) * 25 + 1),
+            hasta: Math.min(total, pagina * 25),
+            total,
+          })}
         </p>
         <div className="flex gap-2">
           <Button variant="outline" disabled={pagina === 1} onClick={() => alPagina(pagina - 1)}>

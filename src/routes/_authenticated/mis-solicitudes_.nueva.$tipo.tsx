@@ -2,6 +2,19 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Nueva } from "@/modulos/solicitudes/pantallas/Nueva";
 import { textos } from "@/compartido/textos/textos";
 import { cabecera } from "@/compartido/datos/cabecera";
+function Pantalla() {
+  const s = Route.useSearch();
+  return (
+    <Nueva
+      tipo={Route.useParams().tipo}
+      inicial={{
+        fecha_desde: s.fecha ?? "",
+        fecha_hasta: s.hasta ?? s.fecha ?? "",
+        justifica: s.evento ?? "",
+      }}
+    />
+  );
+}
 export const Route = createFileRoute("/_authenticated/mis-solicitudes_/nueva/$tipo")({
   validateSearch: (
     input: Record<string, unknown>,
@@ -11,17 +24,5 @@ export const Route = createFileRoute("/_authenticated/mis-solicitudes_/nueva/$ti
     hasta: typeof input["hasta"] === "string" ? input["hasta"] : undefined,
   }),
   head: () => cabecera(textos.comun.enviar, textos.subtitulos.propias),
-  component: () => {
-    const s = Route.useSearch();
-    return (
-      <Nueva
-        tipo={Route.useParams().tipo}
-        inicial={{
-          fecha_desde: s.fecha ?? "",
-          fecha_hasta: s.hasta ?? s.fecha ?? "",
-          justifica: s.evento ?? "",
-        }}
-      />
-    );
-  },
+  component: Pantalla,
 });

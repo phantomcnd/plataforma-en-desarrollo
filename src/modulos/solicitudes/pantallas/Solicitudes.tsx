@@ -1,10 +1,17 @@
 import { useState } from "react";
-import { useConsulta } from "@/compartido/datos/consultas";
-import type { Lista } from "@/compartido/datos/rpc";
+import { Link } from "@tanstack/react-router";
+import { useConsulta, useResumen } from "@/compartido/datos/consultas";
+import type { Fila, Lista } from "@/compartido/datos/rpc";
 import { Pagina } from "@/compartido/componentes/Pagina";
 import { TablaDatos } from "@/compartido/componentes/TablaDatos";
+import { Formulario } from "@/compartido/componentes/Formulario";
 import { Button } from "@/components/ui/button";
 import { textos } from "@/compartido/textos/textos";
+import { interpolar } from "@/compartido/utilidades/plantilla";
+import { valor } from "@/compartido/utilidades/valor";
+
+const tiposSolicitud = ["vacaciones", "permiso_personal", "permiso_institucional", "justificacion"];
+
 export function Solicitudes({
   propias = false,
   bandeja = false,
@@ -14,7 +21,12 @@ export function Solicitudes({
 }) {
   const [pagina, setPagina] = useState(1);
   const [estado, setEstado] = useState("");
+  const [tipo, setTipo] = useState("");
   const [ejemplo, setEjemplo] = useState(false);
+  const [decision, setDecision] = useState<{ fila: Fila; accion: "aprobar" | "rechazar" }>();
+  const rol = useResumen().data?.rol;
+  const esAdmin = rol === "administrador";
+  const esTH = esAdmin || rol === "talento_humano";
   const [suplencia, setSuplencia] = useState(false);
   const q = useConsulta<Lista>(
     bandeja ? "bandeja_aprobacion" : "listar_solicitudes",
@@ -23,10 +35,13 @@ export function Solicitudes({
       : {
           p_propias: propias,
           p_estado: estado || null,
+          p_tipo: tipo || null,
           p_desplazamiento: (pagina - 1) * 25,
           p_mostrar_ejemplo: ejemplo,
         },
   );
+  const hayFiltros = !bandeja && Boolean(estado || tipo);
+  const nombre = decision ? valor(decision.fila["nombres"]) : "";
   return (
     <Pagina
       titulo={
@@ -53,7 +68,9 @@ export function Solicitudes({
       accion={
         !bandeja && (
           <Button asChild>
-            <a href="/mis-solicitudes/nueva/vacaciones">{textos.inicio.vacaciones}</a>
+            <Link to="/mis-solicitudes/nueva/$tipo" params={{ tipo: "vacaciones" }}>
+              {textos.inicio.vacaciones}
+            </Link>
           </Button>
         )
       }
@@ -79,13 +96,36 @@ export function Solicitudes({
                   </option>
                 ))}
             </select>
+            <select
+              aria-label={textos.campos.tipo}
+              className="min-h-11 rounded-md border border-input bg-background px-3"
+              value={tipo}
+              onChange={(e) => {
+                setTipo(e.target.value);
+                setPagina(1);
+              }}
+            >
+              <option value="">{textos.panel.filtroTipo}</option>
+              {tiposSolicitud.map((k) => (
+                <option key={k} value={k}>
+                  {textos.tipos[k as keyof typeof textos.tipos]}
+                </option>
+              ))}
+            </select>
             <Button asChild variant="outline">
-              <a href="/mis-solicitudes/nueva/permiso_personal">{textos.inicio.permiso}</a>
+              <Link to="/mis-solicitudes/nueva/$tipo" params={{ tipo: "permiso_personal" }}>
+                {textos.inicio.permiso}
+              </Link>
             </Button>
             <Button asChild variant="outline">
-              <a href="/mis-solicitudes/planificacion">{textos.titulos.planificacion}</a>
+              <Link to="/mis-solicitudes/nueva/$tipo" params={{ tipo: "permiso_institucional" }}>
+                {textos.tandaFinal.permisoInstitucional}
+              </Link>
             </Button>
-            {!propias && (
+            <Button asChild variant="outline">
+              <Link to="/mis-solicitudes/planificacion">{textos.titulos.planificacion}</Link>
+            </Button>
+            {!propias && esAdmin && (
               <label>
                 <input
                   type="checkbox"
@@ -97,14 +137,16 @@ export function Solicitudes({
             )}
           </>
         ) : (
-          <label>
-            <input
-              type="checkbox"
-              checked={suplencia}
-              onChange={(e) => setSuplencia(e.target.checked)}
-            />
-            {textos.detalle.primera}
-          </label>
+          esTH && (
+            <label>
+              <input
+                type="checkbox"
+                checked={suplencia}
+                onChange={(e) => setSuplencia(e.target.checked)}
+              />
+              {textos.tandaFinal.incluirPrimera}
+            </label>
+          )
         )}
       </div>
       <TablaDatos
@@ -121,12 +163,71 @@ export function Solicitudes({
         ]}
         pagina={pagina}
         alPagina={setPagina}
+        alQuitarFiltros={
+          hayFiltros
+            ? () => {
+                setEstado("");
+                setTipo("");
+                setPagina(1);
+              }
+            : undefined
+        }
         accion={(f) => (
-          <Button asChild variant="outline">
-            <a href={"/solicitud/" + f["id"]}>{textos.comun.ver}</a>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {bandeja && (
+              <Button onClick={() => setDecision({ fila: f, accion: "aprobar" })}>
+                {textos.acciones.aprobar}
+              </Button>
+            )}
+            <Button asChild variant="outline">
+              <Link to="/solicitud/$id" params={{ id: String(f["id"]) }}>
+                {textos.comun.ver}
+              </Link>
+            </Button>
+            {bandeja && (
+              <Button
+                variant="outline"
+                onClick={() => setDecision({ fila: f, accion: "rechazar" })}
+              >
+                {textos.acciones.rechazar}
+              </Button>
+            )}
+          </div>
         )}
       />
+      {decision && decision.accion === "aprobar" && (
+        <Formulario
+          titulo={textos.tandaFinal.aprobarPregunta}
+          campos={[]}
+          nombre="aprobar_solicitud"
+          etiquetaEnviar={textos.tandaFinal.siAprobar}
+          resumen={
+            <p>
+              {nombre} · {valor(decision.fila["tipo"])} · {valor(decision.fila["fecha_desde"])} –{" "}
+              {valor(decision.fila["fecha_hasta"])}
+            </p>
+          }
+          exito={interpolar(
+            decision.fila["estado"] === "aprobada_jefe"
+              ? textos.hecho.aprobadaFinal
+              : textos.hecho.aprobadaPrimera,
+            { nombre },
+          )}
+          convertir={() => ({ p_solicitud_id: decision.fila["id"] })}
+          alCerrar={() => setDecision(undefined)}
+        />
+      )}
+      {decision && decision.accion === "rechazar" && (
+        <Formulario
+          titulo={textos.tandaFinal.rechazarSolicitud}
+          campos={[{ clave: "motivo", tipo: "area" }]}
+          nombre="rechazar_solicitud"
+          etiquetaEnviar={textos.tandaFinal.rechazarSolicitud}
+          exito={interpolar(textos.hecho.rechazada, { nombre })}
+          convertir={(v) => ({ p_solicitud_id: decision.fila["id"], p_motivo: v["motivo"] })}
+          alCerrar={() => setDecision(undefined)}
+        />
+      )}
     </Pagina>
   );
 }

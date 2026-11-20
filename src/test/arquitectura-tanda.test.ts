@@ -6,14 +6,16 @@ function recorrer(dir: string): string[] {
     f.isDirectory() ? recorrer(join(dir, f.name)) : [join(dir, f.name)],
   );
 }
-const archivos = recorrer("src").filter(
-  (p) =>
-    /\.[jt]sx?$/.test(p) &&
-    !p.includes("integrations/") &&
-    !p.endsWith("routeTree.gen.ts") &&
-    !p.includes("components/ui/") &&
-    !p.includes("lib/"),
-);
+const archivos = recorrer("src")
+  .map((p) => p.replaceAll("\\", "/"))
+  .filter(
+    (p) =>
+      /\.[jt]sx?$/.test(p) &&
+      !p.includes("integrations/") &&
+      !p.endsWith("routeTree.gen.ts") &&
+      !p.includes("components/ui/") &&
+      !p.includes("lib/"),
+  );
 describe("Grupo 7: arquitectura", () => {
   it("máximo 300 líneas en módulos y compartidos", () => {
     expect(archivos.filter((p) => readFileSync(p, "utf8").split("\n").length > 301)).toEqual([]);
@@ -35,7 +37,7 @@ describe("Grupo 7: arquitectura", () => {
       ),
     ).toEqual([]);
   });
-  it("ningún registro libre", () => {
+  it("no existe el registro libre: ningún archivo llama a signUp", () => {
     expect(
       archivos.filter(
         (p) => !p.includes(".test.") && /\.signUp\s*\(/.test(readFileSync(p, "utf8")),

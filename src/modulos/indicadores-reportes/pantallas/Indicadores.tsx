@@ -3,13 +3,20 @@ import { textos, etiqueta } from "@/compartido/textos/textos";
 import { useState } from "react";
 import { useConsulta } from "@/compartido/datos/consultas";
 import type { Fila, Lista, NombreRpc } from "@/compartido/datos/rpc";
-import { TablaDatos, valor } from "@/compartido/componentes/TablaDatos";
+import { TablaDatos } from "@/compartido/componentes/TablaDatos";
+import { valor } from "@/compartido/utilidades/valor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { exportarExcel, exportarPDF } from "@/compartido/datos/exportar";
 import { llamarRpc } from "@/compartido/datos/rpc";
 import { errorAmigable } from "@/compartido/utilidades/errores";
 import { Activity } from "lucide-react";
+const nombresReporte: Record<string, string> = {
+  reporte_nomina: textos.titulos.personal,
+  reporte_asistencia: textos.titulos.asistencia,
+  reporte_solicitudes: textos.titulos.solicitudes,
+  reporte_novedades: textos.titulos.novedades,
+};
 export function Indicadores() {
   const fecha = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "America/Guayaquil",
@@ -37,7 +44,10 @@ export function Indicadores() {
         filas.push(...lote.filas);
         if (filas.length >= lote.total || !lote.filas.length) break;
       }
-      await (pdf ? exportarPDF : exportarExcel)(filas, textos.titulos.indicadores);
+      await (pdf ? exportarPDF : exportarExcel)(
+        filas,
+        nombresReporte[reporte] ?? textos.titulos.indicadores,
+      );
     } catch (e) {
       setError(errorAmigable(e));
     } finally {
@@ -90,19 +100,14 @@ export function Indicadores() {
         ).map((n) => (
           <Button
             key={n}
-            variant="outline"
+            variant={n === reporte ? "default" : "outline"}
+            aria-pressed={n === reporte}
             onClick={() => {
               setReporte(n);
               setPagina(1);
             }}
           >
-            {n === "reporte_nomina"
-              ? textos.titulos.personal
-              : n === "reporte_asistencia"
-                ? textos.titulos.asistencia
-                : n === "reporte_novedades"
-                  ? textos.titulos.novedades
-                  : textos.titulos.solicitudes}
+            {nombresReporte[n]}
           </Button>
         ))}
       </div>

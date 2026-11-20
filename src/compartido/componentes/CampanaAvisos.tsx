@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Bell } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useAvisos } from "../datos/avisos";
@@ -9,6 +10,7 @@ import { interpolar } from "../utilidades/plantilla";
 import { errorAmigable } from "../utilidades/errores";
 export function CampanaAvisos() {
   const q = useAvisos();
+  const navegar = useNavigate();
   const leer = useAccion("marcar_aviso_leido");
   const [abierto, setAbierto] = useState(false);
   const [error, setError] = useState("");
@@ -19,14 +21,16 @@ export function CampanaAvisos() {
         variant="ghost"
         size="icon"
         className="relative min-h-11 min-w-11"
-        aria-label={textos.inicio.avisos}
+        aria-label={
+          total > 0 ? interpolar(textos.panel.avisosSinLeer, { n: total }) : textos.inicio.avisos
+        }
         onClick={() => setAbierto(true)}
       >
         <Bell aria-hidden="true" />
         {total > 0 && (
           <span
+            aria-hidden="true"
             className="absolute -right-1 -top-1 rounded-full bg-warning px-1 text-base font-bold text-foreground"
-            aria-live="polite"
           >
             {total}
           </span>
@@ -44,9 +48,9 @@ export function CampanaAvisos() {
           {error && <p role="alert">{error}</p>}
           {(q.data?.por_aprobar ?? 0) > 0 && (
             <Button asChild variant="outline">
-              <a href="/por-aprobar">
+              <Link to="/por-aprobar" onClick={() => setAbierto(false)}>
                 {textos.inicio.revisar} ({q.data?.por_aprobar})
-              </a>
+              </Link>
             </Button>
           )}
           {q.data?.avisos.map((a) => {
@@ -64,11 +68,15 @@ export function CampanaAvisos() {
                 onClick={async () => {
                   try {
                     await leer.mutateAsync({ p_aviso_id: a["id"] });
-                    window.location.href = a["solicitud_id"]
-                      ? "/solicitud/" + a["solicitud_id"]
-                      : tipo === "planificacion_proxima"
-                        ? "/mis-solicitudes/planificacion"
-                        : "/mi-ficha";
+                    setAbierto(false);
+                    if (a["solicitud_id"])
+                      await navegar({
+                        to: "/solicitud/$id",
+                        params: { id: String(a["solicitud_id"]) },
+                      });
+                    else if (tipo === "planificacion_proxima")
+                      await navegar({ to: "/mis-solicitudes/planificacion" });
+                    else await navegar({ to: "/mi-ficha" });
                   } catch (e) {
                     setError(errorAmigable(e));
                   }

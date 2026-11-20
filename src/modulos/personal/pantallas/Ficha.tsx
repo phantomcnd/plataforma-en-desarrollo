@@ -1,13 +1,17 @@
 import { useState } from "react";
+import { toast } from "sonner";
 import { useConsulta, useResumen } from "@/compartido/datos/consultas";
 import { Pagina } from "@/compartido/componentes/Pagina";
-import { TablaDatos, valor } from "@/compartido/componentes/TablaDatos";
+import { TablaDatos } from "@/compartido/componentes/TablaDatos";
+import { valor } from "@/compartido/utilidades/valor";
 import { Formulario } from "@/compartido/componentes/Formulario";
 import { Button } from "@/components/ui/button";
 import type { Fila, Lista } from "@/compartido/datos/rpc";
 import { textos, etiqueta } from "@/compartido/textos/textos";
 import { errorAmigable } from "@/compartido/utilidades/errores";
+import { interpolar } from "@/compartido/utilidades/plantilla";
 import { EditarFicha } from "../componentes/EditarFicha";
+import { useCrearAcceso } from "../datos/acceso";
 import { VisorAdjunto } from "@/compartido/componentes/VisorAdjunto";
 export function Ficha({ id }: { id?: string }) {
   const resumen = useResumen();
@@ -38,6 +42,20 @@ export function Ficha({ id }: { id?: string }) {
     Boolean(eid && tab === "documentos"),
   );
   const esTH = ["administrador", "talento_humano"].includes(resumen.data?.rol ?? "");
+  const crearAcceso = useCrearAcceso();
+  const [dandoAcceso, setDandoAcceso] = useState(false);
+  const darAcceso = async () => {
+    if (!eid) return;
+    setDandoAcceso(true);
+    try {
+      await crearAcceso({ empleadoId: eid });
+      toast.success(interpolar(textos.hecho.accesoCreado, { nombre: valor(q.data?.["nombres"]) }));
+    } catch (e) {
+      toast.error(errorAmigable(e));
+    } finally {
+      setDandoAcceso(false);
+    }
+  };
   return (
     <Pagina titulo={textos.titulos.ficha} subtitulo={textos.subtitulos.ficha}>
       {!eid ? (
@@ -53,7 +71,8 @@ export function Ficha({ id }: { id?: string }) {
             ).map((t) => (
               <Button
                 key={t}
-                variant="outline"
+                variant={t === tab ? "default" : "outline"}
+                aria-pressed={t === tab}
                 onClick={() => {
                   setTab(t);
                   setPagina(1);
@@ -117,7 +136,7 @@ export function Ficha({ id }: { id?: string }) {
               pagina={pagina}
               alPagina={setPagina}
             />
-          )}{" "}
+          )}
           {tab === "novedades" && (
             <TablaDatos
               consulta={novedades}
@@ -137,7 +156,7 @@ export function Ficha({ id }: { id?: string }) {
                   : undefined
               }
             />
-          )}{" "}
+          )}
           {tab === "documentos" && (
             <TablaDatos
               consulta={documentos}
@@ -145,12 +164,17 @@ export function Ficha({ id }: { id?: string }) {
               pagina={pagina}
               alPagina={setPagina}
             />
-          )}{" "}
+          )}
           {esTH && (
-            <div className="mt-8 flex gap-3">
+            <div className="mt-8 flex flex-wrap gap-3">
               <Button variant="outline" onClick={() => setAccion("editar")}>
-                {textos.comun.editar}
+                {textos.comun.editarFicha}
               </Button>
+              {q.data?.["activo"] && !q.data["usuario_id"] && (
+                <Button variant="outline" disabled={dandoAcceso} onClick={darAcceso}>
+                  {dandoAcceso ? textos.comun.enviando : textos.comun.crearAcceso}
+                </Button>
+              )}
               <Button
                 variant="outline"
                 onClick={() => setAccion(q.data?.["activo"] ? "baja" : "reactivar")}
@@ -207,6 +231,14 @@ export function Ficha({ id }: { id?: string }) {
                 ? { p_empleado_id: eid, p_fecha_baja: v["fecha"], p_motivo: v["motivo"] }
                 : { p_empleado_id: eid, p_motivo: v["motivo"] }
           }
+          exito={interpolar(
+            accion === "ajuste"
+              ? textos.hecho.saldo
+              : accion === "baja"
+                ? textos.hecho.baja
+                : textos.hecho.reactivada,
+            { nombre: valor(q.data?.["nombres"]) },
+          )}
           alCerrar={() => setAccion("")}
         />
       )}

@@ -1,29 +1,41 @@
 import { Flame } from "lucide-react";
 import { useState } from "react";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ingresar, recuperar, definir } from "@/compartido/datos/rpc";
 import { lovable } from "@/integrations/lovable/index";
 import { textos } from "@/compartido/textos/textos";
-export function Ingreso({ modo = "ingreso" }: { modo?: "ingreso" | "recuperar" | "definir" }) {
+type Modo = "ingreso" | "recuperar" | "definir";
+const titulos: Record<Modo, string> = {
+  ingreso: textos.acceso.titulo,
+  recuperar: textos.acceso.recuperacion,
+  definir: textos.acceso.definir,
+};
+const botones: Record<Modo, string> = { ...titulos, definir: textos.acceso.guardar };
+export function Ingreso({ modo = "ingreso" }: { modo?: Modo }) {
   const [correo, setCorreo] = useState("");
   const [pass, setPass] = useState("");
-  const [error, setError] = useState("");
+  const navegar = useNavigate();
+  const vencida = useSearch({ strict: false })["vencida"] === "1";
+  const [error, setError] = useState(vencida ? textos.errores.SESION_VENCIDA : "");
+  const [aviso, setAviso] = useState("");
   const [busy, setBusy] = useState(false);
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setError("");
+    setAviso("");
     try {
-      const r =
-        modo === "recuperar"
-          ? await recuperar(correo)
-          : modo === "definir"
-            ? await definir(pass)
-            : await ingresar(correo, pass);
+      const llamadas = {
+        ingreso: () => ingresar(correo, pass),
+        recuperar: () => recuperar(correo),
+        definir: () => definir(pass),
+      };
+      const r = await llamadas[modo]();
       if (r.error) setError(textos.acceso.fallo);
-      else if (modo === "recuperar") setError(textos.acceso.recuperada);
-      else window.location.href = "/panel";
+      else if (modo === "recuperar") setAviso(textos.acceso.recuperada);
+      else await navegar({ to: "/panel" });
     } catch {
       setError(textos.errores.ERROR_CONEXION);
     } finally {
@@ -35,7 +47,7 @@ export function Ingreso({ modo = "ingreso" }: { modo?: "ingreso" | "recuperar" |
       redirect_uri: window.location.origin,
     });
     if (r.error) setError(textos.acceso.googleFallo);
-    else if (!r.redirected) window.location.href = "/panel";
+    else if (!r.redirected) await navegar({ to: "/panel" });
   };
   return (
     <main className="grid min-h-screen bg-background md:grid-cols-2">
@@ -59,14 +71,10 @@ export function Ingreso({ modo = "ingreso" }: { modo?: "ingreso" | "recuperar" |
             <p className="text-3xl font-extrabold text-primary">{textos.marca}</p>
           </div>
 
-          <h1 className="text-2xl font-bold">
-            {modo === "recuperar"
-              ? textos.acceso.recuperacion
-              : modo === "definir"
-                ? textos.acceso.definir
-                : textos.acceso.titulo}
-          </h1>
-          <p className="my-4 text-muted-foreground">{textos.acceso.aviso}</p>
+          <h1 className="text-2xl font-bold">{titulos[modo]}</h1>
+          {modo === "ingreso" && (
+            <p className="my-4 text-muted-foreground">{textos.acceso.aviso}</p>
+          )}
           <form onSubmit={enviar} className="space-y-5">
             {modo !== "definir" && (
               <label className="grid gap-1.5 text-base font-medium">
@@ -74,6 +82,7 @@ export function Ingreso({ modo = "ingreso" }: { modo?: "ingreso" | "recuperar" |
                 <Input
                   className="min-h-11 text-base"
                   type="email"
+                  autoComplete="email"
                   required
                   value={correo}
                   onChange={(e) => setCorreo(e.target.value)}
@@ -86,8 +95,9 @@ export function Ingreso({ modo = "ingreso" }: { modo?: "ingreso" | "recuperar" |
                 <Input
                   className="min-h-11 text-base"
                   type="password"
+                  autoComplete={modo === "ingreso" ? "current-password" : "new-password"}
                   required
-                  minLength={modo === "definir" ? 8 : undefined}
+                  minLength={modo === "ingreso" ? undefined : 8}
                   value={pass}
                   onChange={(e) => setPass(e.target.value)}
                 />
@@ -98,14 +108,9 @@ export function Ingreso({ modo = "ingreso" }: { modo?: "ingreso" | "recuperar" |
                 {error}
               </p>
             )}
+            {aviso && <p role="status">{aviso}</p>}
             <Button className="min-h-11 w-full text-base" disabled={busy}>
-              {busy
-                ? textos.comun.enviando
-                : modo === "definir"
-                  ? textos.acceso.guardar
-                  : modo === "recuperar"
-                    ? textos.acceso.recuperacion
-                    : textos.acceso.titulo}
+              {busy ? textos.comun.enviando : botones[modo]}
             </Button>
             {modo === "ingreso" && (
               <>
@@ -118,7 +123,7 @@ export function Ingreso({ modo = "ingreso" }: { modo?: "ingreso" | "recuperar" |
                   {textos.acceso.google}
                 </Button>
                 <Button variant="link" asChild>
-                  <a href="/recuperar">{textos.acceso.recuperar}</a>
+                  <Link to="/recuperar">{textos.acceso.recuperar}</Link>
                 </Button>
               </>
             )}

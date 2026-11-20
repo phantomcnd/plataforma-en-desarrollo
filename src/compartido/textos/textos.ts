@@ -1,7 +1,12 @@
 import { errores } from "./errores";
 import { tandaFinal } from "./tandaFinal";
+import { panel, hecho } from "./panel";
+import { acceso } from "./acceso";
+import { catalogos } from "./catalogos";
 export const textos = {
   tandaFinal,
+  panel,
+  hecho,
   marca: "SITAP",
   institucion: "Cuerpo de Bomberos del Cantón Latacunga",
   comun: {
@@ -26,7 +31,11 @@ export const textos = {
     correcto: "Se guardaron los cambios.",
     confirmar: "Confirmar",
     nueva: "Nueva persona",
-    editar: "Editar ficha",
+    crearAcceso: "Crear acceso",
+    editar: "Editar",
+    editarFicha: "Editar ficha",
+    agregarItem: "Agregar {nombre}",
+    editarItem: "Editar {nombre}",
     baja: "Dar de baja",
     reactivar: "Reactivar",
     ajuste: "Registrar saldo inicial",
@@ -61,7 +70,7 @@ export const textos = {
     manual: "Manual",
     ficticio: "Ficticio",
   },
-  acciones: { aprobar: "Aprobar", rechazar: "Rechazar", anular: "Anular solicitud" },
+  acciones: { aprobar: "Aprobar", rechazar: "Rechazar", anular: "Anular" },
   titulos: {
     inicio: "Inicio",
     personal: "Personal",
@@ -96,7 +105,7 @@ export const textos = {
     agenda: "Vacaciones y permisos del mes.",
     indicadores: "Cifras de asistencia y solicitudes, y listados para descargar.",
     catalogos: "Las listas y parámetros que usa el sistema.",
-    cuentas: "Quién puede ingresar y con qué rol.",
+    cuentas: "Personas con cuenta, su rol y su ficha.",
     detalle: "Datos y decisiones de su solicitud.",
   },
   campos: {
@@ -204,30 +213,8 @@ export const textos = {
     salida_anticipada: tandaFinal.salida_anticipada,
     justificado: tandaFinal.justificado,
   },
-  catalogos: {
-    departamentos: "Departamentos",
-    horarios: "Horarios",
-    feriados: "Feriados",
-    tipos_permiso: "Tipos de permiso",
-    tipos_novedad: "Tipos de novedad",
-    regimenes: "Regímenes laborales",
-    parametros: "Parámetros de vacaciones",
-  },
-  acceso: {
-    titulo: "Ingresar",
-    aviso: "Solo pueden ingresar las personas invitadas por el Administrador.",
-    contrasena: "Contraseña",
-    google: "Ingresar con Google",
-    recuperar: "¿Olvidó su contraseña?",
-    recuperacion: "Recuperar contraseña",
-    definir: "Cree su contraseña",
-    guardar: "Guardar contraseña e ingresar",
-    recuperada:
-      "Si ese correo tiene una cuenta, le enviamos un enlace para crear una nueva contraseña.",
-    fallo: "El correo o la contraseña no son correctos. Revíselos e intente de nuevo.",
-    googleFallo:
-      "Este correo no tiene una cuenta en SITAP. Pida a Talento Humano o al Administrador que le envíe una invitación.",
-  },
+  catalogos,
+  acceso,
   errores,
   sistema: {
     noEncontrada: "No encontramos esta página. Revise la dirección o vuelva al inicio.",
@@ -246,7 +233,7 @@ export const textos = {
     disponibles: "Días de vacaciones disponibles",
     avisos: "Avisos",
     vacaciones: "Pedir vacaciones",
-    permiso: "Pedir permiso",
+    permiso: "Pedir permiso personal",
     justificar: "Justificar",
     revisar: "Revisar solicitudes",
   },
@@ -256,7 +243,7 @@ export const textos = {
     final: "Aprobación final",
     anulacion: "Anulación",
     noAutor: "No registrado",
-    enviada: "Su solicitud fue enviada. Talento Humano la revisará.",
+    enviada: "Su solicitud fue enviada. Quedó pendiente de revisión.",
     saldo: "Se descontarán días cuando se apruebe.",
     adjunto: "Abrir respaldo",
     historial: "Historial",
@@ -265,7 +252,6 @@ export const textos = {
     vacaciones: "Vacaciones",
   },
   cuentas: {
-    invitar: "Invitar cuenta",
     cambiar: "Cambiar rol",
     vincular: "Vincular con ficha",
     desvincular: "Desvincular ficha",

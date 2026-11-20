@@ -55,7 +55,7 @@ describe("Grupos 4 y 5: estados de tabla", () => {
         alPagina={() => {}}
       />,
     );
-    expect(screen.getByText("26–50 / 50")).toBeInTheDocument();
+    expect(screen.getByText("Mostrando 26–50 de 50")).toBeInTheDocument();
   });
 });
 describe("Grupo 3: envío declarado", () => {

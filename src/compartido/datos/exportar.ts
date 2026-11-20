@@ -1,6 +1,6 @@
 import type { Fila } from "./rpc";
 import { etiqueta, textos } from "../textos/textos";
-import { valor } from "../componentes/TablaDatos";
+import { valor } from "../utilidades/valor";
 export function descargar(blob: Blob, nombre: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useConsulta, useResumen } from "@/compartido/datos/consultas";
 import type { Lista } from "@/compartido/datos/rpc";
 import { Pagina } from "@/compartido/componentes/Pagina";
@@ -11,7 +12,7 @@ export function Planificacion() {
   const [abierto, setAbierto] = useState(false);
   const resumen = useResumen();
   const q = useConsulta<Lista>("listar_planificacion", {
-    p_propias: true,
+    p_propias: !["administrador", "talento_humano"].includes(resumen.data?.rol ?? ""),
     p_desplazamiento: (pagina - 1) * 25,
   });
   const personas = useConsulta<Lista>("listar_personal", { p_limite: 5000 });
@@ -42,16 +43,13 @@ export function Planificacion() {
         alPagina={setPagina}
         accion={(f) => (
           <Button asChild variant="outline">
-            <a
-              href={
-                "/mis-solicitudes/nueva/vacaciones?fecha=" +
-                f["fecha_desde"] +
-                "&hasta=" +
-                f["fecha_hasta"]
-              }
+            <Link
+              to="/mis-solicitudes/nueva/$tipo"
+              params={{ tipo: "vacaciones" }}
+              search={{ fecha: String(f["fecha_desde"]), hasta: String(f["fecha_hasta"]) }}
             >
               {textos.tandaFinal.pedirPlan}
-            </a>
+            </Link>
           </Button>
         )}
       />

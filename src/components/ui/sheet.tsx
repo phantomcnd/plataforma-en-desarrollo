@@ -6,6 +6,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { textos } from "@/compartido/textos/textos";
 
 const Sheet = SheetPrimitive.Root;
 
@@ -60,10 +61,15 @@ const SheetContent = React.forwardRef<
 >(({ side = "right", className, children, ...props }, ref) => (
   <SheetPortal>
     <SheetOverlay />
-    <SheetPrimitive.Content ref={ref} className={cn(sheetVariants({ side }), className)} {...props}>
-      <SheetPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background cursor-pointer transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary">
-        <X className="h-4 w-4" />
-        <span className="sr-only">Close</span>
+    <SheetPrimitive.Content
+      ref={ref}
+      className={cn(sheetVariants({ side }), className)}
+      aria-describedby={undefined}
+      {...props}
+    >
+      <SheetPrimitive.Close className="absolute right-2 top-2 flex size-11 cursor-pointer items-center justify-center rounded-md transition-opacity hover:bg-sidebar-accent disabled:pointer-events-none">
+        <X aria-hidden="true" className="size-5" />
+        <span className="sr-only">{textos.panel.cerrar}</span>
       </SheetPrimitive.Close>
       {children}
     </SheetPrimitive.Content>
@@ -102,7 +108,7 @@ const SheetDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Description
     ref={ref}
-    className={cn("text-sm text-muted-foreground", className)}
+    className={cn("text-base text-muted-foreground", className)}
     {...props}
   />
 ));

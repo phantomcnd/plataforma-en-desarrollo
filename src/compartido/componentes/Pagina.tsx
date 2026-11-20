@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import { textos } from "../textos/textos";
 import { useResumen } from "../datos/consultas";
 export function Pagina({
@@ -23,7 +24,7 @@ export function Pagina({
       >
         <h1 className="text-2xl font-bold">{titulo}</h1>
         <p>{textos.sistema.sinPermiso}</p>
-        <a href="/panel">{textos.comun.inicio}</a>
+        <Link to="/panel">{textos.comun.inicio}</Link>
       </div>
     );
   return (

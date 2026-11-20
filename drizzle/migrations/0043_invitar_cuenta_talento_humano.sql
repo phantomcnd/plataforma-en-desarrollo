@@ -1,0 +1,11 @@
+-- 0043 Talento Humano da acceso a una persona (decisión del dueño, 20/11/2026).
+-- Cambio mínimo: privado.invitar_cuenta (de 0012/0039) hasta hoy solo la llamaba el Administrador.
+-- Ahora también la llama Talento Humano, pero SOLO con el rol «funcionario». Cualquier otro rol sigue siendo del Administrador.
+-- Todo lo demás es idéntico al texto vigente: mismas validaciones, misma tabla, mismo registro de motivo. No borra nada ni toca `auth`.
+-- Reversa: CREATE OR REPLACE con la línea de permiso original: IF public.sitap_rol()<>'administrador' THEN RAISE EXCEPTION 'SIN_PERMISO'; END IF;
+CREATE OR REPLACE FUNCTION privado.invitar_cuenta(p_correo text, p_rol public.app_role, p_empleado_id uuid DEFAULT NULL::uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$ DECLARE c text:=lower(trim(coalesce(p_correo,''))); inv public.invitaciones; BEGIN PERFORM public.sitap_exigir(); IF NOT (public.sitap_rol()='administrador' OR (public.sitap_rol()='talento_humano' AND p_rol='funcionario')) THEN RAISE EXCEPTION 'SIN_PERMISO'; END IF; IF c !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' OR length(c)>254 THEN RAISE EXCEPTION 'FUERA_DE_CATALOGO'; END IF; IF p_empleado_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM public.empleados WHERE id=p_empleado_id AND activo AND usuario_id IS NULL AND NOT EXISTS(SELECT 1 FROM public.invitaciones WHERE empleado_id=p_empleado_id AND estado='pendiente' AND lower(correo)<>c)) THEN RAISE EXCEPTION 'ESTADO_INVALIDO'; END IF; PERFORM set_config('sitap.rpc','1',true); PERFORM set_config('sitap.motivo','Invitación de cuenta',true); SELECT * INTO inv FROM public.invitaciones WHERE lower(correo)=c ORDER BY creado_en DESC LIMIT 1 FOR UPDATE; IF FOUND AND (inv.estado='aceptada' OR inv.user_id IS NOT NULL) THEN RAISE EXCEPTION 'ESTADO_INVALIDO'; END IF; IF FOUND THEN UPDATE public.invitaciones SET rol=p_rol, empleado_id=p_empleado_id, estado='pendiente', activa=true, invitado_por=auth.uid() WHERE id=inv.id; ELSE INSERT INTO public.invitaciones(correo,rol,empleado_id,invitado_por,estado,activa) VALUES(c,p_rol,p_empleado_id,auth.uid(),'pendiente',true) RETURNING * INTO inv; END IF; RETURN jsonb_build_object('id',inv.id,'correo',c); END $function$;

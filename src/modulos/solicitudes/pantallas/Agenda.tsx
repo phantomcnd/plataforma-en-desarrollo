@@ -16,7 +16,19 @@ export function Agenda() {
   const [pagina, setPagina] = useState(1);
   const partes = mes.split("-").map(Number);
   const ultimo = new Date(partes[0] ?? 2026, partes[1] ?? 1, 0).getDate();
-  const q = useConsulta<Lista>("agenda_mes", { p_desde: mes + "-01", p_hasta: mes + "-" + ultimo });
+  const q = useConsulta<Lista>(
+    "agenda_mes",
+    { p_desde: mes + "-01", p_hasta: mes + "-" + ultimo },
+    Boolean(mes),
+  );
+  // El servidor devuelve todo el mes de una vez: se reparte en páginas de 25 aquí.
+  const filas = q.data?.filas ?? [];
+  const pagina25 = {
+    data: { filas: filas.slice((pagina - 1) * 25, pagina * 25), total: filas.length },
+    isPending: q.isPending && Boolean(mes),
+    error: q.error,
+    refetch: q.refetch,
+  };
   return (
     <Pagina titulo={textos.titulos.agenda} subtitulo={textos.subtitulos.agenda}>
       <label>
@@ -29,7 +41,7 @@ export function Agenda() {
         />
       </label>
       <TablaDatos
-        consulta={q}
+        consulta={pagina25}
         columnas={["nombres", "tipo", "fecha_desde", "fecha_hasta", "estado", "reemplazo"]}
         pagina={pagina}
         alPagina={setPagina}

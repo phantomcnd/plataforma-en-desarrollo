@@ -12,9 +12,17 @@ export const secciones = [
   },
   { ruta: "/personal", titulo: textos.titulos.personal, roles: gestion },
   { ruta: "/mi-equipo", titulo: textos.titulos.equipo, roles: ["jefe"] as Rol[] },
-  { ruta: "/asistencia", titulo: textos.titulos.asistencia, roles: gestion },
+  {
+    ruta: "/asistencia",
+    titulo: textos.titulos.asistencia,
+    roles: ["administrador", "talento_humano", "jefe"] as Rol[],
+  },
   { ruta: "/solicitudes", titulo: textos.titulos.solicitudes, roles: gestion },
-  { ruta: "/novedades", titulo: textos.titulos.novedades, roles: gestion },
+  {
+    ruta: "/novedades",
+    titulo: textos.titulos.novedades,
+    roles: ["administrador", "talento_humano", "jefe"] as Rol[],
+  },
   { ruta: "/agenda", titulo: textos.titulos.agenda, roles: todos },
   {
     ruta: "/indicadores-reportes",

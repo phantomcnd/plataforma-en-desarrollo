@@ -1,0 +1,64 @@
+import { validacion as t } from "../textos/validacion";
+import type { Campo } from "../componentes/CampoFormulario";
+type Valores = Record<string, string>;
+/** Misma regla que `sitap_cedula_valida` de la base: 10 dígitos, provincia, tercer dígito y módulo 10. */
+export function cedulaValida(texto: string): boolean {
+  if (!/^[0-9]{10}$/.test(texto)) return false;
+  const provincia = Number(texto.slice(0, 2));
+  if (!((provincia >= 1 && provincia <= 24) || provincia === 30) || Number(texto[2]) >= 6)
+    return false;
+  let suma = 0;
+  for (let i = 0; i < 9; i++) {
+    const v = Number(texto[i]) * (i % 2 === 0 ? 2 : 1);
+    suma += v > 9 ? v - 9 : v;
+  }
+  return (10 - (suma % 10)) % 10 === Number(texto[9]);
+}
+const correoValido = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+const fechaValida = (v: string) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v);
+  if (!m) return false;
+  const [anio, mes, dia] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const f = new Date(Date.UTC(anio, mes - 1, dia));
+  return anio >= 1900 && anio <= 2100 && f.getUTCMonth() === mes - 1 && f.getUTCDate() === dia;
+};
+/** Pareja «inicio → fin»: el fin no puede ir antes del inicio. */
+const rangos: [fin: string, inicio: string, mensaje: string][] = [
+  ["fecha_hasta", "fecha_desde", t.fechaRango],
+  ["hora_hasta", "hora_desde", t.horaRango],
+  ["hora_salida", "hora_entrada", t.horaRango],
+];
+function validarUno(c: Campo, v: string, valores: Valores): string {
+  const texto = v.trim();
+  if (!texto) return c.opcional || c.tipo === "dias" ? "" : c.opciones ? t.elegir : t.obligatorio;
+  if (c.opciones) return c.opciones.some((o) => o.valor === texto) ? "" : t.elegir;
+  if (c.tipo === "email") return correoValido(texto) ? "" : t.correo;
+  if (c.tipo === "date") return fechaValida(texto) ? "" : t.fecha;
+  if (c.tipo === "datetime-local") return fechaValida(texto) ? "" : t.fecha;
+  if (c.tipo === "number") {
+    const n = Number(texto);
+    return !Number.isFinite(n) ? t.numero : n < 0 ? t.numeroNegativo : "";
+  }
+  if (c.clave === "nombres") return /^\p{L}[\p{L} .'-]{2,}$/u.test(texto) ? "" : t.nombres;
+  if (c.clave === "documento") {
+    if (valores["tipo_documento"] === "pasaporte")
+      return /^[A-Za-z0-9]{8,20}$/.test(texto) ? "" : t.pasaporte;
+    return cedulaValida(texto) ? "" : t.cedula;
+  }
+  if (c.clave === "motivo" && texto.length < 10) return t.motivoCorto;
+  return texto.length > (c.tipo === "area" ? 2000 : 200) ? t.largo : "";
+}
+/** Devuelve un mensaje por cada campo mal llenado (vacío si todo está bien). */
+export function validarCampos(campos: Campo[], valores: Valores): Record<string, string> {
+  const errores: Record<string, string> = {};
+  for (const c of campos) {
+    if (c.tipo === "file") continue;
+    const mensaje = validarUno(c, valores[c.clave] ?? "", valores);
+    if (mensaje) errores[c.clave] = mensaje;
+  }
+  for (const [fin, inicio, mensaje] of rangos) {
+    const [a, b] = [valores[inicio], valores[fin]];
+    if (!errores[fin] && a && b && b < a) errores[fin] = mensaje;
+  }
+  return errores;
+}

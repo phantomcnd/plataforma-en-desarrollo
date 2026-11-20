@@ -22,17 +22,11 @@ function NotFoundComponent() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">
-          {textos.sistema.noEncontrada}
-        </h2>
-        <p className="mt-2 text-sm text-muted-foreground">{textos.sistema.noEncontrada}</p>
+        <p className="mt-4 text-xl font-semibold text-foreground">{textos.sistema.noEncontrada}</p>
         <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            {textos.comun.inicio}
-          </Link>
+          <Button asChild>
+            <Link to="/">{textos.comun.inicio}</Link>
+          </Button>
         </div>
       </div>
     </div>
@@ -40,7 +34,6 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
-  console.error(error);
   const router = useRouter();
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
@@ -52,23 +45,19 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
           {textos.sistema.fallo}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">{textos.errores.ERROR_CONEXION}</p>
+        <p className="mt-2 text-base text-muted-foreground">{textos.errores.ERROR_CONEXION}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Button
             onClick={() => {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             {textos.comun.reintentar}
           </Button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            {textos.comun.inicio}
-          </a>
+          <Button asChild variant="outline">
+            <Link to="/">{textos.comun.inicio}</Link>
+          </Button>
         </div>
       </div>
     </div>

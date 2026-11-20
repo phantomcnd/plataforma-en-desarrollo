@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+import { cedulaValida, validarCampos } from "./validacion";
+import type { Campo } from "../componentes/CampoFormulario";
+describe("cedulaValida", () => {
+  it("acepta una cédula con dígito verificador correcto", () =>
+    expect(cedulaValida("1723456784")).toBe(true));
+  it("rechaza un dígito verificador incorrecto, letras y largo distinto", () => {
+    expect(cedulaValida("1723456785")).toBe(false);
+    expect(cedulaValida("17234567a4")).toBe(false);
+    expect(cedulaValida("172345678")).toBe(false);
+  });
+  it("rechaza provincia inexistente y tercer dígito mayor a 5", () => {
+    expect(cedulaValida("9923456784")).toBe(false);
+    expect(cedulaValida("1763456784")).toBe(false);
+  });
+});
+describe("validarCampos", () => {
+  const campos: Campo[] = [
+    { clave: "nombres" },
+    { clave: "tipo_documento", opciones: [{ valor: "cedula", titulo: "Cédula" }] },
+    { clave: "documento" },
+    { clave: "correo", tipo: "email" },
+    { clave: "fecha_desde", tipo: "date" },
+    { clave: "fecha_hasta", tipo: "date", opcional: true },
+    { clave: "motivo", tipo: "area" },
+  ];
+  const bien = {
+    nombres: "María Pérez",
+    tipo_documento: "cedula",
+    documento: "1723456784",
+    correo: "maria@correo.com",
+    fecha_desde: "2026-11-02",
+    fecha_hasta: "",
+    motivo: "Cita médica de control",
+  };
+  it("no marca nada cuando todo está bien (y el opcional vacío)", () =>
+    expect(validarCampos(campos, bien)).toEqual({}));
+  it("marca los obligatorios vacíos", () => {
+    const e = validarCampos(campos, { ...bien, nombres: " ", correo: "", tipo_documento: "" });
+    expect(Object.keys(e).sort()).toEqual(["correo", "nombres", "tipo_documento"]);
+  });
+  it("marca cédula, correo, nombre y motivo mal escritos", () => {
+    const e = validarCampos(campos, {
+      ...bien,
+      documento: "1723456785",
+      correo: "maria@",
+      nombres: "M4ria",
+      motivo: "corto",
+    });
+    expect(Object.keys(e).sort()).toEqual(["correo", "documento", "motivo", "nombres"]);
+  });
+  it("marca una fecha final anterior a la inicial y una fecha imposible", () => {
+    expect(
+      validarCampos(campos, { ...bien, fecha_hasta: "2026-11-01" })["fecha_hasta"],
+    ).toBeTruthy();
+    expect(
+      validarCampos(campos, { ...bien, fecha_desde: "2026-02-31" })["fecha_desde"],
+    ).toBeTruthy();
+  });
+});

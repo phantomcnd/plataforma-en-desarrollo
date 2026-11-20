@@ -3,7 +3,8 @@ export const errores = {
     "No tiene permiso para hacer esto. Si cree que debería poder, comuníquese con el Administrador del sistema.",
   SIN_FICHA:
     "Su cuenta todavía no está vinculada a su ficha. Comuníquese con Talento Humano o con el Administrador del sistema.",
-  CUENTA_INACTIVA: "Su cuenta está desactivada. Comuníquese con Talento Humano.",
+  CUENTA_INACTIVA:
+    "Su cuenta todavía no está activada o fue desactivada. Pida al Administrador que la active con su correo.",
   SALDO_INSUFICIENTE:
     "Está pidiendo más días que los disponibles. Reduzca los días o cambie las fechas.",
   CRUCE_FECHAS:
@@ -31,7 +32,12 @@ export const errores = {
   TIMBRE_DUPLICADO: "Ya existe este timbre. Revise el dato antes de agregar otro.",
   ULTIMO_ADMINISTRADOR:
     "No se puede quitar el rol al último Administrador. Asigne primero ese rol a otra cuenta.",
-  CORREO_DUPLICADO: "Ya existe una cuenta con ese correo. Revise la lista de cuentas.",
+  CORREO_DUPLICADO:
+    "Ese correo ya tiene una cuenta. Revise que esté bien escrito o escriba otro correo en la ficha.",
+  ACCESO_NO_CREADO:
+    "No se pudo crear el acceso. Intente de nuevo desde la ficha con «Crear acceso».",
+  ACCESO_NO_DISPONIBLE:
+    "El acceso no se pudo crear por un problema del servidor. Avise al Administrador del sistema.",
   ARCHIVO_INVALIDO: "El archivo debe ser PDF, JPG o PNG de hasta 10 MB.",
   SESION_VENCIDA: "Su sesión terminó. Ingrese de nuevo para continuar.",
   SALDO_NO_CONFIGURADO:

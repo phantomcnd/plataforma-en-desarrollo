@@ -1252,6 +1252,14 @@ export type Database = {
         }
         Returns: string
       }
+      invitar_cuenta: {
+        Args: {
+          p_correo: string
+          p_empleado_id?: string
+          p_rol: Database["public"]["Enums"]["app_role"]
+        }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

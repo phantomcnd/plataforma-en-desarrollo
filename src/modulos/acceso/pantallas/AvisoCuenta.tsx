@@ -1,8 +1,10 @@
+import { useNavigate } from "@tanstack/react-router";
 import { Pagina } from "@/compartido/componentes/Pagina";
 import { Button } from "@/components/ui/button";
 import { salir } from "@/compartido/datos/rpc";
 import { textos } from "@/compartido/textos/textos";
 export function AvisoCuenta({ inactiva = false }: { inactiva?: boolean }) {
+  const navegar = useNavigate();
   return (
     <Pagina
       titulo={inactiva ? textos.tandaFinal.inactiva : textos.comun.sinFicha}
@@ -12,7 +14,7 @@ export function AvisoCuenta({ inactiva = false }: { inactiva?: boolean }) {
         variant="outline"
         onClick={async () => {
           await salir();
-          window.location.href = "/ingreso";
+          await navegar({ to: "/ingreso" });
         }}
       >
         {textos.comun.salir}
