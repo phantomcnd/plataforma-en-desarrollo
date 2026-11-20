@@ -7,7 +7,7 @@ import { Pagina } from "@/compartido/componentes/Pagina";
 import { TablaDatos } from "@/compartido/componentes/TablaDatos";
 import { Formulario } from "@/compartido/componentes/Formulario";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Buscador } from "@/compartido/componentes/Buscador";
 import { textos } from "@/compartido/textos/textos";
 import { errorAmigable } from "@/compartido/utilidades/errores";
 import { ErrorServidor } from "@/compartido/datos/rpc";
@@ -20,7 +20,7 @@ export function Personal({ equipo = false }: { equipo?: boolean }) {
   const [ejemplo, setEjemplo] = useState(false);
   const esAdmin = useResumen().data?.rol === "administrador";
   const [nueva, setNueva] = useState(false);
-  const campos = useCamposFicha();
+  const campos = useCamposFicha(true);
   const crearAcceso = useCrearAcceso();
   const q = useConsulta<Lista>("listar_personal", {
     p_buscar: buscar,
@@ -50,12 +50,13 @@ export function Personal({ equipo = false }: { equipo?: boolean }) {
       roles={equipo ? ["jefe"] : ["administrador", "talento_humano"]}
       accion={!equipo && <Button onClick={() => setNueva(true)}>{textos.comun.nueva}</Button>}
     >
-      <div className="mb-5 flex flex-wrap gap-3">
-        <Input
-          aria-label={textos.comun.buscar}
-          value={buscar}
-          onChange={(e) => {
-            setBuscar(e.target.value);
+      <div className="mb-5 flex flex-wrap items-end gap-3">
+        <Buscador
+          etiqueta={textos.comun.buscar}
+          ayuda={textos.panel.buscarAyuda}
+          valor={buscar}
+          alCambiar={(v) => {
+            setBuscar(v);
             setPagina(1);
           }}
         />

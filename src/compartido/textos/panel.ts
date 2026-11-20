@@ -22,6 +22,18 @@ export const panel = {
     "No tiene solicitudes en trámite. Use «Pedir vacaciones» o «Pedir permiso» para crear una.",
   revisar: "Revisar solicitudes",
   quitarFiltros: "Quitar filtros",
+  buscarAyuda: "Escriba un nombre o un código",
+  seccionPersonales: "Datos personales",
+  seccionPuestoHorario: "Puesto y horario",
+  seccionPuesto: "Puesto",
+  ayudaDocumento: "Será la contraseña inicial de la persona.",
+  ejemploNombre: "Ej: María Pérez",
+  ejemploCedula: "Ej: 1600012345",
+  ejemploPasaporte: "Ej: A1234567",
+  ejemploCorreo: "Ej: nombre@correo.com",
+  filtroEstado: "Todos los estados",
+  ayudaCorreo: "Con este correo ingresará al sistema.",
+  accionesRapidas: "¿Qué desea hacer?",
   filtroTipo: "Todos los tipos",
   novedadesAnio: "Novedades de su equipo este año.",
   dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
@@ -40,7 +52,6 @@ export const hecho = {
   vinculo: "La cuenta {correo} quedó vinculada a la ficha de {nombre}.",
   personaConAcceso:
     "Se guardó la ficha de {nombre}. Ya puede ingresar con su correo y su documento como contraseña.",
-  accesoCreado:
-    "Se creó el acceso de {nombre}. Ya puede ingresar con su correo y su documento como contraseña.",
-  fichaSinAcceso: "Se guardó la ficha de {nombre}, pero no el acceso. {motivo}",
+  fichaSinAcceso:
+    "Se guardó la ficha de {nombre}, pero no el acceso. {motivo} Para reintentarlo, abra su ficha, presione «Editar ficha» y guarde de nuevo.",
 } as const;

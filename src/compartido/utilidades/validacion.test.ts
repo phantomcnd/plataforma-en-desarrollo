@@ -35,6 +35,13 @@ describe("validarCampos", () => {
   };
   it("no marca nada cuando todo está bien (y el opcional vacío)", () =>
     expect(validarCampos(campos, bien)).toEqual({}));
+  it("rechaza un correo con ñ o tildes", () => {
+    expect(
+      validarCampos(campos, { ...bien, correo: "angel.baño@gmail.com" })["correo"],
+    ).toBeTruthy();
+    expect(validarCampos(campos, { ...bien, correo: "maría@correo.com" })["correo"]).toBeTruthy();
+    expect(validarCampos(campos, { ...bien, correo: "ana.perez+rh@correo.com.ec" })).toEqual({});
+  });
   it("marca los obligatorios vacíos", () => {
     const e = validarCampos(campos, { ...bien, nombres: " ", correo: "", tipo_documento: "" });
     expect(Object.keys(e).sort()).toEqual(["correo", "nombres", "tipo_documento"]);

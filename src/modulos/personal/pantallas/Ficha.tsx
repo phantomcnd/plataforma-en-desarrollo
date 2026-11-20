@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { toast } from "sonner";
 import { useConsulta, useResumen } from "@/compartido/datos/consultas";
 import { Pagina } from "@/compartido/componentes/Pagina";
 import { TablaDatos } from "@/compartido/componentes/TablaDatos";
@@ -11,7 +10,8 @@ import { textos, etiqueta } from "@/compartido/textos/textos";
 import { errorAmigable } from "@/compartido/utilidades/errores";
 import { interpolar } from "@/compartido/utilidades/plantilla";
 import { EditarFicha } from "../componentes/EditarFicha";
-import { useCrearAcceso } from "../datos/acceso";
+import { FichaDatos } from "../componentes/FichaDatos";
+import { FichaEncabezado } from "../componentes/FichaEncabezado";
 import { VisorAdjunto } from "@/compartido/componentes/VisorAdjunto";
 export function Ficha({ id }: { id?: string }) {
   const resumen = useResumen();
@@ -43,20 +43,6 @@ export function Ficha({ id }: { id?: string }) {
     Boolean(eid && tab === "documentos"),
   );
   const esTH = ["administrador", "talento_humano"].includes(resumen.data?.rol ?? "");
-  const crearAcceso = useCrearAcceso();
-  const [dandoAcceso, setDandoAcceso] = useState(false);
-  const darAcceso = async () => {
-    if (!eid) return;
-    setDandoAcceso(true);
-    try {
-      await crearAcceso({ empleadoId: eid });
-      toast.success(interpolar(textos.hecho.accesoCreado, { nombre: valor(q.data?.["nombres"]) }));
-    } catch (e) {
-      toast.error(errorAmigable(e));
-    } finally {
-      setDandoAcceso(false);
-    }
-  };
   return (
     <Pagina
       titulo={propia ? textos.titulos.ficha : textos.titulos.fichaDe}
@@ -68,6 +54,21 @@ export function Ficha({ id }: { id?: string }) {
         <p role="alert">{errorAmigable(q.error)}</p>
       ) : (
         <>
+          {q.data && (
+            <FichaEncabezado ficha={q.data}>
+              {esTH && (
+                <>
+                  <Button onClick={() => setAccion("editar")}>{textos.comun.editarFicha}</Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => setAccion(q.data?.["activo"] ? "baja" : "reactivar")}
+                  >
+                    {q.data?.["activo"] ? textos.comun.baja : textos.comun.reactivar}
+                  </Button>
+                </>
+              )}
+            </FichaEncabezado>
+          )}
           <div className="mb-5 flex flex-wrap gap-3">
             {(esJefe
               ? ["datos", "novedades"]
@@ -94,38 +95,19 @@ export function Ficha({ id }: { id?: string }) {
               </Button>
             ))}
           </div>
-          {tab === "datos" && (
-            <dl className="grid gap-5 md:grid-cols-2">
-              {Object.entries(q.data ?? {})
-                .filter(([k]) =>
-                  [
-                    "codigo",
-                    "nombres",
-                    "cargo",
-                    "departamento",
-                    "tipo_personal",
-                    "fecha_ingreso",
-                    "tipo_documento",
-                    "documento",
-                    "correo",
-                  ].includes(k),
-                )
-                .map(([k, v]) => (
-                  <div key={k}>
-                    <dt className="text-muted-foreground">{etiqueta(k)}</dt>
-                    <dd className="font-semibold">{valor(v)}</dd>
-                  </div>
-                ))}
-            </dl>
-          )}
+          {tab === "datos" && q.data && <FichaDatos ficha={q.data} />}
           {tab === "vacaciones" && (
             <div>
-              <p>
-                {textos.campos.saldo}: {valor(saldo.data?.["saldo"])}
-              </p>
-              <p>
-                {textos.campos.disponible}: {valor(saldo.data?.["disponible"])}
-              </p>
+              <div className="grid gap-5 sm:grid-cols-2">
+                {(["saldo", "disponible"] as const).map((k) => (
+                  <div key={k} className="rounded-lg border border-border bg-card p-5 shadow-panel">
+                    <p className="text-muted-foreground">{etiqueta(k)}</p>
+                    <p className="mt-1 font-display text-3xl font-extrabold">
+                      {valor(saldo.data?.[k])}
+                    </p>
+                  </div>
+                ))}
+              </div>
               {esTH && (
                 <Button className="mt-4" onClick={() => setAccion("ajuste")}>
                   {textos.comun.ajuste}
@@ -168,24 +150,6 @@ export function Ficha({ id }: { id?: string }) {
               pagina={pagina}
               alPagina={setPagina}
             />
-          )}
-          {esTH && (
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button variant="outline" onClick={() => setAccion("editar")}>
-                {textos.comun.editarFicha}
-              </Button>
-              {q.data?.["activo"] && !q.data["usuario_id"] && (
-                <Button variant="outline" disabled={dandoAcceso} onClick={darAcceso}>
-                  {dandoAcceso ? textos.comun.enviando : textos.comun.crearAcceso}
-                </Button>
-              )}
-              <Button
-                variant="outline"
-                onClick={() => setAccion(q.data?.["activo"] ? "baja" : "reactivar")}
-              >
-                {q.data?.["activo"] ? textos.comun.baja : textos.comun.reactivar}
-              </Button>
-            </div>
           )}
         </>
       )}

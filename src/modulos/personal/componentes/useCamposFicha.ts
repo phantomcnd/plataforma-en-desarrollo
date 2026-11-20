@@ -1,6 +1,6 @@
 import { useConsulta } from "@/compartido/datos/consultas";
 import type { Campo } from "@/compartido/componentes/Formulario";
-import { etiqueta } from "@/compartido/textos/textos";
+import { etiqueta, textos } from "@/compartido/textos/textos";
 import type { Lista } from "@/compartido/datos/rpc";
 const tipos = (valores: string[]) => valores.map((x) => ({ valor: x, titulo: etiqueta(x) }));
 const useCatalogo = (nombre: string) =>
@@ -16,22 +16,41 @@ const lista = (q: ReturnType<typeof useCatalogo>, porNombre = false) => ({
       })) ?? [],
   cargando: q.data === undefined,
 });
-/** Campos de la ficha de una persona (los usan «Nueva persona» y «Editar ficha»). */
-export function useCamposFicha(): Campo[] {
+/**
+ * Campos de la ficha de una persona (los usan «Nueva persona» y «Editar ficha»).
+ * `conAcceso`: al guardar se le crea la cuenta, así que se explica qué serán el correo y el documento.
+ */
+export function useCamposFicha(conAcceso: boolean): Campo[] {
   const dep = useCatalogo("departamentos");
   const car = useCatalogo("cargos");
   const reg = useCatalogo("regimenes");
   const hor = useCatalogo("horarios");
+  const personales = textos.panel.seccionPersonales;
+  const puesto = textos.panel.seccionPuestoHorario;
   return [
-    { clave: "nombres" },
-    { clave: "tipo_documento", opciones: tipos(["cedula", "pasaporte"]) },
-    { clave: "documento" },
-    { clave: "correo", tipo: "email" },
-    { clave: "cargo", ...lista(car, true) },
-    { clave: "departamento_id", ...lista(dep) },
-    { clave: "tipo_personal", opciones: tipos(["operativo", "administrativo"]) },
-    { clave: "regimen_id", ...lista(reg) },
-    { clave: "horario_id", ...lista(hor) },
-    { clave: "fecha_ingreso", tipo: "date" },
+    { clave: "nombres", seccion: personales, placeholder: textos.panel.ejemploNombre },
+    { clave: "tipo_documento", seccion: personales, opciones: tipos(["cedula", "pasaporte"]) },
+    {
+      clave: "documento",
+      seccion: personales,
+      dinamico: (v) =>
+        v["tipo_documento"] === "pasaporte"
+          ? { maxLength: 13, placeholder: textos.panel.ejemploPasaporte }
+          : { maxLength: 10, inputMode: "numeric", placeholder: textos.panel.ejemploCedula },
+      ...(conAcceso ? { ayuda: textos.panel.ayudaDocumento } : {}),
+    },
+    {
+      clave: "correo",
+      seccion: personales,
+      tipo: "email",
+      placeholder: textos.panel.ejemploCorreo,
+      ...(conAcceso ? { ayuda: textos.panel.ayudaCorreo } : {}),
+    },
+    { clave: "cargo", seccion: puesto, ...lista(car, true) },
+    { clave: "departamento_id", seccion: puesto, ...lista(dep) },
+    { clave: "tipo_personal", seccion: puesto, opciones: tipos(["operativo", "administrativo"]) },
+    { clave: "regimen_id", seccion: puesto, ...lista(reg) },
+    { clave: "horario_id", seccion: puesto, ...lista(hor) },
+    { clave: "fecha_ingreso", seccion: puesto, tipo: "date" },
   ];
 }

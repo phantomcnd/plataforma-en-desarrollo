@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { Fragment, useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogHeader } from "@/components/ui/dialog";
@@ -126,15 +126,21 @@ export function Formulario({
         </DialogHeader>
         <form ref={formulario} onSubmit={enviar} noValidate className="grid gap-4">
           <div className="grid gap-x-5 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
-            {campos.map((c) => (
-              <CampoFormulario
-                key={c.clave}
-                campo={c}
-                valor={valores[c.clave] ?? ""}
-                error={errores[c.clave] ?? ""}
-                alCambiar={(v) => cambiar(c.clave, v)}
-                alArchivo={setArchivo}
-              />
+            {campos.map((c, i) => (
+              <Fragment key={c.clave}>
+                {c.seccion && c.seccion !== campos[i - 1]?.seccion && (
+                  <h3 className="col-span-full border-b border-border pb-1 text-base font-bold text-primary">
+                    {c.seccion}
+                  </h3>
+                )}
+                <CampoFormulario
+                  campo={c.dinamico ? { ...c, ...c.dinamico(valores) } : c}
+                  valor={valores[c.clave] ?? ""}
+                  error={errores[c.clave] ?? ""}
+                  alCambiar={(v) => cambiar(c.clave, v)}
+                  alArchivo={setArchivo}
+                />
+              </Fragment>
             ))}
           </div>
           {resumen}

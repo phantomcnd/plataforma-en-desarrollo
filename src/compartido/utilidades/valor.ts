@@ -1,4 +1,5 @@
 import { textos, etiqueta } from "../textos/textos";
+import { fechaCorta, horaCorta } from "./fecha";
 export function valor(v: unknown): string {
   if (Array.isArray(v))
     return v
@@ -12,6 +13,8 @@ export function valor(v: unknown): string {
   if (v === null || v === undefined || v === "") return textos.comun.noRegistrado;
   if (typeof v === "object") return textos.comun.noRegistrado;
   const s = String(v);
+  const fecha = fechaCorta(s) ?? horaCorta(s);
+  if (fecha) return fecha;
   const traducida = etiqueta(s);
   return traducida !== textos.comun.noRegistrado ? traducida : s;
 }

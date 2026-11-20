@@ -21,7 +21,7 @@ describe("Grupo 1: detalle de errores", () => {
           '{"tipo":"vacaciones","desde":"2026-11-20","hasta":"2026-11-22"}',
         ),
       ),
-    ).toContain("Vacaciones del 2026-11-20 al 2026-11-22");
+    ).toContain("Vacaciones del 20/11/2026 al 22/11/2026");
   });
   it("el detalle incompleto nunca muestra marcadores", () =>
     expect(errorAmigable(new ErrorServidor("CRUCE_FECHAS", "{}"))).not.toContain("{"));

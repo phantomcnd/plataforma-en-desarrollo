@@ -3,6 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { useConsulta, useResumen } from "@/compartido/datos/consultas";
 import type { Fila, Lista } from "@/compartido/datos/rpc";
 import { Pagina } from "@/compartido/componentes/Pagina";
+import { CampoSuelto } from "@/compartido/componentes/CampoSuelto";
+import { SelectNativo } from "@/components/ui/select-nativo";
 import { TablaDatos } from "@/compartido/componentes/TablaDatos";
 import { Formulario } from "@/compartido/componentes/Formulario";
 import { Button } from "@/components/ui/button";
@@ -75,43 +77,43 @@ export function Solicitudes({
         )
       }
     >
-      <div className="mb-5 flex flex-wrap gap-3">
+      <div className="mb-5 flex flex-wrap items-end gap-3">
         {!bandeja ? (
           <>
-            <select
-              aria-label={textos.campos.estado}
-              className="min-h-11 rounded-md border border-input bg-background px-3"
-              value={estado}
-              onChange={(e) => {
-                setEstado(e.target.value);
-                setPagina(1);
-              }}
-            >
-              <option value="">{textos.campos.estado}</option>
-              {Object.entries(textos.estados)
-                .slice(0, 5)
-                .map(([k, v]) => (
+            <CampoSuelto etiqueta={textos.campos.estado}>
+              <SelectNativo
+                value={estado}
+                onChange={(e) => {
+                  setEstado(e.target.value);
+                  setPagina(1);
+                }}
+              >
+                <option value="">{textos.panel.filtroEstado}</option>
+                {Object.entries(textos.estados)
+                  .slice(0, 5)
+                  .map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+              </SelectNativo>
+            </CampoSuelto>
+            <CampoSuelto etiqueta={textos.campos.tipo}>
+              <SelectNativo
+                value={tipo}
+                onChange={(e) => {
+                  setTipo(e.target.value);
+                  setPagina(1);
+                }}
+              >
+                <option value="">{textos.panel.filtroTipo}</option>
+                {tiposSolicitud.map((k) => (
                   <option key={k} value={k}>
-                    {v}
+                    {textos.tipos[k as keyof typeof textos.tipos]}
                   </option>
                 ))}
-            </select>
-            <select
-              aria-label={textos.campos.tipo}
-              className="min-h-11 rounded-md border border-input bg-background px-3"
-              value={tipo}
-              onChange={(e) => {
-                setTipo(e.target.value);
-                setPagina(1);
-              }}
-            >
-              <option value="">{textos.panel.filtroTipo}</option>
-              {tiposSolicitud.map((k) => (
-                <option key={k} value={k}>
-                  {textos.tipos[k as keyof typeof textos.tipos]}
-                </option>
-              ))}
-            </select>
+              </SelectNativo>
+            </CampoSuelto>
             <Button asChild variant="outline">
               <Link to="/mis-solicitudes/nueva/$tipo" params={{ tipo: "permiso_personal" }}>
                 {textos.inicio.permiso}

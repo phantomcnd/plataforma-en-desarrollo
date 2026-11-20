@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
  * Talento Humano da acceso a una persona: deja la invitación (rol Funcionario, ligada a la ficha)
  * y crea la cuenta con el correo de la ficha y el documento como contraseña inicial.
  * En el primer ingreso la base activa la cuenta con esa invitación (`activar_cuenta`).
- * Con `datos` crea primero la ficha; con `empleadoId` solo da acceso a una ficha que ya existe.
+ * Con `datos` guarda primero la ficha (nueva, o la de `empleadoId` si se edita); solo con `empleadoId` da acceso a una ficha que ya existe.
  */
 const entrada = z
   .object({
@@ -20,18 +20,28 @@ const fallo = (error: string, detalles?: string, fichaCreada = false): Respuesta
   detalles,
   fichaCreada,
 });
+/** Traduce el motivo por el que Supabase rechazó crear la cuenta a un código de error de SITAP. */
+function motivoDeCuenta(codigo: string | undefined): string {
+  if (codigo === "email_exists") return "CORREO_DUPLICADO";
+  if (codigo === "email_address_invalid" || codigo === "validation_failed")
+    return "ACCESO_CORREO_INVALIDO";
+  if (codigo === "weak_password") return "ACCESO_CLAVE_DEBIL";
+  return "ACCESO_NO_CREADO";
+}
 export const crearAcceso = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => entrada.parse(input))
   .handler(async ({ data, context }): Promise<Respuesta> => {
     const { supabase } = context;
     let empleadoId = data.empleadoId;
-    if (!empleadoId) {
-      const g = await supabase.rpc("guardar_funcionario", { p_datos: data.datos } as never);
+    if (data.datos) {
+      const args = { p_datos: data.datos, ...(empleadoId ? { p_empleado_id: empleadoId } : {}) };
+      const g = await supabase.rpc("guardar_funcionario", args as never);
       const id = (g.data as { id?: string } | null)?.id;
       if (g.error || !id) return fallo(g.error?.message ?? "ERROR_DESCONOCIDO", g.error?.details);
       empleadoId = id;
     }
+    if (!empleadoId) return fallo("ERROR_DESCONOCIDO");
     const creada = !data.empleadoId;
     const f = await supabase.rpc("ficha_personal", { p_empleado_id: empleadoId });
     const ficha = (f.data ?? {}) as Record<string, unknown>;
@@ -60,12 +70,10 @@ export const crearAcceso = createServerFn({ method: "POST" })
         password: documento,
         email_confirm: true,
       });
-      if (r.error)
-        return fallo(
-          r.error.code === "email_exists" ? "CORREO_DUPLICADO" : "ACCESO_NO_CREADO",
-          undefined,
-          creada,
-        );
+      if (r.error) {
+        console.error("[crearAcceso]", r.error.code, r.error.message);
+        return fallo(motivoDeCuenta(r.error.code), undefined, creada);
+      }
     } catch (e) {
       // Queda en el registro del servidor (por ejemplo, la variable de entorno que falta).
       const motivo = e instanceof Error ? e.message : String(e);

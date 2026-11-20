@@ -14,7 +14,8 @@ export function cedulaValida(texto: string): boolean {
   }
   return (10 - (suma % 10)) % 10 === Number(texto[9]);
 }
-const correoValido = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+const correoValido = (v: string) =>
+  /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(v);
 const fechaValida = (v: string) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v);
   if (!m) return false;

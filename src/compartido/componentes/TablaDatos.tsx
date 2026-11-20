@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Inbox } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { textos, etiqueta } from "../textos/textos";
@@ -64,8 +65,11 @@ export function TablaDatos({
   return (
     <div>
       {!filas.length ? (
-        <div className="space-y-4 rounded-md border border-border bg-card p-6 text-muted-foreground shadow-panel">
-          <p>{textos.comun.vacio}</p>
+        <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-card p-10 text-center shadow-panel">
+          <span className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+            <Inbox aria-hidden="true" className="size-6" />
+          </span>
+          <p className="max-w-md text-muted-foreground">{textos.comun.vacio}</p>
           {alQuitarFiltros && (
             <Button variant="outline" onClick={alQuitarFiltros}>
               {textos.panel.quitarFiltros}
@@ -77,7 +81,7 @@ export function TablaDatos({
           <div className="hidden overflow-x-auto rounded-md border border-border bg-card md:block">
             <table className="w-full border-collapse">
               <thead>
-                <tr>
+                <tr className="border-b border-border">
                   {columnas.map((c) => (
                     <th
                       key={c}
@@ -98,7 +102,7 @@ export function TablaDatos({
                 {filas.map((f, i) => (
                   <tr
                     key={String(f["id"] ?? i)}
-                    className="border-b border-border last:border-0 hover:bg-muted/50"
+                    className="border-b border-border transition-colors last:border-0 odd:bg-muted/30 hover:bg-muted/60"
                   >
                     {columnas.map((c) => (
                       <td key={c} className="p-3">
@@ -145,7 +149,10 @@ export function TablaDatos({
         </>
       )}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <p aria-live="polite">
+        <p
+          aria-live="polite"
+          className="rounded-md border border-border bg-card px-4 py-2 font-semibold text-primary"
+        >
           {interpolar(textos.panel.mostrando, {
             desde: Math.min(total, (pagina - 1) * 25 + 1),
             hasta: Math.min(total, pagina * 25),

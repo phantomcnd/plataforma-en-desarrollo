@@ -4,7 +4,8 @@ export const validacion = {
   elegir: "Elija una opción.",
   elegirPlaceholder: "Elija una opción",
   sinOpciones: "Todavía no hay opciones. Agréguelas primero en Catálogos.",
-  correo: "Escriba un correo válido, por ejemplo nombre@dominio.com.",
+  correo:
+    "Escriba un correo válido, sin tildes, sin la letra ñ y sin espacios. Por ejemplo: nombre@dominio.com.",
   nombres: "Escriba el nombre completo, solo con letras.",
   cedula: "La cédula debe tener 10 números y ser válida. Revise que no falte ni sobre ninguno.",
   pasaporte: "El pasaporte debe tener entre 8 y 20 letras o números, sin espacios.",

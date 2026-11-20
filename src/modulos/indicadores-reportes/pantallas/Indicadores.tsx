@@ -1,4 +1,5 @@
 import { Pagina } from "@/compartido/componentes/Pagina";
+import { CampoSuelto } from "@/compartido/componentes/CampoSuelto";
 import { textos, etiqueta } from "@/compartido/textos/textos";
 import { useState } from "react";
 import { useConsulta } from "@/compartido/datos/consultas";
@@ -67,15 +68,13 @@ export function Indicadores() {
       subtitulo={textos.subtitulos.indicadores}
       roles={["administrador", "talento_humano", "jefe"]}
     >
-      <div className="mb-5 flex flex-wrap gap-3">
-        <label>
-          {textos.campos.fecha_desde}
+      <div className="mb-5 flex flex-wrap items-end gap-3">
+        <CampoSuelto etiqueta={textos.campos.fecha_desde}>
           <Input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
-        </label>
-        <label>
-          {textos.campos.fecha_hasta}
+        </CampoSuelto>
+        <CampoSuelto etiqueta={textos.campos.fecha_hasta}>
           <Input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} />
-        </label>
+        </CampoSuelto>
       </div>
       {q.error && <p role="alert">{errorAmigable(q.error)}</p>}
       <dl className="mb-8 grid gap-5 md:grid-cols-3">

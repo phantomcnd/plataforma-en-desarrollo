@@ -3,7 +3,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ErrorServidor } from "@/compartido/datos/rpc";
 import { invalidaciones } from "@/compartido/datos/invalidaciones";
 import { crearAcceso } from "./acceso.functions";
-type Entrada = { empleadoId: string } | { datos: Record<string, string> };
+type Datos = Record<string, string>;
+type Entrada = { empleadoId: string } | { datos: Datos } | { empleadoId: string; datos: Datos };
 export type ResultadoAcceso = { error: string | null; fichaCreada: boolean };
 /** Da acceso a una persona. Si la ficha se guardó pero el acceso falló, devuelve el error sin lanzarlo. */
 export function useCrearAcceso() {

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useConsulta } from "@/compartido/datos/consultas";
 import type { Lista } from "@/compartido/datos/rpc";
 import { Pagina } from "@/compartido/componentes/Pagina";
+import { CampoSuelto } from "@/compartido/componentes/CampoSuelto";
 import { TablaDatos } from "@/compartido/componentes/TablaDatos";
 import { Input } from "@/components/ui/input";
 import { textos } from "@/compartido/textos/textos";

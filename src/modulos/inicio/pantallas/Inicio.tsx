@@ -11,26 +11,48 @@ import { textos } from "@/compartido/textos/textos";
 import { errorAmigable } from "@/compartido/utilidades/errores";
 import { interpolar } from "@/compartido/utilidades/plantilla";
 import { valor } from "@/compartido/utilidades/valor";
-import { Users, ClipboardCheck, Palmtree, Clock, Bell, CalendarDays } from "lucide-react";
+import {
+  Users,
+  ClipboardCheck,
+  Palmtree,
+  Clock,
+  Bell,
+  CalendarDays,
+  FileText,
+  Building2,
+  FilePenLine,
+} from "lucide-react";
 
 type Ruta = "/por-aprobar" | "/personal" | "/asistencia" | "/mis-solicitudes" | "/agenda";
 type Icono = typeof Users;
+type Tono = "electric" | "turquoise" | "violet" | "orange";
+// Un color suave por tipo de dato ayuda a reconocer cada tarjeta sin leerla; el texto sigue siendo lo principal.
+const tonos: Record<Tono, string> = {
+  electric: "border-t-electric bg-electric/10 text-electric",
+  turquoise: "border-t-turquoise bg-turquoise/15 text-turquoise",
+  violet: "border-t-violet bg-violet/10 text-violet",
+  orange: "border-t-orange bg-orange/15 text-orange",
+};
 
 // Una tarjeta es un enlace completo a donde se trabaja, o solo un dato (sin flechas ni gráficos).
 function Tarjeta({
   titulo,
   icono: Icon,
+  tono = "electric",
   a,
   children,
 }: {
   titulo: string;
   icono: Icono;
+  tono?: Tono;
   a?: Ruta;
   children: ReactNode;
 }) {
   const contenido = (
     <>
-      <span className="mb-3 flex size-10 items-center justify-center rounded-lg bg-electric/10 text-electric">
+      <span
+        className={`mb-3 flex size-10 items-center justify-center rounded-lg ${tonos[tono].split(" ").slice(1).join(" ")}`}
+      >
         <Icon className="size-5" aria-hidden="true" />
       </span>
       <h2 className="text-base font-medium text-muted-foreground">{titulo}</h2>
@@ -39,9 +61,9 @@ function Tarjeta({
       </div>
     </>
   );
-  const clase = "block min-w-0 rounded-lg border border-border bg-card p-4 shadow-panel";
+  const clase = `block min-w-0 rounded-lg border border-t-4 border-border bg-card p-4 shadow-panel ${tonos[tono].split(" ")[0]}`;
   return a ? (
-    <Link to={a} className={`${clase} hover:bg-muted/50`}>
+    <Link to={a} className={`${clase} transition-shadow hover:shadow-md`}>
       {contenido}
     </Link>
   ) : (
@@ -90,10 +112,10 @@ export function Inicio() {
       <Tarjeta titulo={textos.panel.porAprobarFinal} icono={ClipboardCheck} a="/por-aprobar">
         {porAprobar}
       </Tarjeta>
-      <Tarjeta titulo={textos.panel.personalActivo} icono={Users} a="/personal">
+      <Tarjeta titulo={textos.panel.personalActivo} icono={Users} tono="turquoise" a="/personal">
         {q.data?.personal_activo ?? cargando}
       </Tarjeta>
-      <Tarjeta titulo={textos.panel.hoy} icono={Clock} a="/asistencia">
+      <Tarjeta titulo={textos.panel.hoy} icono={Clock} tono="orange" a="/asistencia">
         {indicadores.data ? (
           <span className="text-xl">
             {interpolar(textos.panel.atrasosFaltas, {
@@ -107,7 +129,7 @@ export function Inicio() {
           cargando
         )}
       </Tarjeta>
-      <Tarjeta titulo={textos.panel.alertas} icono={Bell}>
+      <Tarjeta titulo={textos.panel.alertas} icono={Bell} tono="violet">
         {avisos.data ? avisos.data.no_leidos : avisos.error ? "–" : cargando}
       </Tarjeta>
     </>
@@ -117,7 +139,7 @@ export function Inicio() {
       <Tarjeta titulo={textos.panel.porAprobar} icono={ClipboardCheck} a="/por-aprobar">
         {porAprobar}
       </Tarjeta>
-      <Tarjeta titulo={textos.panel.ausentesHoy} icono={CalendarDays} a="/agenda">
+      <Tarjeta titulo={textos.panel.ausentesHoy} icono={CalendarDays} tono="orange" a="/agenda">
         {agenda.data ? (
           ausentes.length ? (
             <ul className={lista}>
@@ -137,7 +159,7 @@ export function Inicio() {
         )}
       </Tarjeta>
       {tieneFicha && (
-        <Tarjeta titulo={textos.panel.misDias} icono={Palmtree}>
+        <Tarjeta titulo={textos.panel.misDias} icono={Palmtree} tono="turquoise">
           {dias}
         </Tarjeta>
       )}
@@ -145,7 +167,7 @@ export function Inicio() {
   );
   const tarjetasFuncionario = (
     <>
-      <Tarjeta titulo={textos.panel.misDias} icono={Palmtree}>
+      <Tarjeta titulo={textos.panel.misDias} icono={Palmtree} tono="turquoise">
         {dias}
       </Tarjeta>
       <Tarjeta titulo={textos.panel.enTramite} icono={ClipboardCheck} a="/mis-solicitudes">
@@ -191,21 +213,27 @@ export function Inicio() {
                 : textos.sistema.cuentaSinFicha}
             </p>
           )}
-          <div className="mt-6 flex flex-wrap gap-3">
+          <h2 className="mb-3 mt-8 text-lg font-bold">{textos.panel.accionesRapidas}</h2>
+          <div className="flex flex-wrap gap-3">
             {(esTH || esJefe) && (
               <Button asChild>
-                <Link to="/por-aprobar">{textos.panel.revisar}</Link>
+                <Link to="/por-aprobar">
+                  <ClipboardCheck aria-hidden="true" />
+                  {textos.panel.revisar}
+                </Link>
               </Button>
             )}
             {tieneFicha && (
               <>
                 <Button asChild variant={esTH || esJefe ? "outline" : "default"}>
                   <Link to="/mis-solicitudes/nueva/$tipo" params={{ tipo: "vacaciones" }}>
+                    <Palmtree aria-hidden="true" />
                     {textos.inicio.vacaciones}
                   </Link>
                 </Button>
                 <Button asChild variant="outline">
                   <Link to="/mis-solicitudes/nueva/$tipo" params={{ tipo: "permiso_personal" }}>
+                    <FileText aria-hidden="true" />
                     {textos.inicio.permiso}
                   </Link>
                 </Button>
@@ -214,11 +242,15 @@ export function Inicio() {
                     to="/mis-solicitudes/nueva/$tipo"
                     params={{ tipo: "permiso_institucional" }}
                   >
+                    <Building2 aria-hidden="true" />
                     {textos.tandaFinal.permisoInstitucional}
                   </Link>
                 </Button>
                 <Button asChild variant="outline">
-                  <Link to="/mi-asistencia">{textos.inicio.justificar}</Link>
+                  <Link to="/mi-asistencia">
+                    <FilePenLine aria-hidden="true" />
+                    {textos.inicio.justificar}
+                  </Link>
                 </Button>
               </>
             )}

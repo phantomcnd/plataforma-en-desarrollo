@@ -1,5 +1,6 @@
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { SelectNativo } from "@/components/ui/select-nativo";
 import { textos, etiqueta } from "../textos/textos";
 import { validacion } from "../textos/validacion";
 export type Campo = {
@@ -8,6 +9,16 @@ export type Campo = {
   opciones?: { valor: string; titulo: string }[] | undefined;
   opcional?: boolean | undefined;
   soloLectura?: boolean;
+  /** Ejemplo de qué escribir (como el «Ej:» de Latacunga). */
+  placeholder?: string;
+  maxLength?: number;
+  inputMode?: "numeric" | "text";
+  /** Propiedades que dependen de lo que ya se escribió en otros campos (por ejemplo, el tipo de documento). */
+  dinamico?: (valores: Record<string, string>) => Partial<Campo>;
+  /** Subtítulo del grupo de campos al que pertenece (se muestra al cambiar de grupo). */
+  seccion?: string;
+  /** Línea de ayuda bajo el campo. */
+  ayuda?: string;
   /** `false` = la lista ya cargó: si viene vacía se avisa que falta agregarla en Catálogos. */
   cargando?: boolean;
 };
@@ -23,9 +34,11 @@ const esAncho = (c: Campo) => c.tipo === "area" || c.tipo === "dias";
 export function CampoFormulario({ campo: c, valor, error, alCambiar, alArchivo }: Props) {
   const nombre = `${etiqueta(c.clave)}${c.opcional ? ` ${textos.comun.opcional}` : ""}`;
   const idError = `error-${c.clave}`;
+  const idAyuda = `ayuda-${c.clave}`;
   const comunes = {
     "aria-invalid": error ? (true as const) : undefined,
-    "aria-describedby": error ? idError : undefined,
+    "aria-describedby":
+      [error ? idError : "", c.ayuda ? idAyuda : ""].join(" ").trim() || undefined,
     "aria-required": c.opcional ? undefined : (true as const),
   };
   if (c.tipo === "dias") {
@@ -69,8 +82,7 @@ export function CampoFormulario({ campo: c, valor, error, alCambiar, alArchivo }
           {...comunes}
         />
       ) : c.opciones ? (
-        <select
-          className="min-h-11 w-full rounded-md border border-input bg-background px-3"
+        <SelectNativo
           value={valor}
           disabled={c.soloLectura}
           onChange={(e) => alCambiar(e.target.value)}
@@ -84,18 +96,26 @@ export function CampoFormulario({ campo: c, valor, error, alCambiar, alArchivo }
               {o.titulo}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       ) : c.tipo === "area" ? (
         <Textarea rows={3} value={valor} onChange={(e) => alCambiar(e.target.value)} {...comunes} />
       ) : (
         <Input
           type={c.tipo ?? "text"}
+          placeholder={c.placeholder}
+          maxLength={c.maxLength}
+          inputMode={c.inputMode ?? (c.tipo === "number" ? "decimal" : undefined)}
           value={valor}
           readOnly={c.soloLectura}
-          {...(c.tipo === "number" ? { min: 0, step: "any", inputMode: "decimal" as const } : {})}
+          {...(c.tipo === "number" ? { min: 0, step: "any" } : {})}
           onChange={(e) => alCambiar(e.target.value)}
           {...comunes}
         />
+      )}
+      {c.ayuda && !error && (
+        <span id={idAyuda} className="text-muted-foreground">
+          {c.ayuda}
+        </span>
       )}
       {sinOpciones && !error && (
         <span className="text-muted-foreground">{validacion.sinOpciones}</span>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Pagina } from "@/compartido/componentes/Pagina";
+import { CampoSuelto } from "@/compartido/componentes/CampoSuelto";
 import { TablaDatos } from "@/compartido/componentes/TablaDatos";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -60,26 +61,26 @@ export function Importar({ timbres = false }: { timbres?: boolean }) {
       >
         {textos.importacion.plantilla}
       </Button>
-      <label className="my-5 block">
-        {textos.importacion.elegir}
-        <Input
-          className="mt-2"
-          type="file"
-          accept=".csv,.xlsx"
-          onChange={async (e) => {
-            const f = e.target.files?.[0];
-            if (!f) return;
-            try {
-              setFilas(await leerArchivo(f));
-              setPreview(undefined);
-              setError("");
-              setExito("");
-            } catch {
-              setError(textos.importacion.error);
-            }
-          }}
-        />
-      </label>
+      <div className="my-5">
+        <CampoSuelto etiqueta={textos.importacion.elegir} ancho="sm:max-w-xl">
+          <Input
+            type="file"
+            accept=".csv,.xlsx"
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              if (!f) return;
+              try {
+                setFilas(await leerArchivo(f));
+                setPreview(undefined);
+                setError("");
+                setExito("");
+              } catch {
+                setError(textos.importacion.error);
+              }
+            }}
+          />
+        </CampoSuelto>
+      </div>
       <Button disabled={busy} onClick={() => validar()}>
         {textos.importacion.validar}
       </Button>
