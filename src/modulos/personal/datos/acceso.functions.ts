@@ -68,8 +68,10 @@ export const crearAcceso = createServerFn({ method: "POST" })
         );
     } catch (e) {
       // Queda en el registro del servidor (por ejemplo, la variable de entorno que falta).
-      console.error("[crearAcceso]", e instanceof Error ? e.message : e);
-      return fallo("ACCESO_NO_DISPONIBLE", undefined, creada);
+      const motivo = e instanceof Error ? e.message : String(e);
+      console.error("[crearAcceso]", motivo);
+      const sinLlave = motivo.includes("SUPABASE_SERVICE_ROLE_KEY");
+      return fallo(sinLlave ? "ACCESO_SIN_LLAVE" : "ACCESO_NO_DISPONIBLE", undefined, creada);
     }
     return { error: null, fichaCreada: creada };
   });

@@ -36,6 +36,8 @@ export const errores = {
     "Ese correo ya tiene una cuenta. Revise que esté bien escrito o escriba otro correo en la ficha.",
   ACCESO_NO_CREADO:
     "No se pudo crear el acceso. Intente de nuevo desde la ficha con «Crear acceso».",
+  ACCESO_SIN_LLAVE:
+    "Este servidor no tiene la llave de administración (SUPABASE_SERVICE_ROLE_KEY), por eso no puede crear cuentas. Avise al Administrador del sistema.",
   ACCESO_NO_DISPONIBLE:
     "El acceso no se pudo crear por un problema del servidor. Avise al Administrador del sistema.",
   ARCHIVO_INVALIDO: "El archivo debe ser PDF, JPG o PNG de hasta 10 MB.",

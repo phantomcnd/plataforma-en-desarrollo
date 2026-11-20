@@ -16,6 +16,7 @@ import { VisorAdjunto } from "@/compartido/componentes/VisorAdjunto";
 export function Ficha({ id }: { id?: string }) {
   const resumen = useResumen();
   const eid = id ?? resumen.data?.funcionario_id;
+  const propia = !id || id === resumen.data?.funcionario_id;
   const q = useConsulta<Fila>("ficha_personal", eid ? { p_empleado_id: eid } : {}, Boolean(eid));
   const esJefe = resumen.data?.rol === "jefe" && eid !== resumen.data.funcionario_id;
   const saldo = useConsulta<Fila>(
@@ -57,7 +58,10 @@ export function Ficha({ id }: { id?: string }) {
     }
   };
   return (
-    <Pagina titulo={textos.titulos.ficha} subtitulo={textos.subtitulos.ficha}>
+    <Pagina
+      titulo={propia ? textos.titulos.ficha : textos.titulos.fichaDe}
+      subtitulo={propia ? textos.subtitulos.ficha : textos.subtitulos.fichaDe}
+    >
       {!eid ? (
         <p>{textos.sistema.cuentaSinFicha}</p>
       ) : q.error ? (
