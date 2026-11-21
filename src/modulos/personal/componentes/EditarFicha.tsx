@@ -8,7 +8,7 @@ import { useCamposFicha } from "./useCamposFicha";
 export function EditarFicha({ ficha, alCerrar }: { ficha: Fila; alCerrar: () => void }) {
   // Toda persona activa debe tener acceso: si todavía no tiene cuenta, guardar su ficha también se la crea.
   const sinAcceso = Boolean(ficha["activo"]) && !ficha["usuario_id"];
-  const campos = useCamposFicha(sinAcceso);
+  const campos = useCamposFicha(sinAcceso, Boolean(ficha["usuario_id"]));
   const crearAcceso = useCrearAcceso();
   const guardarYDarAcceso = async (datos: Record<string, unknown>) => {
     const p = (datos["p_datos"] ?? {}) as Record<string, string>;

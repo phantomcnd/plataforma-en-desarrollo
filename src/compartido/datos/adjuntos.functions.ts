@@ -7,7 +7,7 @@ export const url_adjunto = createServerFn({ method: "POST" })
     z
       .object({
         bucket: z.enum(["adjuntos-solicitudes", "adjuntos-novedades"]),
-        path: z.string().min(1),
+        path: z.string().min(1).max(300),
       })
       .strict()
       .parse(input),

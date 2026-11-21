@@ -33,7 +33,10 @@ export const errores = {
   ULTIMO_ADMINISTRADOR:
     "No se puede quitar el rol al último Administrador. Asigne primero ese rol a otra cuenta.",
   CORREO_DUPLICADO:
-    "Ese correo ya tiene una cuenta. Revise que esté bien escrito o escriba otro correo en la ficha.",
+    "Ese correo ya está registrado para otra persona. Revise que esté bien escrito o escriba otro.",
+  DATO_INVALIDO: "El dato no tiene el formato esperado. Revise cómo está escrito.",
+  PLANTILLA_INVALIDA:
+    "Este archivo no es la plantilla. Descargue la plantilla, llénela sin cambiar sus columnas y vuelva a subirla.",
   ACCESO_NO_CREADO:
     "No se pudo crear el acceso. Presione «Guardar cambios» de nuevo para reintentarlo.",
   ACCESO_CORREO_INVALIDO:

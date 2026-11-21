@@ -2,7 +2,8 @@ import { Pagina } from "@/compartido/componentes/Pagina";
 import { CampoSuelto } from "@/compartido/componentes/CampoSuelto";
 import { textos, etiqueta } from "@/compartido/textos/textos";
 import { useState } from "react";
-import { useConsulta } from "@/compartido/datos/consultas";
+import { useConsulta, useResumen } from "@/compartido/datos/consultas";
+import { SelectNativo } from "@/components/ui/select-nativo";
 import type { Fila, Lista, NombreRpc } from "@/compartido/datos/rpc";
 import { TablaDatos } from "@/compartido/componentes/TablaDatos";
 import { valor } from "@/compartido/utilidades/valor";
@@ -15,6 +16,7 @@ import { Activity } from "lucide-react";
 const nombresReporte: Record<string, string> = {
   reporte_nomina: textos.titulos.personal,
   reporte_asistencia: textos.titulos.asistencia,
+  reporte_indicadores: textos.asistencia.indicadoresPorFuncionario,
   reporte_solicitudes: textos.titulos.solicitudes,
   reporte_novedades: textos.titulos.novedades,
 };
@@ -28,6 +30,14 @@ export function Indicadores() {
   const [desde, setDesde] = useState(fecha.slice(0, 7) + "-01");
   const [hasta, setHasta] = useState(fecha);
   const [reporte, setReporte] = useState<NombreRpc>("reporte_nomina");
+  const [departamento, setDepartamento] = useState("");
+  const rol = useResumen().data?.rol;
+  const departamentos = useConsulta<Lista>(
+    "listar_catalogo",
+    { p_catalogo: "departamentos", p_limite: 5000 },
+    rol === "administrador" || rol === "talento_humano",
+  );
+  const conFechas = reporte === "reporte_asistencia" || reporte === "reporte_indicadores";
   const [pagina, setPagina] = useState(1);
   const [error, setError] = useState("");
   const [descargando, setDescargando] = useState(false);
@@ -40,7 +50,7 @@ export function Indicadores() {
         const lote = await llamarRpc<Lista>(reporte, {
           p_limite: 5000,
           p_desplazamiento: offset,
-          ...(reporte === "reporte_asistencia" ? { p_desde: desde, p_hasta: hasta } : {}),
+          ...(conFechas ? { p_desde: desde, p_hasta: hasta } : {}),
         });
         filas.push(...lote.filas);
         if (filas.length >= lote.total || !lote.filas.length) break;
@@ -55,10 +65,14 @@ export function Indicadores() {
       setDescargando(false);
     }
   };
-  const q = useConsulta<Fila>("indicadores", { p_desde: desde, p_hasta: hasta });
+  const q = useConsulta<Fila>("indicadores", {
+    p_desde: desde,
+    p_hasta: hasta,
+    ...(departamento ? { p_departamento_id: departamento } : {}),
+  });
   const r = useConsulta<Lista>(
     reporte,
-    reporte === "reporte_asistencia"
+    conFechas
       ? { p_desde: desde, p_hasta: hasta, p_desplazamiento: (pagina - 1) * 25 }
       : { p_desplazamiento: (pagina - 1) * 25 },
   );
@@ -75,6 +89,20 @@ export function Indicadores() {
         <CampoSuelto etiqueta={textos.campos.fecha_hasta}>
           <Input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} />
         </CampoSuelto>
+        {(rol === "administrador" || rol === "talento_humano") && (
+          <CampoSuelto etiqueta={textos.asistencia.departamento}>
+            <SelectNativo value={departamento} onChange={(e) => setDepartamento(e.target.value)}>
+              <option value="">{textos.asistencia.todosDepartamentos}</option>
+              {(departamentos.data?.filas ?? [])
+                .filter((f) => f["activo"])
+                .map((f) => (
+                  <option key={String(f["id"])} value={String(f["id"])}>
+                    {String(f["nombre"])}
+                  </option>
+                ))}
+            </SelectNativo>
+          </CampoSuelto>
+        )}
       </div>
       {q.error && <p role="alert">{errorAmigable(q.error)}</p>}
       <dl className="mb-8 grid gap-5 md:grid-cols-3">
@@ -93,6 +121,7 @@ export function Indicadores() {
           [
             "reporte_nomina",
             "reporte_asistencia",
+            "reporte_indicadores",
             "reporte_solicitudes",
             "reporte_novedades",
           ] as NombreRpc[]

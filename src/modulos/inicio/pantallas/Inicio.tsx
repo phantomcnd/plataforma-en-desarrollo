@@ -119,8 +119,8 @@ export function Inicio() {
         {indicadores.data ? (
           <span className="text-xl">
             {interpolar(textos.panel.atrasosFaltas, {
-              a: valor(indicadores.data["atrasos"] ?? 0),
-              f: valor(indicadores.data["faltas"] ?? 0),
+              a: valor(indicadores.data["atrasos_sin_justificar"] ?? 0),
+              f: valor(indicadores.data["faltas_sin_justificar"] ?? 0),
             })}
           </span>
         ) : indicadores.error ? (

@@ -1136,6 +1136,18 @@ export type Database = {
         }
         Returns: undefined
       }
+      asistencia_detalle: {
+        Args: {
+          p_departamento_id?: string
+          p_desde: string
+          p_desplazamiento?: number
+          p_empleado_id?: string
+          p_hasta: string
+          p_limite?: number
+          p_solo_novedades?: boolean
+        }
+        Returns: Json
+      }
       asistencia_periodo: {
         Args: {
           p_desde: string
@@ -1378,6 +1390,7 @@ export type Database = {
         }
         Returns: Json
       }
+      persona_por_documento: { Args: { p_documento: string }; Returns: Json }
       previsualizar_solicitud_completa: {
         Args: {
           p_empleado_id?: string
@@ -1429,6 +1442,15 @@ export type Database = {
           p_tipo: string
         }
         Returns: string
+      }
+      reporte_indicadores: {
+        Args: {
+          p_desde: string
+          p_desplazamiento?: number
+          p_hasta: string
+          p_limite?: number
+        }
+        Returns: Json
       }
       reporte_asistencia: {
         Args: {

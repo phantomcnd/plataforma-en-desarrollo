@@ -3,6 +3,8 @@ import { tandaFinal } from "./tandaFinal";
 import { panel, hecho } from "./panel";
 import { acceso } from "./acceso";
 import { catalogos } from "./catalogos";
+import { importacion } from "./importacion";
+import { camposReportes, asistencia } from "./reportes";
 export const textos = {
   tandaFinal,
   panel,
@@ -39,6 +41,7 @@ export const textos = {
     eliminar: "Eliminar",
     reactivar: "Reactivar",
     ajuste: "Registrar saldo inicial",
+    correccion: "Corregir saldo",
     planificar: "Planificar vacaciones",
     novedad: "Registrar novedad",
     timbre: "Registrar timbre manual",
@@ -112,7 +115,7 @@ export const textos = {
   },
   campos: {
     codigo: "Código",
-    nombres: "Nombres completos",
+    nombres: "Apellidos y nombres",
     cargo: "Cargo",
     departamento: "Departamento",
     departamento_id: "Departamento",
@@ -189,8 +192,9 @@ export const textos = {
     vigente_desde: tandaFinal.vigente,
     adjunto_path: tandaFinal.adjunto,
     justifica: tandaFinal.justifica,
-    errores: tandaFinal.motivos,
+    errores: importacion.problemas,
     minutos: "Minutos",
+    ...camposReportes,
   },
   tipos: {
     vacaciones: "Vacaciones",
@@ -260,18 +264,8 @@ export const textos = {
     desvincular: "Desvincular ficha",
     pendiente: "Invitación pendiente",
   },
-  importacion: {
-    titulo: "Cargar desde Excel",
-    timbres: "Importar timbres (CSV)",
-    plantilla: "Descargar plantilla",
-    elegir: "Suba su archivo",
-    revisar: "Revise antes de guardar",
-    nada: "Todavía no se guardó nada.",
-    validar: "Validar y previsualizar",
-    actualizar: "Actualizar las personas que ya existen",
-    confirmar: "Guardar filas correctas",
-    error: "El archivo debe ser Excel o CSV de hasta 10 MB y 5.000 filas.",
-  },
+  importacion,
+  asistencia,
 } as const;
 export function etiqueta(clave: string): string {
   const grupos: Record<string, string>[] = [

@@ -1,4 +1,4 @@
-import { Fragment, useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogHeader } from "@/components/ui/dialog";
@@ -109,8 +109,9 @@ export function Formulario({
     }
   };
   const ocupado = accion.isPending || subiendo;
-  // Una sola medida para todos los formularios; solo las confirmaciones sin campos son angostas.
-  const ancho = campos.length ? "max-w-4xl" : "max-w-lg";
+  const grupos = agrupar(campos);
+  // El ancho sale del grupo con más columnas: motivo solo = angosto; ficha completa = ancho.
+  const ancho = ANCHOS[Math.max(1, ...grupos.map((g) => columnasDe(g.campos).n))] ?? ANCHOS[1];
   return (
     <Dialog
       open
@@ -119,46 +120,71 @@ export function Formulario({
       }}
     >
       <DialogContent
-        className={`${ancho} max-h-[96dvh] overflow-y-auto rounded-lg border-border bg-card p-5 shadow-panel [&>button]:min-w-11`}
+        className={`${ancho} flex max-h-[92dvh] w-[calc(100%-1.5rem)] flex-col gap-0 overflow-hidden rounded-lg border-border bg-card p-0 shadow-panel [&>button]:min-w-11`}
       >
-        <DialogHeader>
-          <DialogTitle className="text-2xl font-extrabold">{titulo}</DialogTitle>
+        <DialogHeader className="border-b border-border px-6 py-4 pr-16">
+          <DialogTitle className="text-2xl font-extrabold leading-tight">{titulo}</DialogTitle>
         </DialogHeader>
-        <form ref={formulario} onSubmit={enviar} noValidate className="grid gap-4">
-          <div className="grid gap-x-5 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
-            {campos.map((c, i) => (
-              <Fragment key={c.clave}>
-                {c.seccion && c.seccion !== campos[i - 1]?.seccion && (
-                  <h3 className="col-span-full border-b border-border pb-1 text-base font-bold text-primary">
-                    {c.seccion}
+        <form ref={formulario} onSubmit={enviar} noValidate className="flex min-h-0 flex-col">
+          <div className="grid gap-5 overflow-y-auto px-6 py-5">
+            {grupos.map((g, i) => (
+              <section key={g.titulo ?? i} className="grid gap-3">
+                {g.titulo && (
+                  <h3 className="border-b border-border pb-1 text-base font-bold text-primary">
+                    {g.titulo}
                   </h3>
                 )}
-                <CampoFormulario
-                  campo={c.dinamico ? { ...c, ...c.dinamico(valores) } : c}
-                  valor={valores[c.clave] ?? ""}
-                  error={errores[c.clave] ?? ""}
-                  alCambiar={(v) => cambiar(c.clave, v)}
-                  alArchivo={setArchivo}
-                />
-              </Fragment>
+                <div className={`grid items-start gap-x-5 gap-y-3 ${columnasDe(g.campos).clase}`}>
+                  {g.campos.map((c) => (
+                    <CampoFormulario
+                      key={c.clave}
+                      campo={c.dinamico ? { ...c, ...c.dinamico(valores) } : c}
+                      valor={valores[c.clave] ?? ""}
+                      error={errores[c.clave] ?? ""}
+                      alCambiar={(v) => cambiar(c.clave, v)}
+                      alArchivo={setArchivo}
+                    />
+                  ))}
+                </div>
+              </section>
             ))}
+            {resumen}
+            {error && (error === validacion.revise || !Object.values(errores).some(Boolean)) && (
+              <p role="alert" className="text-destructive">
+                {error}
+              </p>
+            )}
           </div>
-          {resumen}
-          {error && (error === validacion.revise || !Object.values(errores).some(Boolean)) && (
-            <p role="alert" className="text-destructive">
-              {error}
-            </p>
-          )}
-          <div className="flex flex-wrap gap-3">
-            <Button disabled={ocupado}>
-              {ocupado ? textos.comun.enviando : (etiquetaEnviar ?? textos.comun.guardar)}
-            </Button>
+          <div className="flex flex-col-reverse gap-3 border-t border-border bg-muted/40 px-6 py-3 sm:flex-row sm:justify-end">
             <Button type="button" variant="outline" onClick={alCerrar}>
               {textos.comun.volver}
+            </Button>
+            <Button disabled={ocupado}>
+              {ocupado ? textos.comun.enviando : (etiquetaEnviar ?? textos.comun.guardar)}
             </Button>
           </div>
         </form>
       </DialogContent>
     </Dialog>
   );
+}
+
+const ANCHOS: Record<number, string> = { 1: "max-w-lg", 2: "max-w-2xl", 3: "max-w-4xl" };
+type Grupo = { titulo: string | undefined; campos: Campo[] };
+/** Junta los campos seguidos que comparten subtítulo; cada grupo se acomoda por su cuenta. */
+function agrupar(campos: Campo[]): Grupo[] {
+  const grupos: Grupo[] = [];
+  for (const c of campos) {
+    const ultimo = grupos[grupos.length - 1];
+    if (ultimo && ultimo.titulo === c.seccion) ultimo.campos.push(c);
+    else grupos.push({ titulo: c.seccion, campos: [c] });
+  }
+  return grupos;
+}
+/** Columnas según cuántos campos cortos hay: 4 van de a 2 (sin dejar uno huérfano), 3 o 6 de a 3. */
+function columnasDe(campos: Campo[]): { n: number; clase: string } {
+  const cortos = campos.filter((c) => c.tipo !== "area" && c.tipo !== "dias").length;
+  if (cortos <= 1) return { n: 1, clase: "" };
+  if (cortos === 2 || cortos === 4) return { n: 2, clase: "sm:grid-cols-2" };
+  return { n: 3, clase: "sm:grid-cols-2 lg:grid-cols-3" };
 }

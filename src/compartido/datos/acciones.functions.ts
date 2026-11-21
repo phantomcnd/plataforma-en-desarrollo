@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
 type Nombre = keyof Database["public"]["Functions"];
@@ -21,12 +22,21 @@ const permitidas = [
   "confirmar_importacion_personal",
   "confirmar_importacion_timbres",
   "marcar_aviso_leido",
-];
+] as const satisfies readonly Nombre[];
+// Una sola petición no puede traer más de 5.000 filas de Excel ni un texto desmedido.
+const entrada = z
+  .object({
+    nombre: z.enum(permitidas),
+    args: z.record(z.string(), z.unknown()),
+  })
+  .strict()
+  .refine((d) => JSON.stringify(d.args).length <= 4_000_000);
 export const ejecutarAccion = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { nombre: Nombre; args: Record<string, unknown> }) => input)
+  .inputValidator(
+    (input) => entrada.parse(input) as { nombre: Nombre; args: Record<string, unknown> },
+  )
   .handler(async ({ data, context }) => {
-    if (!permitidas.includes(data.nombre)) return { error: "SIN_PERMISO", data: null };
     const respuesta = await context.supabase.rpc(data.nombre, data.args as never);
     return {
       error: respuesta.error?.message ?? null,

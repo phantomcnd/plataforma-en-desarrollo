@@ -2,7 +2,7 @@ export const plantillasErrores: Record<string, string> = {
   SALDO_INSUFICIENTE:
     "Está pidiendo {n} días y tiene {m} disponibles. Pida {m} días o menos, o cambie las fechas.",
   CRUCE_FECHAS:
-    "Las fechas se cruzan con su {tipo} del {desde} al {hasta}. Cambie las fechas o anule esa solicitud.",
+    "Las fechas se cruzan con su {tipo} {numero} del {desde} al {hasta}. Cambie las fechas o anule esa solicitud.",
   ESTADO_INVALIDO:
     "Esta solicitud ya no se puede cambiar: ahora está «{estado}». Actualice la pantalla para ver su estado actual.",
   DOCUMENTO_DUPLICADO:

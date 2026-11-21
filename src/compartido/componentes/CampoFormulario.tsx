@@ -5,6 +5,10 @@ import { textos, etiqueta } from "../textos/textos";
 import { validacion } from "../textos/validacion";
 export type Campo = {
   clave: string;
+  /** Rótulo propio del campo; si no hay, se usa el de su clave en el archivo de textos. */
+  titulo?: string;
+  /** Un número puede ser negativo (por ejemplo, restar días a un saldo). */
+  negativo?: boolean;
   tipo?: string | undefined;
   opciones?: { valor: string; titulo: string }[] | undefined;
   opcional?: boolean | undefined;
@@ -32,7 +36,7 @@ type Props = {
 /** Los campos largos ocupan toda la fila del formulario; el resto se reparte en columnas. */
 const esAncho = (c: Campo) => c.tipo === "area" || c.tipo === "dias";
 export function CampoFormulario({ campo: c, valor, error, alCambiar, alArchivo }: Props) {
-  const nombre = `${etiqueta(c.clave)}${c.opcional ? ` ${textos.comun.opcional}` : ""}`;
+  const nombre = `${c.titulo ?? etiqueta(c.clave)}${c.opcional ? ` ${textos.comun.opcional}` : ""}`;
   const idError = `error-${c.clave}`;
   const idAyuda = `ayuda-${c.clave}`;
   const comunes = {
@@ -107,7 +111,7 @@ export function CampoFormulario({ campo: c, valor, error, alCambiar, alArchivo }
           inputMode={c.inputMode ?? (c.tipo === "number" ? "decimal" : undefined)}
           value={valor}
           readOnly={c.soloLectura}
-          {...(c.tipo === "number" ? { min: 0, step: "any" } : {})}
+          {...(c.tipo === "number" ? { ...(c.negativo ? {} : { min: 0 }), step: "any" } : {})}
           onChange={(e) => alCambiar(e.target.value)}
           {...comunes}
         />

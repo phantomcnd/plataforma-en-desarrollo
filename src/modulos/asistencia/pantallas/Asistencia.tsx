@@ -7,7 +7,10 @@ import { TablaDatos } from "@/compartido/componentes/TablaDatos";
 import { Formulario, type Campo } from "@/compartido/componentes/Formulario";
 import { Button } from "@/components/ui/button";
 import { textos, etiqueta } from "@/compartido/textos/textos";
+import { AsistenciaDias } from "../componentes/AsistenciaDias";
+
 export function Asistencia({ propia = false }: { propia?: boolean }) {
+  const [vista, setVista] = useState<"dias" | "timbres">("dias");
   const [pagina, setPagina] = useState(1);
   const [ejemplo, setEjemplo] = useState(false);
   const [manual, setManual] = useState(false);
@@ -15,15 +18,7 @@ export function Asistencia({ propia = false }: { propia?: boolean }) {
   const resumen = useResumen();
   const esAdmin = resumen.data?.rol === "administrador";
   const esJefe = resumen.data?.rol === "jefe";
-  const [justificar, setJustificar] = useState(false);
-  const hoy = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Guayaquil" }).format(
-    new Date(),
-  );
-  const eventos = useConsulta<Lista>(
-    "eventos_justificables",
-    { p_desde: hoy.slice(0, 7) + "-01", p_hasta: hoy, p_desplazamiento: (pagina - 1) * 25 },
-    propia && justificar && Boolean(resumen.data?.funcionario_id),
-  );
+  const sinFicha = propia && !resumen.data?.funcionario_id;
   const q = useConsulta<Lista>(
     "listar_timbres",
     {
@@ -31,17 +26,23 @@ export function Asistencia({ propia = false }: { propia?: boolean }) {
       p_desplazamiento: (pagina - 1) * 25,
       p_mostrar_ejemplo: ejemplo,
     },
-    !propia || Boolean(resumen.data?.funcionario_id),
+    vista === "timbres" && (!propia || Boolean(resumen.data?.funcionario_id)),
   );
-  const personas = useConsulta<Lista>("listar_personal", { p_limite: 5000 }, !propia && !esJefe);
+  const personas = useConsulta<Lista>(
+    "listar_personal",
+    { p_limite: 5000 },
+    manual && !propia && !esJefe,
+  );
   const campos: Campo[] = [
     {
       clave: "empleado_id",
       opciones:
-        personas.data?.filas.map((f) => ({
-          valor: String(f["id"]),
-          titulo: String(f["nombres"]),
-        })) ?? [],
+        personas.data?.filas
+          .filter((f) => f["tipo_personal"] === "administrativo")
+          .map((f) => ({
+            valor: String(f["id"]),
+            titulo: String(f["nombres"]),
+          })) ?? [],
     },
     { clave: "momento", tipo: "datetime-local" },
     {
@@ -53,64 +54,58 @@ export function Asistencia({ propia = false }: { propia?: boolean }) {
     },
     { clave: "motivo", tipo: "area" },
   ];
+  const elegir = (v: "dias" | "timbres") => {
+    setVista(v);
+    setPagina(1);
+  };
   return (
     <Pagina
       titulo={propia ? textos.titulos.miAsistencia : textos.titulos.asistencia}
       subtitulo={propia ? textos.subtitulos.miAsistencia : textos.subtitulos.asistencia}
       roles={propia ? undefined : ["administrador", "talento_humano", "jefe"]}
       accion={
-        !propia && !esJefe && <Button onClick={() => setManual(true)}>{textos.comun.timbre}</Button>
+        !propia &&
+        !esJefe &&
+        vista === "timbres" && (
+          <Button onClick={() => setManual(true)}>{textos.comun.timbre}</Button>
+        )
       }
     >
-      {!propia && !esJefe && (
-        <div className="mb-5 flex gap-3">
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <Button
+          variant={vista === "dias" ? "default" : "outline"}
+          aria-pressed={vista === "dias"}
+          onClick={() => elegir("dias")}
+        >
+          {textos.asistencia.verAsistencia}
+        </Button>
+        <Button
+          variant={vista === "timbres" ? "default" : "outline"}
+          aria-pressed={vista === "timbres"}
+          onClick={() => elegir("timbres")}
+        >
+          {textos.asistencia.verTimbres}
+        </Button>
+        {vista === "timbres" && !propia && !esJefe && (
           <Button asChild variant="outline">
             <Link to="/asistencia/importar">{textos.importacion.timbres}</Link>
           </Button>
-          {esAdmin && (
-            <label>
-              <input
-                type="checkbox"
-                checked={ejemplo}
-                onChange={(e) => setEjemplo(e.target.checked)}
-              />
-              {textos.comun.ejemplo}
-            </label>
-          )}
-        </div>
-      )}
-      {propia && (
-        <Button
-          variant="outline"
-          className="mb-5"
-          onClick={() => {
-            setJustificar(!justificar);
-            setPagina(1);
-          }}
-        >
-          {textos.inicio.justificar}
-        </Button>
-      )}
-      {propia && justificar ? (
-        <TablaDatos
-          consulta={eventos}
-          columnas={["fecha", "tipo", "minutos"]}
-          pagina={pagina}
-          alPagina={setPagina}
-          accion={(f) => (
-            <Button asChild variant="outline">
-              <Link
-                to="/mis-solicitudes/nueva/$tipo"
-                params={{ tipo: "justificacion" }}
-                search={{ fecha: String(f["fecha"]), evento: String(f["tipo"]) }}
-              >
-                {textos.inicio.justificar}
-              </Link>
-            </Button>
-          )}
-        />
-      ) : propia && !resumen.data?.funcionario_id ? (
+        )}
+        {vista === "timbres" && esAdmin && !propia && (
+          <label>
+            <input
+              type="checkbox"
+              checked={ejemplo}
+              onChange={(e) => setEjemplo(e.target.checked)}
+            />
+            {textos.comun.ejemplo}
+          </label>
+        )}
+      </div>
+      {sinFicha ? (
         <p>{textos.sistema.cuentaSinFicha}</p>
+      ) : vista === "dias" ? (
+        <AsistenciaDias propia={propia} />
       ) : (
         <TablaDatos
           consulta={q}

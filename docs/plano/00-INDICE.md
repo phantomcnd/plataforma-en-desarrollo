@@ -17,6 +17,14 @@
 - Los permisos de «Cuentas» y la lectura del historial siguen 01-BACKEND §3, con las migraciones 0038 y 0039 (`drizzle/migrations`).
 
 
+### Correcciones del 21/11/2026 (decisiones del dueño; mandan sobre el resto del plano)
+
+- **Excel solo con plantilla** (.xlsx): ya no se acepta CSV en la carga de personal ni de timbres. Texto y reglas en `REGLAS-NEGOCIO.md` §1 y §2.
+- **Operativos:** toda solicitud con «Sale (día y hora)» y «Regresa (día y hora)». **Solo el personal administrativo timbra** y se le calculan atrasos y faltas.
+- **Número de solicitud** (SOL-00001…) y **sin edición** de solicitudes.
+- **Nombre:** un solo campo, «Apellidos y nombres». Pasaporte de 8 a 13 caracteres.
+- Funciones nuevas en la base: `asistencia_detalle`, `reporte_indicadores`, `persona_por_documento` (además de las reescritas de las migraciones 0047–0052).
+
 ## 1. Documentos y precedencia
 
 | Orden | Documento | Manda sobre |

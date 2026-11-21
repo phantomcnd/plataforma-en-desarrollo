@@ -7,6 +7,7 @@ export type Resumen = {
   rol: "administrador" | "talento_humano" | "jefe" | "funcionario";
   funcionario_id: string | null;
   nombre: string;
+  tipo_personal: string | null;
   personal_activo: number;
   pendientes: number;
   estado_cuenta: string;

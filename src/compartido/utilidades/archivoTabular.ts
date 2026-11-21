@@ -1,56 +1,45 @@
+import type { Cell } from "exceljs";
 import { textos } from "../textos/textos";
-export function leerCsv(texto: string): string[][] {
-  const filas: string[][] = [];
-  let fila: string[] = [];
-  let celda = "";
-  let comillas = false;
-  for (let i = 0; i < texto.length; i++) {
-    const c = texto[i];
-    if (c === '"') {
-      if (comillas && texto[i + 1] === '"') {
-        celda += '"';
-        i++;
-      } else comillas = !comillas;
-    } else if (c === "," && !comillas) {
-      fila.push(celda);
-      celda = "";
-    } else if (c === "\n" && !comillas) {
-      fila.push(celda.replace(/\r$/, ""));
-      filas.push(fila);
-      fila = [];
-      celda = "";
-    } else celda += c;
+
+/** Un archivo que no sirve como plantilla. El mensaje ya está escrito para la persona. */
+export class ErrorPlantilla extends Error {}
+
+export type FilaTabla = { fila: number; celdas: string[] };
+
+// Las fechas de Excel llegan como Date en UTC: las de calendario se pasan a «2024-01-31» y las
+// horas sueltas (Excel las guarda como 1899-12-30) a «08:30».
+function textoDeCelda(celda: Cell, tipoFormula: number): string {
+  if (celda.type === tipoFormula)
+    return "=" + String((celda.value as { formula?: string }).formula ?? "");
+  const v = celda.value;
+  if (v instanceof Date) {
+    const iso = v.toISOString();
+    return v.getUTCFullYear() <= 1900 ? iso.slice(11, 16) : iso.slice(0, 10);
   }
-  if (celda || fila.length) {
-    fila.push(celda.replace(/\r$/, ""));
-    filas.push(fila);
-  }
-  return filas;
+  return celda.text.trim();
 }
-export async function leerArchivo(file: File): Promise<Record<string, string>[]> {
-  if (file.size > 10485760 || !/\.(xlsx|csv)$/i.test(file.name))
-    throw new Error(textos.importacion.error);
-  let filas: string[][];
-  if (/\.csv$/i.test(file.name)) filas = leerCsv(await file.text());
-  else {
-    const { default: ExcelJS } = await import("exceljs");
-    const libro = new ExcelJS.Workbook();
+
+/** Lee una hoja de un .xlsx como texto, fila por fila (con su número de fila en el archivo). */
+export async function leerTabla(file: File, hoja: string): Promise<FilaTabla[]> {
+  if (file.size > 10485760 || !/\.xlsx$/i.test(file.name))
+    throw new ErrorPlantilla(textos.importacion.error);
+  const { default: ExcelJS } = await import("exceljs");
+  const libro = new ExcelJS.Workbook();
+  try {
     await libro.xlsx.load(await file.arrayBuffer());
-    filas = [];
-    libro.worksheets[0]?.eachRow((row) => {
-      const celdas: string[] = [];
-      row.eachCell({ includeEmpty: true }, (celda, n) => {
-        celdas[n - 1] =
-          celda.type === ExcelJS.ValueType.Formula
-            ? "=" + String((celda.value as { formula?: string }).formula ?? "")
-            : celda.text;
-      });
-      filas.push(celdas);
-    });
+  } catch {
+    throw new ErrorPlantilla(textos.importacion.noEsPlantilla);
   }
-  if (filas.length > 5001) throw new Error(textos.importacion.error);
-  const encabezado = filas.shift() ?? [];
-  return filas
-    .filter((f) => f.some(Boolean))
-    .map((f) => Object.fromEntries(encabezado.map((k, i) => [k, f[i] ?? ""])));
+  const datos = libro.getWorksheet(hoja);
+  if (!datos) throw new ErrorPlantilla(textos.importacion.sinHoja);
+  const filas: FilaTabla[] = [];
+  datos.eachRow((row, numero) => {
+    const celdas: string[] = [];
+    row.eachCell({ includeEmpty: true }, (celda, n) => {
+      celdas[n - 1] = textoDeCelda(celda, ExcelJS.ValueType.Formula);
+    });
+    const completas = Array.from(celdas, (c) => c ?? "");
+    if (completas.some(Boolean)) filas.push({ fila: numero, celdas: completas });
+  });
+  return filas;
 }

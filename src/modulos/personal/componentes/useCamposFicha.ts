@@ -19,8 +19,9 @@ const lista = (q: ReturnType<typeof useCatalogo>, porNombre = false) => ({
 /**
  * Campos de la ficha de una persona (los usan «Nueva persona» y «Editar ficha»).
  * `conAcceso`: al guardar se le crea la cuenta, así que se explica qué serán el correo y el documento.
+ * `conCuenta`: la persona ya tiene cuenta; su correo de ingreso lo cambia el Administrador, no la ficha.
  */
-export function useCamposFicha(conAcceso: boolean): Campo[] {
+export function useCamposFicha(conAcceso: boolean, conCuenta = false): Campo[] {
   const dep = useCatalogo("departamentos");
   const car = useCatalogo("cargos");
   const reg = useCatalogo("regimenes");
@@ -44,7 +45,11 @@ export function useCamposFicha(conAcceso: boolean): Campo[] {
       seccion: personales,
       tipo: "email",
       placeholder: textos.panel.ejemploCorreo,
-      ...(conAcceso ? { ayuda: textos.panel.ayudaCorreo } : {}),
+      ...(conCuenta
+        ? { soloLectura: true, ayuda: textos.panel.correoSoloLectura }
+        : conAcceso
+          ? { ayuda: textos.panel.ayudaCorreo }
+          : {}),
     },
     { clave: "cargo", seccion: puesto, ...lista(car, true) },
     { clave: "departamento_id", seccion: puesto, ...lista(dep) },

@@ -1,14 +1,14 @@
-# SITAP — Reglas de negocio (versión 2, 18/11/2026)
+# SITAP — Reglas de negocio (versión 2, 18/11/2026; actualizada el 21/11/2026 con las decisiones del dueño)
 
 Sistema Integral de Talento Humano, Asistencia y Permisos — Cuerpo de Bomberos del Cantón Latacunga.
 Es la **única referencia** para auditar SITAP y redactar instrucciones para Lovable. Reemplaza a la versión 1.
-Las respuestas que la originaron están en `PREGUNTAS-REGLAS.md`. Lo marcado **[POR DEFINIR]** se pregunta al dueño.
+Las respuestas que la originaron están en `PREGUNTAS-REGLAS.md`. Los cambios del 20 y 21/11/2026 son decisiones del dueño (ver `CLAUDE.md` y `TRASPASO-RAIZ.md`). Lo marcado **[POR DEFINIR]** se pregunta al dueño.
 
 ## Principios
 
 1. **Simple primero.** Si una regla no es indispensable, no entra.
 2. **Nada fijo en el código.** Días, límites, horarios, tipos y feriados se configuran en pantalla. La normativa vigente la aplica Talento Humano al configurar.
-3. **Nada se borra.** Los registros se desactivan, se anulan o se marcan, nunca se eliminan.
+3. **Nada se borra.** Los registros se desactivan, se anulan o se marcan, nunca se eliminan (única excepción: eliminar a una persona creada por error, ver §1).
 4. **Los permisos se controlan en el servidor** (reglas de acceso de la base de datos). Ocultar un botón o un campo no basta: si un rol no puede ver un dato, el servidor no se lo entrega.
 5. **Todo cambio deja rastro:** quién, cuándo, qué cambió y el motivo cuando corresponde.
 6. **Textos para cualquier persona:** en usted, sin tecnicismos. Cada botón dice lo que hace y cada aviso dice qué pasó y qué hacer.
@@ -17,8 +17,8 @@ Las respuestas que la originaron están en `PREGUNTAS-REGLAS.md`. Lo marcado **[
 
 | Rol | Qué hace |
 |---|---|
-| **Administrador** | Tiene **a la vez todos los permisos** de Funcionario, Jefe y Talento Humano. Además es el único que crea cuentas, asigna roles y vincula cuentas con fichas. No suplanta a nadie: todo lo que hace queda registrado con su nombre. |
-| **Talento Humano** | Gestiona al personal, administra los catálogos (horarios, tolerancias, feriados, departamentos, tipos de permiso y de novedad, parámetros de vacaciones), registra novedades y timbres manuales, da la aprobación final y saca reportes de toda la institución. **No** crea cuentas ni asigna roles. |
+| **Administrador** | Tiene **a la vez todos los permisos** de Funcionario, Jefe y Talento Humano. Además es el único que asigna roles, vincula cuentas con fichas y elimina a una persona creada por error. No suplanta a nadie: todo lo que hace queda registrado con su nombre. |
+| **Talento Humano** | Gestiona al personal, administra los catálogos (horarios, tolerancias, feriados, departamentos, tipos de permiso y de novedad, parámetros de vacaciones), registra novedades y timbres manuales, da la aprobación final y saca reportes de toda la institución. **Crea a la persona y su acceso** (siempre con rol Funcionario, ver «Cuentas y acceso»); **no** asigna otros roles. |
 | **Jefe** | Ve a su equipo y da la primera aprobación de las solicitudes de su equipo. |
 | **Funcionario** | Ve sus propios datos y crea sus propias solicitudes. No ve datos de otras personas. |
 
@@ -27,8 +27,8 @@ Las respuestas que la originaron están en `PREGUNTAS-REGLAS.md`. Lo marcado **[
 
 ### Cuentas y acceso
 
-- Solo el Administrador crea cuentas, por **invitación al correo**; la persona define su contraseña. **No existe el registro libre.**
-- Se entra con correo y contraseña o con Google, pero solo con una cuenta creada por el Administrador.
+- **Talento Humano crea a la persona y su acceso en el mismo paso** («Nueva persona»; también al guardar «Editar ficha» de una persona activa que aún no tiene cuenta): correo **obligatorio**, rol siempre **Funcionario** y contraseña inicial igual al **número de documento** (provisional: la persona la cambia con «Cambiar mi contraseña»). La persona no crea su propia ficha. Solo el Administrador asigna otros roles. **No existe el registro libre.**
+- Se entra con correo y contraseña o con Google, pero solo con una cuenta creada por Talento Humano o el Administrador.
 - Hay recuperación de contraseña por correo. Una cuenta sin confirmar no entra.
 - El Administrador **vincula cada cuenta con su ficha**; el correo de la ficha sirve para sugerir cuál es. Talento Humano y Administrador también pueden tener ficha y hacer sus propias solicitudes.
 - Solo el Administrador puede existir sin ficha. Cualquier otra cuenta sin ficha ve: «Su cuenta todavía no está vinculada a su ficha. Comuníquese con Talento Humano o con el Administrador del sistema.»
@@ -72,22 +72,24 @@ Las respuestas que la originaron están en `PREGUNTAS-REGLAS.md`. Lo marcado **[
 
 ## 1. Gestión del personal
 
-- Datos de la ficha: código, nombres, tipo y número de documento, correo, cargo, departamento, tipo de personal (operativo / administrativo), régimen laboral (catálogo), horario, fecha de ingreso y estado (activo / inactivo).
+- Datos de la ficha: código, **apellidos y nombres (un solo campo: solo letras, espacios y ' . -)**, tipo y número de documento, correo (único por persona; es de solo lectura cuando la persona ya tiene cuenta), cargo (**catálogo** que amplían Talento Humano y el Administrador), departamento, tipo de personal (operativo / administrativo), régimen laboral (catálogo), horario, fecha de ingreso y estado (activo / inactivo).
 - **Código:** lo genera el sistema (formato BCL-###), es consecutivo y no se edita. Los códigos actuales se conservan.
-- **Documento:** cédula o pasaporte, y **único**. La cédula se valida con sus 10 dígitos y el dígito verificador.
+- **Documento:** cédula o pasaporte, y **único**. La cédula se valida con sus 10 dígitos y el dígito verificador; el pasaporte lleva de **8 a 13** letras o números. Al escribir el documento de una persona nueva, el sistema avisa si **ya existe** y lleva a su ficha. La lista de personal se busca por nombre, código o documento (el documento solo lo buscan Talento Humano y el Administrador).
 - El jefe **no** es un campo de la ficha: sale del departamento.
 - El saldo de vacaciones **no** es un campo editable: se calcula (§3).
 - Solo Talento Humano y el Administrador crean y editan fichas.
-- **Baja:** se pasa a inactivo con fecha (la escribe Talento Humano; por defecto, la del día) y motivo obligatorio. Las solicitudes pendientes de la persona pasan a «Anulada» con el motivo «Baja del funcionario». Un inactivo no inicia sesión ni crea solicitudes, y su historial se conserva.
+- **Baja:** se pasa a inactivo con fecha (la escribe Talento Humano; por defecto, la del día) y motivo obligatorio. Las solicitudes pendientes de la persona y las aprobadas que aún no empiezan pasan a «Anulada» con el motivo «Baja del funcionario». Un inactivo no inicia sesión ni crea solicitudes, y su historial se conserva.
 - **Reactivación:** la hacen Talento Humano o el Administrador, con motivo.
+- **Eliminar a una persona creada por error** (excepción a «Nada se borra», decisión del dueño 20/11/2026): solo el Administrador, con motivo de 10 o más caracteres, y solo si la persona nunca ingresó ni tiene movimientos (solicitudes, timbres, asistencias, novedades, saldos, planificación, pasos de aprobación, reemplazos o jefatura). Si los tiene, se usa «Dar de baja». Queda una fila en el historial.
 - **Expediente digital:** cada ficha muestra su historial de cambios y sus documentos. Los «documentos» son los adjuntos de sus solicitudes y de sus novedades. Subir otros documentos sueltos (contratos, títulos) queda fuera de la versión 1.
-- **Carga masiva (Excel o CSV):**
-  1. Se descarga una plantilla.
-  2. Al subir el archivo se ve una **vista previa**: filas correctas, filas con error (con el motivo de cada una) y personas que ya existen.
-  3. Una persona **ya existe** si coincide su documento. El código no se carga.
-  4. Departamento, horario y régimen deben existir en sus catálogos; si no existen, la fila tiene error y no se crean.
-  5. Se puede cargar el **saldo inicial con su fecha de corte**, que crea el ajuste inicial (§3).
+- **Carga masiva (solo con la plantilla de Excel, decisión del dueño 21/11/2026):**
+  1. Se descarga la **plantilla** (.xlsx): hoja «Datos» con listas desplegables, hoja «Instrucciones» y hoja «Listas» (cargos, departamentos, regímenes, horarios).
+  2. Se valida **columna por columna**. Un archivo que no es la plantilla (otra hoja, columnas distintas o en otro orden, o que no es .xlsx) se **rechaza completo** y se dice por qué. Máximo 10 MB y 5.000 filas.
+  3. Al subirlo se ve la **vista previa**: filas listas, filas que ya existen y filas con error, y de cada error la columna y qué corregir. Se pueden descargar las filas con error ya listas para corregir y volver a subir.
+  4. Una persona **ya existe** si coincide su documento. El código no se carga. Cargo, departamento, régimen y horario deben existir y estar activos en sus catálogos.
+  5. La vista previa y el guardado usan **la misma validación**: lo que sale «listo» se guarda.
   6. No se guarda nada hasta que el usuario confirma, y las personas existentes no se sobrescriben sin una confirmación aparte.
+  7. **El Excel solo sube datos: no crea cuentas de acceso** (el acceso lo da Talento Humano desde «Editar ficha»). El saldo inicial no se carga por Excel: se registra en la ficha.
 
 ## 2. Asistencia y timbres
 
@@ -102,18 +104,20 @@ Cada horario es de una de dos clases:
 
 ### Timbres
 
+- **Solo el personal administrativo timbra** (decisión del dueño, 21/11/2026; igual que Latacunga). Los atrasos, salidas anticipadas, excesos de almuerzo y faltas se calculan **solo** para el personal administrativo; para el personal operativo los reportes dicen «No aplica».
 - Cada timbre registra persona, fecha, hora y tipo: **entrada, salida al almuerzo, regreso del almuerzo o salida**.
 - Entran por:
   - **registro manual** de Talento Humano o del Administrador, con motivo obligatorio y marcado como manual;
-  - **importación CSV**, con plantilla, vista previa y confirmación, igual que la carga del personal.
+  - **importación desde la plantilla de Excel** (columnas Código, Fecha, Hora y Tipo), con vista previa y confirmación, igual que la carga del personal; solo acepta códigos de personal administrativo activo.
 - Los timbres no se editan: uno equivocado lo anulan Talento Humano o el Administrador, con motivo.
 
 ### Cálculos
 
-- **Atraso:** la primera entrada del día o del turno es posterior a la hora de entrada más la tolerancia.
+- **Atraso:** la primera entrada del día o del turno es posterior a la hora de entrada más la tolerancia. Los minutos de atraso se cuentan **desde la hora de entrada** (no desde el fin de la tolerancia).
 - **Salida anticipada:** la última salida es anterior a la hora de salida.
 - **Exceso de almuerzo:** el almuerzo dura más que lo que permite el horario.
-- **Falta:** día laborable sin ninguna entrada y sin un permiso o una vacación aprobada que lo cubra.
+- **Falta:** día laborable sin ninguna entrada y sin un permiso o una vacación aprobada que lo cubra. **Solo se cuenta cuando la jornada del día ya terminó** (decisión del dueño, 21/11/2026); mientras la jornada sigue, el día no tiene falta.
+- **Ventana de búsqueda de timbres:** se consideran los timbres desde algunas horas antes del inicio hasta algunas horas después del fin de la jornada; esas horas son el parámetro `holgura_turno_horas` de Catálogos (2 si no está configurado).
 - **Minutos no trabajados** = atraso + salida anticipada + exceso de almuerzo.
 - Un permiso o una vacación **aprobada** que cubre el horario **justifica automáticamente** los atrasos y faltas de ese horario. Para lo demás se usa una Justificación (§7).
 
@@ -130,7 +134,8 @@ Cada horario es de una de dos clases:
 
 ### Solicitud
 
-- Se indica fecha de inicio y de fin; el sistema cuenta los días **calendario**, incluidos el primero y el último. Solo días enteros; para fracciones se usa un permiso en horas que descuenta de vacaciones (§4).
+- **Personal administrativo:** se indica fecha de inicio y de fin; el sistema cuenta los días **calendario**, incluidos el primero y el último. Solo días enteros; para fracciones se usa un permiso en horas que descuenta de vacaciones (§4).
+- **Personal operativo** (decisión del dueño, 21/11/2026; igual que Latacunga): toda solicitud se pide con **«Sale (día y hora)» y «Regresa (día y hora)»**. La duración es el **tiempo transcurrido**; por días = horas ÷ 24 (una guardia de 24 h es 1 día). Una solicitud puede cruzar medianoche. Salir justo cuando regresa la anterior no es cruce.
 - **No se puede pedir más días que el saldo.** No existe el anticipo de vacaciones.
 - Los días se descuentan **solo cuando la solicitud queda aprobada** y se devuelven si se anula.
 - **Disponible para pedir** = saldo − días de solicitudes en trámite (Pendiente o Aprobada por jefe). Así dos solicitudes en trámite no pueden pasar del saldo. Lo reservado se libera si se rechaza o se anula.
@@ -199,11 +204,13 @@ Aprobada  ──(TH anula, con motivo)──> Anulada
 - **Sin cruces:** no se puede crear una solicitud cuyas fechas u horas se crucen con otra **pendiente o aprobada** de la misma persona. El aviso dice con cuál se cruza.
 - **Justificación:** sus datos son fecha (un día), qué justifica (atraso, falta o salida anticipada), motivo obligatorio y adjunto opcional. Al aprobarse, el evento queda **justificado**: sigue contando, pero los indicadores lo muestran como justificado.
 - Cada paso queda registrado: quién, cuándo y qué decidió.
+- **Número de solicitud:** cada solicitud recibe un número consecutivo (SOL-00001…) que aparece en las listas, la bandeja, el detalle, la agenda, los reportes y los avisos de cruce.
+- **Sin edición:** una solicitud no se edita; si hay un error se anula y se crea otra.
 - La **bandeja** muestra a cada aprobador solo lo que le toca decidir. La **campana de avisos** muestra cuántos pendientes tiene.
 
 ### 7.1 Agenda mensual
 
-- Es un calendario del mes con las vacaciones y los permisos **pendientes y aprobados** (con colores distintos) y los reemplazos.
+- Es un calendario del mes con las vacaciones y los permisos **pendientes y aprobados** (los pendientes se señalan como tales) y los reemplazos. No incluye justificaciones.
 - Es **solo lectura**: cada rol ve lo que le permite «Qué ve cada rol».
 
 ## 8. Indicadores de TH
@@ -220,9 +227,9 @@ Los listados se exportan a **Excel y PDF**. Cada rol exporta solo lo que puede v
 
 | Reporte | Columnas |
 |---|---|
-| Asistencia detallada | fecha, código, nombres, departamento, horario, timbres del día, minutos de atraso, minutos de salida anticipada, falta (sí/no), justificado (sí/no) |
-| Indicadores por funcionario | código, nombres, departamento, atrasos (cantidad y minutos), faltas, salidas anticipadas, permisos (días y horas), vacaciones (días) |
-| Vacaciones y permisos | código, nombres, departamento, tipo, desde, hasta, días u horas, estado, quién aprobó primero, quién dio la aprobación final |
+| Asistencia detallada | fecha, código, nombres, departamento, horario, timbres del día, minutos de atraso, minutos de salida anticipada, falta (sí/no), justificado (sí/no); solo personal administrativo |
+| Indicadores por funcionario | código, nombres, departamento, atrasos (cantidad y minutos), faltas, salidas anticipadas, permisos (días y horas), vacaciones (días); «No aplica» en atrasos, faltas y salidas del personal operativo |
+| Vacaciones y permisos | número, código, nombres, departamento, tipo, permiso, desde y hasta (con la hora si la solicitud la tiene), duración, estado, quién aprobó primero, quién dio la aprobación final |
 | Novedades | fecha, código, nombres, tipo, registrado por (descripción solo para TH y Administrador) |
 | Nómina de personal | código, nombres, cargo, departamento, tipo, régimen, horario, ingreso, estado (identificación solo para TH y Administrador) |
 

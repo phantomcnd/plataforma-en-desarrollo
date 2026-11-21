@@ -15,7 +15,8 @@ export function Planificacion() {
     p_propias: !["administrador", "talento_humano"].includes(resumen.data?.rol ?? ""),
     p_desplazamiento: (pagina - 1) * 25,
   });
-  const personas = useConsulta<Lista>("listar_personal", { p_limite: 5000 });
+  const esTH = ["administrador", "talento_humano"].includes(resumen.data?.rol ?? "");
+  const personas = useConsulta<Lista>("listar_personal", { p_limite: 5000 }, esTH);
   const campos: Campo[] = [
     { clave: "fecha_desde", tipo: "date" },
     { clave: "fecha_hasta", tipo: "date" },

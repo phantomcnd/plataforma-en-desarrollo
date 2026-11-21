@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { textos } from "@/compartido/textos/textos";
 import { interpolar } from "@/compartido/utilidades/plantilla";
 import { valor } from "@/compartido/utilidades/valor";
+import { presentarSolicitud } from "@/compartido/utilidades/solicitud";
 
 const tiposSolicitud = ["vacaciones", "permiso_personal", "permiso_institucional", "justificacion"];
 
@@ -42,6 +43,13 @@ export function Solicitudes({
           p_mostrar_ejemplo: ejemplo,
         },
   );
+  // Lo que se muestra: nombre del permiso, desde y hasta con hora y duración en palabras.
+  const lista = {
+    data: q.data && { ...q.data, filas: q.data.filas.map(presentarSolicitud) },
+    isPending: q.isPending,
+    error: q.error,
+    refetch: q.refetch,
+  };
   const hayFiltros = !bandeja && Boolean(estado || tipo);
   const nombre = decision ? valor(decision.fila["nombres"]) : "";
   return (
@@ -152,14 +160,14 @@ export function Solicitudes({
         )}
       </div>
       <TablaDatos
-        consulta={q}
+        consulta={lista}
         columnas={[
+          "numero",
           "nombres",
           "tipo",
           "fecha_desde",
           "fecha_hasta",
-          "cantidad",
-          "unidad",
+          "duracion",
           "estado",
           "enviada_el",
         ]}

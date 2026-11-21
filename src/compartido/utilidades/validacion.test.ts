@@ -65,3 +65,23 @@ describe("validarCampos", () => {
     ).toBeTruthy();
   });
 });
+describe("horas de salida y regreso", () => {
+  const porHoras: Campo[] = [
+    { clave: "fecha_desde", tipo: "date" },
+    { clave: "hora_desde", tipo: "time" },
+    { clave: "hora_hasta", tipo: "time" },
+  ];
+  const conDias: Campo[] = [...porHoras, { clave: "fecha_hasta", tipo: "date" }];
+  const v = { fecha_desde: "2026-11-02", hora_desde: "08:00", hora_hasta: "07:00" };
+  it("un solo día: el regreso debe ser después de la salida", () => {
+    expect(validarCampos(porHoras, v)["hora_hasta"]).toBeTruthy();
+    expect(validarCampos(porHoras, { ...v, hora_hasta: "08:00" })["hora_hasta"]).toBeTruthy();
+    expect(validarCampos(porHoras, { ...v, hora_hasta: "09:30" })).toEqual({});
+  });
+  it("operativo, otro día: puede regresar a una hora menor (guardia de 24 h)", () =>
+    expect(
+      validarCampos(conDias, { ...v, fecha_hasta: "2026-11-03", hora_hasta: "08:00" }),
+    ).toEqual({}));
+  it("operativo, mismo día: el regreso debe ser después de la salida", () =>
+    expect(validarCampos(conDias, { ...v, fecha_hasta: "2026-11-02" })["hora_hasta"]).toBeTruthy());
+});

@@ -7,6 +7,7 @@ export const invalidaciones: Record<string, string[]> = {
     "agenda_mes",
     "avisos_pendientes",
     "asistencia_periodo",
+    "asistencia_detalle",
     "eventos_justificables",
   ],
   aprobar_solicitud: [
@@ -18,6 +19,7 @@ export const invalidaciones: Record<string, string[]> = {
     "agenda_mes",
     "avisos_pendientes",
     "asistencia_periodo",
+    "asistencia_detalle",
     "eventos_justificables",
     "indicadores",
   ],
@@ -30,6 +32,7 @@ export const invalidaciones: Record<string, string[]> = {
     "agenda_mes",
     "avisos_pendientes",
     "asistencia_periodo",
+    "asistencia_detalle",
     "eventos_justificables",
     "indicadores",
   ],
@@ -45,6 +48,7 @@ export const invalidaciones: Record<string, string[]> = {
   registrar_timbre_manual: [
     "listar_timbres",
     "asistencia_periodo",
+    "asistencia_detalle",
     "eventos_justificables",
     "indicadores",
     "mi_resumen",
@@ -52,6 +56,7 @@ export const invalidaciones: Record<string, string[]> = {
   anular_timbre: [
     "listar_timbres",
     "asistencia_periodo",
+    "asistencia_detalle",
     "eventos_justificables",
     "indicadores",
     "mi_resumen",
@@ -59,6 +64,7 @@ export const invalidaciones: Record<string, string[]> = {
   confirmar_importacion_timbres: [
     "listar_timbres",
     "asistencia_periodo",
+    "asistencia_detalle",
     "eventos_justificables",
     "indicadores",
     "mi_resumen",

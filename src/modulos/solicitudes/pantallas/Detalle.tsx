@@ -11,12 +11,14 @@ import { errorAmigable } from "@/compartido/utilidades/errores";
 import { interpolar } from "@/compartido/utilidades/plantilla";
 import { Estado } from "@/compartido/componentes/Estado";
 import { VisorAdjunto } from "@/compartido/componentes/VisorAdjunto";
+import { presentarSolicitud } from "@/compartido/utilidades/solicitud";
 export function Detalle({ id }: { id: string }) {
   const q = useConsulta<Fila>("detalle_solicitud", { p_solicitud_id: id });
   const [accion, setAccion] = useState("");
   const acciones = Array.isArray(q.data?.["acciones"]) ? q.data["acciones"].map(String) : [];
   const pasos = Array.isArray(q.data?.["pasos"]) ? q.data["pasos"] : [];
   const estado = String(q.data?.["estado"]);
+  const datos = q.data && presentarSolicitud(q.data);
   const ayuda =
     estado in textos.tandaFinal.ayudaEstado
       ? textos.tandaFinal.ayudaEstado[estado as keyof typeof textos.tandaFinal.ayudaEstado]
@@ -29,12 +31,12 @@ export function Detalle({ id }: { id: string }) {
         <>
           <dl className="grid gap-4 md:grid-cols-2">
             {[
+              "numero",
               "nombres",
               "tipo",
               "fecha_desde",
               "fecha_hasta",
-              "cantidad",
-              "unidad",
+              "duracion",
               "estado",
               "motivo",
               "motivo_resolucion",
@@ -45,9 +47,9 @@ export function Detalle({ id }: { id: string }) {
                 <dt className="text-muted-foreground">{etiqueta(k)}</dt>
                 <dd>
                   {k === "estado" ? (
-                    <Estado valor={String(q.data?.[k])} label={valor(q.data?.[k])} />
+                    <Estado valor={String(datos?.[k])} label={valor(datos?.[k])} />
                   ) : (
-                    valor(q.data?.[k])
+                    valor(datos?.[k])
                   )}
                 </dd>
               </div>

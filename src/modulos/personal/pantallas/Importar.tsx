@@ -1,204 +1,121 @@
-import { useState } from "react";
+import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import { Pagina } from "@/compartido/componentes/Pagina";
 import { CampoSuelto } from "@/compartido/componentes/CampoSuelto";
-import { TablaDatos } from "@/compartido/componentes/TablaDatos";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { leerArchivo } from "@/compartido/utilidades/archivoTabular";
-import { llamarRpc, ErrorServidor, type Lista } from "@/compartido/datos/rpc";
-import { useAccion } from "@/compartido/datos/consultas";
 import { textos } from "@/compartido/textos/textos";
-import { errorAmigable } from "@/compartido/utilidades/errores";
-import { descargarLibro } from "@/compartido/datos/plantillasExcel";
 import { interpolar } from "@/compartido/utilidades/plantilla";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-export function Importar({ timbres = false }: { timbres?: boolean }) {
-  const [filas, setFilas] = useState<Record<string, string>[]>([]);
-  const [preview, setPreview] = useState<Lista>();
-  const [pagina, setPagina] = useState(1);
-  const [error, setError] = useState("");
-  const [exito, setExito] = useState("");
-  const [actualizar, setActualizar] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [confirmacion, setConfirmacion] = useState(false);
-  const errores = preview?.filas.filter((f) => f["estado"] === "error") ?? [];
-  const correctas =
-    preview?.filas.filter(
-      (f) => f["estado"] === "correcta" || (!timbres && actualizar && f["estado"] === "existente"),
-    ) ?? [];
-  const accion = useAccion(
-    timbres ? "confirmar_importacion_timbres" : "confirmar_importacion_personal",
+import { ImportarRevision } from "../componentes/ImportarRevision";
+import { useImportacion } from "../componentes/useImportacion";
+
+const t = textos.importacion;
+
+function Paso({
+  n,
+  titulo,
+  ayuda,
+  children,
+}: {
+  n: number;
+  titulo: string;
+  ayuda: string;
+  children?: ReactNode;
+}) {
+  return (
+    <li className="flex gap-4 rounded-lg border border-border bg-card p-5 shadow-panel">
+      <span
+        aria-hidden="true"
+        className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-bold text-primary-foreground"
+      >
+        {n}
+      </span>
+      <div className="grid min-w-0 flex-1 gap-3">
+        <div>
+          <h2 className="text-lg font-bold">{titulo}</h2>
+          <p className="text-muted-foreground">{ayuda}</p>
+        </div>
+        {children}
+      </div>
+    </li>
   );
-  const validar = async () => {
-    setBusy(true);
-    try {
-      setPreview(
-        await llamarRpc<Lista>(
-          timbres ? "previsualizar_importacion_timbres" : "previsualizar_importacion_personal",
-          { p_filas: filas },
-        ),
-      );
-      setError("");
-    } catch (e) {
-      setError(errorAmigable(e));
-    } finally {
-      setBusy(false);
-    }
-  };
+}
+
+/** Carga de personal o de timbres desde la plantilla de Excel, en cuatro pasos. */
+export function Importar({ timbres = false }: { timbres?: boolean }) {
+  const tipo = timbres ? "timbres" : "personal";
+  const imp = useImportacion(tipo);
+  const destino = timbres ? textos.titulos.asistencia : textos.titulos.personal;
   return (
     <Pagina
-      titulo={timbres ? textos.importacion.timbres : textos.importacion.titulo}
-      subtitulo={textos.importacion.nada}
+      titulo={timbres ? t.timbres : t.titulo}
+      subtitulo={t.nada}
       roles={["administrador", "talento_humano"]}
     >
-      <Button
-        variant="outline"
-        onClick={() =>
-          descargarLibro(
-            timbres ? textos.tandaFinal.plantillaTimbres : textos.tandaFinal.plantillaPersonal,
-          )
-        }
-      >
-        {textos.importacion.plantilla}
-      </Button>
-      <div className="my-5">
-        <CampoSuelto etiqueta={textos.importacion.elegir} ancho="sm:max-w-xl">
-          <Input
-            type="file"
-            accept=".csv,.xlsx"
-            onChange={async (e) => {
-              const f = e.target.files?.[0];
-              if (!f) return;
-              try {
-                setFilas(await leerArchivo(f));
-                setPreview(undefined);
-                setError("");
-                setExito("");
-              } catch {
-                setError(textos.importacion.error);
-              }
-            }}
-          />
-        </CampoSuelto>
-      </div>
-      <Button disabled={busy} onClick={() => validar()}>
-        {textos.importacion.validar}
-      </Button>
-      {error && (
-        <p className="my-4 text-destructive" role="alert">
-          {error}
-        </p>
-      )}
-      {exito && (
-        <p className="my-4 font-semibold" role="status">
-          {exito}
-        </p>
-      )}
-      {preview && (
-        <>
-          <p className="my-4">
-            {interpolar(textos.tandaFinal.resumenImportacion, {
-              n: correctas.length,
-              m: errores.length,
-            })}
-          </p>
-          {errores.length > 0 && (
-            <Button
-              variant="outline"
-              onClick={() => {
-                const columnas = timbres
-                  ? textos.tandaFinal.plantillaTimbres
-                  : textos.tandaFinal.plantillaPersonal;
-                return descargarLibro(
-                  [...columnas, textos.tandaFinal.motivos],
-                  errores.map((f) => {
-                    const original = filas[Number(f["fila"]) - 1] ?? {};
-                    return [
-                      ...columnas.map((k) => original[k] ?? ""),
-                      Array.isArray(f["errores"])
-                        ? f["errores"]
-                            .map((c) => errorAmigable(new ErrorServidor(String(c))))
-                            .join("; ")
-                        : "",
-                    ];
-                  }),
-                );
-              }}
-            >
-              {textos.tandaFinal.errores}
+      <ol className="grid max-w-4xl gap-4">
+        <Paso n={1} titulo={t.pasos.uno} ayuda={t.pasos.unoAyuda}>
+          <div>
+            <Button variant="outline" onClick={imp.bajarPlantilla}>
+              {t.plantilla}
             </Button>
+          </div>
+        </Paso>
+        <Paso n={2} titulo={t.pasos.dos} ayuda={t.pasos.dosAyuda} />
+        <Paso n={3} titulo={t.pasos.tres} ayuda={t.pasos.tresAyuda}>
+          <CampoSuelto etiqueta={t.elegir} ancho="sm:max-w-xl">
+            <Input
+              type="file"
+              accept=".xlsx"
+              disabled={imp.ocupado}
+              onChange={(e) => {
+                const archivo = e.target.files?.[0];
+                e.target.value = "";
+                if (archivo) void imp.elegir(archivo);
+              }}
+            />
+          </CampoSuelto>
+          {imp.vista && (
+            <p role="status">
+              {interpolar(t.archivoElegido, { nombre: imp.archivo, n: imp.vista.total })}
+            </p>
           )}
-          <TablaDatos
-            consulta={{
-              data: {
-                filas: preview.filas.slice((pagina - 1) * 25, pagina * 25),
-                total: preview.total,
-              },
-              isPending: false,
-              error: null,
-              refetch: validar,
-            }}
-            columnas={["nombres", "estado", "errores"]}
-            pagina={pagina}
-            alPagina={setPagina}
-          />
-          {!timbres && (
-            <label className="my-5 block">
-              <input
-                type="checkbox"
-                checked={actualizar}
-                onChange={(e) => {
-                  if (e.target.checked) setConfirmacion(true);
-                  else setActualizar(false);
-                }}
-              />
-              {textos.importacion.actualizar}
-            </label>
+          {imp.error && (
+            <p role="alert" className="text-destructive">
+              {imp.error}
+            </p>
           )}
-          <Button
-            disabled={accion.isPending || correctas.length === 0}
-            onClick={async () => {
-              try {
-                const r = await accion.mutateAsync({
-                  p_filas: filas,
-                  ...(!timbres ? { p_sobrescribir_existentes: actualizar } : {}),
-                });
-                const n =
-                  typeof r === "object" && r !== null && "aplicadas" in r ? r["aplicadas"] : null;
-                setPreview(undefined);
-                setError("");
-                setExito(
-                  typeof n === "number"
-                    ? interpolar(textos.tandaFinal.importadas, { n })
-                    : textos.comun.correcto,
-                );
-              } catch (e) {
-                setExito("");
-                setError(errorAmigable(e));
-              }
-            }}
-          >
-            {textos.importacion.confirmar}
-          </Button>
-        </>
-      )}
-      <Dialog open={confirmacion} onOpenChange={setConfirmacion}>
-        <DialogContent>
-          <DialogTitle>{textos.tandaFinal.confirmacion}</DialogTitle>
-          <p>{textos.tandaFinal.confirmarActualizacion}</p>
-          <Button
-            onClick={() => {
-              setActualizar(true);
-              setConfirmacion(false);
-            }}
-          >
-            {textos.comun.confirmar}
-          </Button>
-          <Button variant="outline" onClick={() => setConfirmacion(false)}>
-            {textos.comun.volver}
-          </Button>
-        </DialogContent>
-      </Dialog>
+          {imp.resultado && (
+            <div role="status" className="grid justify-items-start gap-2 font-semibold">
+              <p>
+                {imp.resultado.omitidas
+                  ? interpolar(t.guardadas, {
+                      n: imp.resultado.aplicadas,
+                      m: imp.resultado.omitidas,
+                    })
+                  : interpolar(t.guardadasTodas, { n: imp.resultado.aplicadas })}
+              </p>
+              <Button asChild variant="outline">
+                <Link to={timbres ? "/asistencia" : "/personal"}>
+                  {interpolar(t.irA, { destino })}
+                </Link>
+              </Button>
+            </div>
+          )}
+        </Paso>
+        {imp.vista && (
+          <Paso n={4} titulo={t.pasos.cuatro} ayuda={t.pasos.cuatroAyuda}>
+            <ImportarRevision
+              tipo={tipo}
+              vista={imp.vista}
+              filas={imp.filas}
+              motivos={imp.motivos}
+              ocupado={imp.ocupado}
+              alGuardar={(s) => void imp.guardar(s)}
+              alBajarErrores={() => void imp.bajarErrores()}
+            />
+          </Paso>
+        )}
+      </ol>
     </Pagina>
   );
 }

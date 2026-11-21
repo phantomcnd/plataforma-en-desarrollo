@@ -330,6 +330,48 @@
       "when": 1795124284944,
       "tag": "0046_corregir_y_eliminar_alta",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1795124285944,
+      "tag": "0047_solicitudes_numero",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1795124286944,
+      "tag": "0048_operativos_dia_y_hora",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1795124287944,
+      "tag": "0049_asistencia_administrativos",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1795124288944,
+      "tag": "0050_decidir_solicitud_sin_ambiguedad",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1795124289944,
+      "tag": "0051_agenda_y_reporte_solicitudes",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1795124290944,
+      "tag": "0052_personal_validacion_y_plantilla",
+      "breakpoints": true
     }
   ]
 }

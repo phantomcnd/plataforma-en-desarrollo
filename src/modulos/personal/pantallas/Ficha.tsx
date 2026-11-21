@@ -14,6 +14,8 @@ import { EditarFicha } from "../componentes/EditarFicha";
 import { EliminarPersona } from "../componentes/EliminarPersona";
 import { FichaDatos } from "../componentes/FichaDatos";
 import { FichaEncabezado } from "../componentes/FichaEncabezado";
+import { AjusteSaldo } from "../componentes/AjusteSaldo";
+import { CambiarClave } from "../componentes/CambiarClave";
 import { VisorAdjunto } from "@/compartido/componentes/VisorAdjunto";
 export function Ficha({ id }: { id?: string }) {
   const resumen = useResumen();
@@ -59,6 +61,7 @@ export function Ficha({ id }: { id?: string }) {
         <>
           {q.data && (
             <FichaEncabezado ficha={q.data}>
+              {propia && <CambiarClave />}
               {esTH && (
                 <>
                   <Button onClick={() => setAccion("editar")}>{textos.comun.editarFicha}</Button>
@@ -117,9 +120,11 @@ export function Ficha({ id }: { id?: string }) {
                   </div>
                 ))}
               </div>
-              {esTH && (
+              {esTH && saldo.data && (
                 <Button className="mt-4" onClick={() => setAccion("ajuste")}>
-                  {textos.comun.ajuste}
+                  {saldo.data?.["estado"] === "no_registrado"
+                    ? textos.comun.ajuste
+                    : textos.comun.correccion}
                 </Button>
               )}
             </div>
@@ -168,57 +173,33 @@ export function Ficha({ id }: { id?: string }) {
       {accion === "editar" && q.data && (
         <EditarFicha ficha={q.data} alCerrar={() => setAccion("")} />
       )}
-      {accion && accion !== "editar" && accion !== "eliminar" && (
+      {accion === "ajuste" && q.data && (
+        <AjusteSaldo
+          ficha={q.data}
+          correccion={saldo.data?.["estado"] !== "no_registrado"}
+          alCerrar={() => setAccion("")}
+        />
+      )}
+      {(accion === "baja" || accion === "reactivar") && (
         <Formulario
-          titulo={
-            accion === "ajuste"
-              ? textos.comun.ajuste
-              : accion === "baja"
-                ? textos.comun.baja
-                : textos.comun.reactivar
-          }
+          titulo={accion === "baja" ? textos.comun.baja : textos.comun.reactivar}
           campos={
-            accion === "ajuste"
+            accion === "baja"
               ? [
-                  { clave: "dias", tipo: "number" },
-                  { clave: "fecha_corte", tipo: "date" },
+                  { clave: "fecha", tipo: "date" },
                   { clave: "motivo", tipo: "area" },
                 ]
-              : accion === "baja"
-                ? [
-                    { clave: "fecha", tipo: "date" },
-                    { clave: "motivo", tipo: "area" },
-                  ]
-                : [{ clave: "motivo", tipo: "area" }]
+              : [{ clave: "motivo", tipo: "area" }]
           }
-          nombre={
-            accion === "ajuste"
-              ? "registrar_ajuste_saldo"
-              : accion === "baja"
-                ? "dar_baja_funcionario"
-                : "reactivar_funcionario"
-          }
+          nombre={accion === "baja" ? "dar_baja_funcionario" : "reactivar_funcionario"}
           convertir={(v) =>
-            accion === "ajuste"
-              ? {
-                  p_empleado_id: eid,
-                  p_tipo: "inicial",
-                  p_dias: Number(v["dias"]),
-                  p_fecha_corte: v["fecha_corte"],
-                  p_motivo: v["motivo"],
-                }
-              : accion === "baja"
-                ? { p_empleado_id: eid, p_fecha_baja: v["fecha"], p_motivo: v["motivo"] }
-                : { p_empleado_id: eid, p_motivo: v["motivo"] }
+            accion === "baja"
+              ? { p_empleado_id: eid, p_fecha_baja: v["fecha"], p_motivo: v["motivo"] }
+              : { p_empleado_id: eid, p_motivo: v["motivo"] }
           }
-          exito={interpolar(
-            accion === "ajuste"
-              ? textos.hecho.saldo
-              : accion === "baja"
-                ? textos.hecho.baja
-                : textos.hecho.reactivada,
-            { nombre: valor(q.data?.["nombres"]) },
-          )}
+          exito={interpolar(accion === "baja" ? textos.hecho.baja : textos.hecho.reactivada, {
+            nombre: valor(q.data?.["nombres"]),
+          })}
           alCerrar={() => setAccion("")}
         />
       )}

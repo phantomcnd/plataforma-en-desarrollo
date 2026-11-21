@@ -26,7 +26,6 @@ const fechaValida = (v: string) => {
 /** Pareja «inicio → fin»: el fin no puede ir antes del inicio. */
 const rangos: [fin: string, inicio: string, mensaje: string][] = [
   ["fecha_hasta", "fecha_desde", t.fechaRango],
-  ["hora_hasta", "hora_desde", t.horaRango],
   ["hora_salida", "hora_entrada", t.horaRango],
 ];
 function validarUno(c: Campo, v: string, valores: Valores): string {
@@ -38,12 +37,12 @@ function validarUno(c: Campo, v: string, valores: Valores): string {
   if (c.tipo === "datetime-local") return fechaValida(texto) ? "" : t.fecha;
   if (c.tipo === "number") {
     const n = Number(texto);
-    return !Number.isFinite(n) ? t.numero : n < 0 ? t.numeroNegativo : "";
+    return !Number.isFinite(n) ? t.numero : n < 0 && !c.negativo ? t.numeroNegativo : "";
   }
   if (c.clave === "nombres") return /^\p{L}[\p{L} .'-]{2,}$/u.test(texto) ? "" : t.nombres;
   if (c.clave === "documento") {
     if (valores["tipo_documento"] === "pasaporte")
-      return /^[A-Za-z0-9]{8,20}$/.test(texto) ? "" : t.pasaporte;
+      return /^[A-Za-z0-9]{8,13}$/.test(texto) ? "" : t.pasaporte;
     return cedulaValida(texto) ? "" : t.cedula;
   }
   if (c.clave === "motivo" && texto.length < 10) return t.motivoCorto;
@@ -61,5 +60,13 @@ export function validarCampos(campos: Campo[], valores: Valores): Record<string,
     const [a, b] = [valores[inicio], valores[fin]];
     if (!errores[fin] && a && b && b < a) errores[fin] = mensaje;
   }
+  // La hora de regreso debe ser posterior a la de salida solo si es el mismo día; con dos fechas
+  // (personal operativo) puede ser «menor» porque regresa otro día.
+  const mismoDia =
+    !campos.some((c) => c.clave === "fecha_hasta") ||
+    valores["fecha_desde"] === valores["fecha_hasta"];
+  const [salida, regreso] = [valores["hora_desde"], valores["hora_hasta"]];
+  if (!errores["hora_hasta"] && mismoDia && salida && regreso && regreso <= salida)
+    errores["hora_hasta"] = t.horaRango;
   return errores;
 }
