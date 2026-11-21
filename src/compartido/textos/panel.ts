@@ -32,6 +32,10 @@ export const panel = {
   ejemploPasaporte: "Ej: A1234567",
   ejemploCorreo: "Ej: nombre@correo.com",
   filtroEstado: "Todos los estados",
+  eliminarTitulo: "Eliminar a {nombre}",
+  eliminarAviso:
+    "Use esta opción solo si la persona se creó por error. Se borran su ficha, sus datos y su acceso, y no se puede deshacer. Si ya tiene solicitudes, timbres u otros movimientos, o ya ingresó al sistema, use «Dar de baja».",
+  eliminarSi: "Sí, eliminar",
   ayudaCorreo: "Con este correo ingresará al sistema.",
   accionesRapidas: "¿Qué desea hacer?",
   filtroTipo: "Todos los tipos",
@@ -52,6 +56,7 @@ export const hecho = {
   vinculo: "La cuenta {correo} quedó vinculada a la ficha de {nombre}.",
   personaConAcceso:
     "Se guardó la ficha de {nombre}. Ya puede ingresar con su correo y su documento como contraseña.",
+  eliminada: "Se eliminó a {nombre}.",
   fichaSinAcceso:
     "Se guardó la ficha de {nombre}, pero no el acceso. {motivo} Para reintentarlo, abra su ficha, presione «Editar ficha» y guarde de nuevo.",
 } as const;

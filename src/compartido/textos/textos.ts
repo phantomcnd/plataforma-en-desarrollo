@@ -36,6 +36,7 @@ export const textos = {
     agregarItem: "Agregar {nombre}",
     editarItem: "Editar {nombre}",
     baja: "Dar de baja",
+    eliminar: "Eliminar",
     reactivar: "Reactivar",
     ajuste: "Registrar saldo inicial",
     planificar: "Planificar vacaciones",

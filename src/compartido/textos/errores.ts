@@ -40,6 +40,10 @@ export const errores = {
     "El correo no es válido para crear la cuenta. Revise que no tenga tildes, la letra ñ ni espacios y corríjalo en «Editar ficha».",
   ACCESO_CLAVE_DEBIL:
     "El documento no cumple los requisitos de contraseña del sistema. Revise el número del documento.",
+  ELIMINAR_CON_CUENTA:
+    "Esta persona ya tiene una cuenta en uso, por eso no se puede eliminar. Use «Dar de baja».",
+  ELIMINAR_CON_HISTORIAL:
+    "Esta persona ya tiene movimientos (solicitudes, timbres, novedades u otros), por eso no se puede eliminar. Use «Dar de baja».",
   ACCESO_SIN_LLAVE:
     "Este servidor no tiene la llave de administración (SUPABASE_SERVICE_ROLE_KEY), por eso no puede crear cuentas. Avise al Administrador del sistema.",
   ACCESO_NO_DISPONIBLE:

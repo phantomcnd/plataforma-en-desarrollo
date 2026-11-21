@@ -1209,6 +1209,10 @@ export type Database = {
       }
       detalle_solicitud: { Args: { p_solicitud_id: string }; Returns: Json }
       documentos_expediente: { Args: { p_empleado_id: string }; Returns: Json }
+      eliminar_funcionario: {
+        Args: { p_empleado_id: string; p_motivo: string }
+        Returns: string[]
+      }
       equipo_novedades: {
         Args: {
           p_desde: string

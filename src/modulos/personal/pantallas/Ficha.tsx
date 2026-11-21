@@ -9,7 +9,9 @@ import type { Fila, Lista } from "@/compartido/datos/rpc";
 import { textos, etiqueta } from "@/compartido/textos/textos";
 import { errorAmigable } from "@/compartido/utilidades/errores";
 import { interpolar } from "@/compartido/utilidades/plantilla";
+import { Trash2 } from "lucide-react";
 import { EditarFicha } from "../componentes/EditarFicha";
+import { EliminarPersona } from "../componentes/EliminarPersona";
 import { FichaDatos } from "../componentes/FichaDatos";
 import { FichaEncabezado } from "../componentes/FichaEncabezado";
 import { VisorAdjunto } from "@/compartido/componentes/VisorAdjunto";
@@ -43,6 +45,7 @@ export function Ficha({ id }: { id?: string }) {
     Boolean(eid && tab === "documentos"),
   );
   const esTH = ["administrador", "talento_humano"].includes(resumen.data?.rol ?? "");
+  const esAdminFicha = resumen.data?.rol === "administrador";
   return (
     <Pagina
       titulo={propia ? textos.titulos.ficha : textos.titulos.fichaDe}
@@ -59,6 +62,12 @@ export function Ficha({ id }: { id?: string }) {
               {esTH && (
                 <>
                   <Button onClick={() => setAccion("editar")}>{textos.comun.editarFicha}</Button>
+                  {esAdminFicha && !q.data["usuario_id"] && (
+                    <Button variant="outline" onClick={() => setAccion("eliminar")}>
+                      <Trash2 aria-hidden="true" />
+                      {textos.comun.eliminar}
+                    </Button>
+                  )}
                   <Button
                     variant="outline"
                     onClick={() => setAccion(q.data?.["activo"] ? "baja" : "reactivar")}
@@ -153,10 +162,13 @@ export function Ficha({ id }: { id?: string }) {
           )}
         </>
       )}
+      {accion === "eliminar" && q.data && (
+        <EliminarPersona ficha={q.data} alCerrar={() => setAccion("")} />
+      )}
       {accion === "editar" && q.data && (
         <EditarFicha ficha={q.data} alCerrar={() => setAccion("")} />
       )}
-      {accion && accion !== "editar" && (
+      {accion && accion !== "editar" && accion !== "eliminar" && (
         <Formulario
           titulo={
             accion === "ajuste"
