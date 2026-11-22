@@ -393,6 +393,20 @@
       "when": 1795124293944,
       "tag": "0055_parametros_iniciales",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1795124294944,
+      "tag": "0056_sin_anular_solicitudes",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1795124295944,
+      "tag": "0057_primera_como_suplente",
+      "breakpoints": true
     }
   ]
 }
