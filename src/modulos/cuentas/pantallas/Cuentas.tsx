@@ -6,7 +6,10 @@ import { Pagina } from "@/compartido/componentes/Pagina";
 import { TablaDatos } from "@/compartido/componentes/TablaDatos";
 import { Formulario, type Campo } from "@/compartido/componentes/Formulario";
 import { Button } from "@/components/ui/button";
+import { Link2, Unlink, UserCog } from "lucide-react";
 import { textos } from "@/compartido/textos/textos";
+import { POR_PAGINA, TODAS } from "@/compartido/datos/rpc";
+import { rolesDe } from "@/compartido/utilidades/permisos";
 
 type Accion = "rol" | "ficha" | "desvincular";
 type Definicion = {
@@ -24,8 +27,8 @@ export function Cuentas() {
   const [pagina, setPagina] = useState(1);
   const [fila, setFila] = useState<Fila>();
   const [accion, setAccion] = useState<Accion>();
-  const q = useConsulta<Lista>("listar_cuentas", { p_desplazamiento: (pagina - 1) * 25 });
-  const personas = useConsulta<Lista>("listar_personal", { p_limite: 5000 });
+  const q = useConsulta<Lista>("listar_cuentas", { p_desplazamiento: (pagina - 1) * POR_PAGINA });
+  const personas = useConsulta<Lista>("listar_personal", { p_limite: TODAS });
   const opcionesFicha =
     personas.data?.filas.map((f) => ({ valor: String(f["id"]), titulo: String(f["nombres"]) })) ??
     [];
@@ -81,7 +84,7 @@ export function Cuentas() {
     <Pagina
       titulo={textos.titulos.cuentas}
       subtitulo={textos.subtitulos.cuentas}
-      roles={["administrador"]}
+      roles={rolesDe("/cuentas")}
     >
       <TablaDatos
         consulta={q}
@@ -91,13 +94,16 @@ export function Cuentas() {
         accion={(f) => (
           <div className="flex flex-wrap gap-3">
             <Button variant="outline" onClick={() => abrir("rol", f)}>
+              <UserCog aria-hidden="true" />
               {textos.cuentas.cambiar}
             </Button>
             <Button variant="outline" onClick={() => abrir("ficha", f)}>
+              <Link2 aria-hidden="true" />
               {textos.cuentas.vincular}
             </Button>
             {f["empleado_id"] && (
               <Button variant="outline" onClick={() => abrir("desvincular", f)}>
+                <Unlink aria-hidden="true" />
                 {textos.cuentas.desvincular}
               </Button>
             )}

@@ -10,9 +10,10 @@ import { valor } from "@/compartido/utilidades/valor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { exportarExcel, exportarPDF } from "@/compartido/datos/exportar";
-import { llamarRpc } from "@/compartido/datos/rpc";
+import { llamarRpc, POR_PAGINA, TODAS } from "@/compartido/datos/rpc";
 import { errorAmigable } from "@/compartido/utilidades/errores";
 import { Activity } from "lucide-react";
+import { esGestion, rolesDe } from "@/compartido/utilidades/permisos";
 const nombresReporte: Record<string, string> = {
   reporte_nomina: textos.titulos.personal,
   reporte_asistencia: textos.titulos.asistencia,
@@ -34,8 +35,8 @@ export function Indicadores() {
   const rol = useResumen().data?.rol;
   const departamentos = useConsulta<Lista>(
     "listar_catalogo",
-    { p_catalogo: "departamentos", p_limite: 5000 },
-    rol === "administrador" || rol === "talento_humano",
+    { p_catalogo: "departamentos", p_limite: TODAS },
+    esGestion(rol),
   );
   const conFechas = reporte === "reporte_asistencia" || reporte === "reporte_indicadores";
   const [pagina, setPagina] = useState(1);
@@ -48,7 +49,7 @@ export function Indicadores() {
       const filas: Fila[] = [];
       for (let offset = 0; ; offset += 5000) {
         const lote = await llamarRpc<Lista>(reporte, {
-          p_limite: 5000,
+          p_limite: TODAS,
           p_desplazamiento: offset,
           ...(conFechas ? { p_desde: desde, p_hasta: hasta } : {}),
         });
@@ -73,14 +74,14 @@ export function Indicadores() {
   const r = useConsulta<Lista>(
     reporte,
     conFechas
-      ? { p_desde: desde, p_hasta: hasta, p_desplazamiento: (pagina - 1) * 25 }
-      : { p_desplazamiento: (pagina - 1) * 25 },
+      ? { p_desde: desde, p_hasta: hasta, p_desplazamiento: (pagina - 1) * POR_PAGINA }
+      : { p_desplazamiento: (pagina - 1) * POR_PAGINA },
   );
   return (
     <Pagina
       titulo={textos.titulos.indicadores}
       subtitulo={textos.subtitulos.indicadores}
-      roles={["administrador", "talento_humano", "jefe"]}
+      roles={rolesDe("/indicadores-reportes")}
     >
       <div className="mb-5 flex flex-wrap items-end gap-3">
         <CampoSuelto etiqueta={textos.campos.fecha_desde}>
@@ -89,7 +90,7 @@ export function Indicadores() {
         <CampoSuelto etiqueta={textos.campos.fecha_hasta}>
           <Input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} />
         </CampoSuelto>
-        {(rol === "administrador" || rol === "talento_humano") && (
+        {esGestion(rol) && (
           <CampoSuelto etiqueta={textos.asistencia.departamento}>
             <SelectNativo value={departamento} onChange={(e) => setDepartamento(e.target.value)}>
               <option value="">{textos.asistencia.todosDepartamentos}</option>

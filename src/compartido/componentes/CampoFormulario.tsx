@@ -22,6 +22,8 @@ export type Campo = {
   placeholder?: string;
   maxLength?: number;
   inputMode?: "numeric" | "text";
+  /** Limpia lo que se escribe (por ejemplo, la cédula solo admite 10 números). */
+  filtro?: (valor: string) => string;
   /** Propiedades que dependen de lo que ya se escribió en otros campos (por ejemplo, el tipo de documento). */
   dinamico?: (valores: Record<string, string>) => Partial<Campo>;
   /** Subtítulo del grupo de campos al que pertenece (se muestra al cambiar de grupo). */

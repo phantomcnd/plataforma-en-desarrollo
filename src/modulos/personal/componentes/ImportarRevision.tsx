@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Download } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { TablaDatos } from "@/compartido/componentes/TablaDatos";
 import type { FilaLeida, TipoPlantilla } from "@/compartido/datos/plantillas";
 import { textos } from "@/compartido/textos/textos";
 import { interpolar } from "@/compartido/utilidades/plantilla";
 import type { FilaVista, Vista } from "./useImportacion";
+import { POR_PAGINA } from "@/compartido/datos/rpc";
 
 const t = textos.importacion;
 
@@ -64,7 +66,7 @@ export function ImportarRevision({
           <TablaDatos
             consulta={{
               data: {
-                filas: conError.slice((pagina - 1) * 25, pagina * 25),
+                filas: conError.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA),
                 total: conError.length,
               },
               isPending: false,
@@ -76,7 +78,8 @@ export function ImportarRevision({
             alPagina={setPagina}
           />
           <div>
-            <Button variant="outline" onClick={alBajarErrores}>
+            <Button variant="suave" onClick={alBajarErrores}>
+              <Download aria-hidden="true" />
               {t.descargarErrores}
             </Button>
           </div>

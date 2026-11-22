@@ -101,9 +101,9 @@ describe("Grupo 9: accesibilidad", () => {
   it("formulario con motivo", async () => {
     const { baseElement } = render(
       <Formulario
-        titulo={textos.acciones.anular}
+        titulo={textos.acciones.rechazar}
         campos={[{ clave: "motivo", tipo: "area" }]}
-        nombre="anular_solicitud"
+        nombre="rechazar_solicitud"
         convertir={(v) => v}
         alCerrar={() => {}}
       />,

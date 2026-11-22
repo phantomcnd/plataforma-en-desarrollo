@@ -33,6 +33,8 @@ export const textos = {
     sinFicha: "Sin ficha",
     ejemplo: "Mostrar datos de ejemplo",
     vacio: "No hay resultados con estos filtros. Cambie los filtros para continuar.",
+    sinRegistros: "Todavía no hay nada para mostrar aquí.",
+    bandejaVacia: "No tiene solicitudes por aprobar. Cuando alguien le envíe una, aparecerá aquí.",
     correcto: "Se guardaron los cambios.",
     confirmar: "Confirmar",
     nueva: "Nueva persona",

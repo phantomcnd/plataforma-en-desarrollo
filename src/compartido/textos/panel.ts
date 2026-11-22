@@ -21,6 +21,12 @@ export const panel = {
   sinTramite:
     "No tiene solicitudes en trámite. Use «Pedir vacaciones» o «Pedir permiso» para crear una.",
   revisar: "Revisar solicitudes",
+  // Una línea bajo cada acceso de «¿Qué desea hacer?» del Inicio.
+  ayudaRevisar: "Solicitudes que esperan su decisión.",
+  ayudaVacaciones: "Días de descanso que se descuentan de su saldo.",
+  ayudaPermiso: "Por horas o por días, para un asunto propio.",
+  ayudaInstitucional: "Por trabajo fuera de su puesto. No descuenta vacaciones.",
+  ayudaJustificar: "Explique un atraso o una falta de su asistencia.",
   quitarFiltros: "Quitar filtros",
   buscarAyuda: "Escriba un nombre o un código",
   seccionPersonales: "Datos personales",
@@ -85,7 +91,6 @@ export const hecho = {
   aprobadaFinal: "Aprobó la solicitud de {nombre}. Quedó Aprobada.",
   aprobadaPrimera: "Aprobó la solicitud de {nombre}. Ahora la revisa Talento Humano.",
   rechazada: "Rechazó la solicitud de {nombre}.",
-  anulada: "La solicitud quedó anulada.",
   baja: "{nombre} fue dada de baja. Sus solicitudes pendientes quedaron anuladas.",
   reactivada: "{nombre} fue reactivada.",
   saldo: "Se guardó el ajuste de saldo de {nombre}.",

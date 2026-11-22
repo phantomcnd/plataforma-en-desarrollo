@@ -3,11 +3,13 @@ import { Link } from "@tanstack/react-router";
 import { Pagina } from "@/compartido/componentes/Pagina";
 import { CampoSuelto } from "@/compartido/componentes/CampoSuelto";
 import { Button } from "@/components/ui/button";
+import { Download } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { textos } from "@/compartido/textos/textos";
 import { interpolar } from "@/compartido/utilidades/plantilla";
 import { ImportarRevision } from "../componentes/ImportarRevision";
 import { useImportacion } from "../componentes/useImportacion";
+import { rolesDe } from "@/compartido/utilidades/permisos";
 
 const t = textos.importacion;
 
@@ -61,7 +63,8 @@ export function Importar({
     <Pagina
       titulo={timbres ? t.timbres : saldos ? t.saldos : t.titulo}
       subtitulo={t.nada}
-      roles={["administrador", "talento_humano"]}
+      roles={rolesDe("/personal")}
+      volver={timbres ? "/asistencia" : "/personal"}
     >
       <ol className="grid max-w-4xl gap-4">
         {saldos ? (
@@ -79,7 +82,8 @@ export function Importar({
             </Paso>
             <Paso n={2} titulo={t.saldosPasos.dos} ayuda={t.saldosPasos.dosAyuda}>
               <div>
-                <Button variant="outline" onClick={imp.bajarPlantilla}>
+                <Button variant="suave" onClick={imp.bajarPlantilla}>
+                  <Download aria-hidden="true" />
                   {t.plantilla}
                 </Button>
               </div>
@@ -89,7 +93,8 @@ export function Importar({
           <>
             <Paso n={1} titulo={t.pasos.uno} ayuda={t.pasos.unoAyuda}>
               <div>
-                <Button variant="outline" onClick={imp.bajarPlantilla}>
+                <Button variant="suave" onClick={imp.bajarPlantilla}>
+                  <Download aria-hidden="true" />
                   {t.plantilla}
                 </Button>
               </div>

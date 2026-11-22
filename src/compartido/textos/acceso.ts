@@ -11,5 +11,14 @@ export const acceso = {
   recuperada:
     "Si ese correo tiene una cuenta, le enviamos un enlace para crear una nueva contraseña.",
   fallo: "El correo o la contraseña no son correctos. Revíselos e intente de nuevo.",
+  // Al crear la contraseña nueva, el sistema dice por qué no la aceptó.
+  claveFiltrada:
+    "Esa contraseña aparece en listas públicas de contraseñas filtradas y no es segura. Escriba otra.",
+  claveCorta: "La contraseña es muy corta. Escriba una más larga.",
+  claveCaracteres:
+    "A la contraseña le faltan tipos de caracteres (por ejemplo, letras y números). Escriba otra.",
+  claveIgual: "La contraseña nueva debe ser distinta de la anterior.",
+  claveNoGuardada:
+    "No se pudo guardar la contraseña. Pida un enlace nuevo con «¿Olvidó su contraseña?» e intente de nuevo.",
   googleFallo: "No pudimos ingresar con Google. Intente de nuevo o use su correo y contraseña.",
 } as const;

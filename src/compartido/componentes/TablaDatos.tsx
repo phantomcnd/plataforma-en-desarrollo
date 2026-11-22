@@ -8,6 +8,7 @@ import { interpolar } from "../utilidades/plantilla";
 import { valor } from "../utilidades/valor";
 import type { Lista, Fila } from "../datos/rpc";
 import { Estado } from "./Estado";
+import { POR_PAGINA } from "../datos/rpc";
 type Consulta = {
   data?: Lista | undefined;
   isPending: boolean;
@@ -21,6 +22,7 @@ export function TablaDatos({
   alPagina,
   accion,
   alQuitarFiltros,
+  vacio,
 }: {
   consulta: Consulta;
   columnas: string[];
@@ -28,6 +30,8 @@ export function TablaDatos({
   alPagina: (n: number) => void;
   accion?: ((fila: Fila) => React.ReactNode) | undefined;
   alQuitarFiltros?: (() => void) | undefined;
+  /** Mensaje propio cuando la lista está vacía sin filtros (por ejemplo, «Por aprobar»). */
+  vacio?: string | undefined;
 }) {
   const [agotado, setAgotado] = useState(false);
   useEffect(() => {
@@ -69,7 +73,9 @@ export function TablaDatos({
           <span className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
             <Inbox aria-hidden="true" className="size-6" />
           </span>
-          <p className="max-w-md text-muted-foreground">{textos.comun.vacio}</p>
+          <p className="max-w-md text-muted-foreground">
+            {alQuitarFiltros ? textos.comun.vacio : (vacio ?? textos.comun.sinRegistros)}
+          </p>
           {alQuitarFiltros && (
             <Button variant="outline" onClick={alQuitarFiltros}>
               {textos.panel.quitarFiltros}
@@ -78,7 +84,7 @@ export function TablaDatos({
         </div>
       ) : (
         <>
-          <div className="hidden overflow-x-auto rounded-md border border-border bg-card md:block">
+          <div className="hidden overflow-x-auto rounded-md border border-border bg-card lg:block">
             <table className="w-full border-collapse">
               <thead>
                 <tr className="border-b border-border">
@@ -119,7 +125,7 @@ export function TablaDatos({
               </tbody>
             </table>
           </div>
-          <div className="space-y-3 md:hidden">
+          <div className="grid gap-3 md:grid-cols-2 lg:hidden">
             {filas.map((f, i) => (
               <article
                 key={String(f["id"] ?? i)}
@@ -148,30 +154,35 @@ export function TablaDatos({
           </div>
         </>
       )}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <p
-          aria-live="polite"
-          className="rounded-md border border-border bg-card px-4 py-2 font-semibold text-primary"
-        >
-          {interpolar(textos.panel.mostrando, {
-            desde: Math.min(total, (pagina - 1) * 25 + 1),
-            hasta: Math.min(total, pagina * 25),
-            total,
-          })}
-        </p>
-        <div className="flex gap-2">
-          <Button variant="outline" disabled={pagina === 1} onClick={() => alPagina(pagina - 1)}>
-            {textos.comun.anterior}
-          </Button>
-          <Button
-            variant="outline"
-            disabled={pagina * 25 >= total}
-            onClick={() => alPagina(pagina + 1)}
-          >
-            {textos.comun.siguiente}
-          </Button>
+      {total > 0 && (
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <p aria-live="polite" className="text-muted-foreground">
+            {interpolar(textos.panel.mostrando, {
+              desde: Math.min(total, (pagina - 1) * POR_PAGINA + 1),
+              hasta: Math.min(total, pagina * POR_PAGINA),
+              total,
+            })}
+          </p>
+          {(total > POR_PAGINA || pagina > 1) && (
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                disabled={pagina === 1}
+                onClick={() => alPagina(pagina - 1)}
+              >
+                {textos.comun.anterior}
+              </Button>
+              <Button
+                variant="outline"
+                disabled={pagina * POR_PAGINA >= total}
+                onClick={() => alPagina(pagina + 1)}
+              >
+                {textos.comun.siguiente}
+              </Button>
+            </div>
+          )}
         </div>
-      </div>
+      )}
     </div>
   );
 }

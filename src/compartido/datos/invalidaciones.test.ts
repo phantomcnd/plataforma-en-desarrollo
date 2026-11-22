@@ -5,7 +5,6 @@ describe("Grupo 6: invalidaciones", () => {
     "crear_solicitud",
     "aprobar_solicitud",
     "rechazar_solicitud",
-    "anular_solicitud",
     "registrar_timbre_manual",
     "marcar_timbre",
     "anular_timbre",

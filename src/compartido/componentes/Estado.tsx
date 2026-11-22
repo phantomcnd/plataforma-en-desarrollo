@@ -18,7 +18,7 @@ export function Estado({ valor, label }: { valor: string; label: string }) {
   return (
     <span
       className={cn(
-        "inline-flex max-w-full items-center gap-1.5 rounded px-2 py-1 text-base font-semibold",
+        "inline-flex max-w-full items-center gap-1.5 rounded px-2 py-1 text-base font-semibold whitespace-nowrap",
         rechazada
           ? "bg-destructive/10 text-destructive"
           : aprobada
@@ -26,7 +26,7 @@ export function Estado({ valor, label }: { valor: string; label: string }) {
             : pendiente
               ? "bg-warning/20 text-foreground"
               : valor === "aprobada_jefe"
-                ? "bg-chart-5/15 text-foreground"
+                ? "bg-primary/15 text-foreground"
                 : "bg-muted text-muted-foreground",
       )}
     >

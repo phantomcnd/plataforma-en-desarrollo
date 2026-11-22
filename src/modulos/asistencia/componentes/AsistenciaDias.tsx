@@ -5,6 +5,7 @@ import type { Lista } from "@/compartido/datos/rpc";
 import { CampoSuelto } from "@/compartido/componentes/CampoSuelto";
 import { TablaDatos } from "@/compartido/componentes/TablaDatos";
 import { Button } from "@/components/ui/button";
+import { FilePenLine } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { SelectNativo } from "@/components/ui/select-nativo";
 import { textos } from "@/compartido/textos/textos";
@@ -13,6 +14,8 @@ import {
   presentarDia,
   type EventoJustificable,
 } from "@/compartido/utilidades/asistencia";
+import { POR_PAGINA, TODAS } from "@/compartido/datos/rpc";
+import { esGestion } from "@/compartido/utilidades/permisos";
 
 const t = textos.asistencia;
 const hoy = () =>
@@ -37,10 +40,10 @@ export function AsistenciaDias({ propia }: { propia: boolean }) {
   const resumen = useResumen();
   const rol = resumen.data?.rol;
   const propiaId = resumen.data?.funcionario_id ?? undefined;
-  const puedeFiltrarDepartamento = !propia && (rol === "administrador" || rol === "talento_humano");
+  const puedeFiltrarDepartamento = !propia && esGestion(rol);
   const departamentos = useConsulta<Lista>(
     "listar_catalogo",
-    { p_catalogo: "departamentos", p_limite: 5000 },
+    { p_catalogo: "departamentos", p_limite: TODAS },
     puedeFiltrarDepartamento,
   );
   const rangoValido =
@@ -51,7 +54,7 @@ export function AsistenciaDias({ propia }: { propia: boolean }) {
       p_desde: desde,
       p_hasta: hasta,
       p_solo_novedades: soloNovedades,
-      p_desplazamiento: (pagina - 1) * 25,
+      p_desplazamiento: (pagina - 1) * POR_PAGINA,
       ...(departamento ? { p_departamento_id: departamento } : {}),
       ...(propia ? { p_empleado_id: propiaId } : {}),
     },
@@ -132,6 +135,7 @@ export function AsistenciaDias({ propia }: { propia: boolean }) {
                           params={{ tipo: "justificacion" }}
                           search={{ fecha: String(f["fecha"]), evento }}
                         >
+                          <FilePenLine aria-hidden="true" />
                           {botonDe[evento]}
                         </Link>
                       </Button>

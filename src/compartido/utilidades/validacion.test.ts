@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cedulaValida, validarCampos } from "./validacion";
+import { cedulaValida, filtrar, filtroCedula, filtroPasaporte, validarCampos } from "./validacion";
 import type { Campo } from "../componentes/CampoFormulario";
 describe("cedulaValida", () => {
   it("acepta una cédula con dígito verificador correcto", () =>
@@ -107,5 +107,37 @@ describe("reglas del servidor que se avisan antes de enviar", () => {
   it("los días de un horario son obligatorios salvo que sean opcionales", () => {
     expect(validarCampos([{ clave: "dias_semana", tipo: "dias" }], {})["dias_semana"]).toBeTruthy();
     expect(validarCampos([{ clave: "dias_semana", tipo: "dias", opcional: true }], {})).toEqual({});
+  });
+});
+describe("filtros del número de documento", () => {
+  it("la cédula solo admite números y hasta 10", () => {
+    expect(filtroCedula("05a0-2345 678999")).toBe("0502345678");
+  });
+  it("el pasaporte solo admite letras y números, en mayúscula y hasta 13", () => {
+    expect(filtroPasaporte("ab-12 cd34ef5678xyz")).toBe("AB12CD34EF567");
+  });
+  it("al cambiar el tipo de documento se vuelve a filtrar el número", () => {
+    const campos: Campo[] = [
+      { clave: "tipo_documento" },
+      {
+        clave: "documento",
+        dinamico: (v) => ({
+          filtro: v["tipo_documento"] === "pasaporte" ? filtroPasaporte : filtroCedula,
+        }),
+      },
+    ];
+    const valores = { tipo_documento: "cedula", documento: "X12345678901" };
+    expect(filtrar(campos, valores)["documento"]).toBe("1234567890");
+  });
+});
+describe("nombre igual que en el servidor", () => {
+  const campos: Campo[] = [{ clave: "nombres" }];
+  const error = (nombres: string) => validarCampos(campos, { nombres })["nombres"] ?? "";
+  it("acepta letras del español, apóstrofo, punto y guion", () => {
+    expect(error("Ñuñez O’Brien-Pérez Jr.")).toBe("");
+  });
+  it("rechaza letras que el servidor no acepta y nombres de más de 120 caracteres", () => {
+    expect(error("François")).not.toBe("");
+    expect(error("A".repeat(121))).not.toBe("");
   });
 });

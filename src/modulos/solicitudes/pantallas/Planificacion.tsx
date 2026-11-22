@@ -1,23 +1,26 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useConsulta, useResumen } from "@/compartido/datos/consultas";
+import { esGestion, listaSolicitudes } from "@/compartido/utilidades/permisos";
 import type { Lista } from "@/compartido/datos/rpc";
 import { Pagina } from "@/compartido/componentes/Pagina";
 import { TablaDatos } from "@/compartido/componentes/TablaDatos";
 import { Formulario, type Campo } from "@/compartido/componentes/Formulario";
 import { Button } from "@/components/ui/button";
+import { Palmtree } from "lucide-react";
 import { textos } from "@/compartido/textos/textos";
 import { camposPersona } from "@/compartido/utilidades/campoPersona";
+import { POR_PAGINA, TODAS } from "@/compartido/datos/rpc";
 export function Planificacion() {
   const [pagina, setPagina] = useState(1);
   const [abierto, setAbierto] = useState(false);
   const resumen = useResumen();
   const q = useConsulta<Lista>("listar_planificacion", {
-    p_propias: !["administrador", "talento_humano"].includes(resumen.data?.rol ?? ""),
-    p_desplazamiento: (pagina - 1) * 25,
+    p_propias: !esGestion(resumen.data?.rol),
+    p_desplazamiento: (pagina - 1) * POR_PAGINA,
   });
-  const esTH = ["administrador", "talento_humano"].includes(resumen.data?.rol ?? "");
-  const personas = useConsulta<Lista>("listar_personal", { p_limite: 5000 }, esTH);
+  const esTH = esGestion(resumen.data?.rol);
+  const personas = useConsulta<Lista>("listar_personal", { p_limite: TODAS }, esTH);
   const campos: Campo[] = [
     { clave: "fecha_desde", tipo: "date" },
     { clave: "fecha_hasta", tipo: "date" },
@@ -37,6 +40,7 @@ export function Planificacion() {
     <Pagina
       titulo={textos.titulos.planificacion}
       subtitulo={textos.subtitulos.planificacion}
+      volver={listaSolicitudes(resumen.data?.rol, !esTH)}
       accion={<Button onClick={() => setAbierto(true)}>{textos.comun.planificar}</Button>}
     >
       <TablaDatos
@@ -51,6 +55,7 @@ export function Planificacion() {
               params={{ tipo: "vacaciones" }}
               search={{ fecha: String(f["fecha_desde"]), hasta: String(f["fecha_hasta"]) }}
             >
+              <Palmtree aria-hidden="true" />
               {textos.tandaFinal.pedirPlan}
             </Link>
           </Button>

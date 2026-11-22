@@ -7,7 +7,6 @@ const permitidas = [
   "crear_solicitud",
   "aprobar_solicitud",
   "rechazar_solicitud",
-  "anular_solicitud",
   "guardar_funcionario",
   "guardar_catalogo",
   "guardar_planificacion",

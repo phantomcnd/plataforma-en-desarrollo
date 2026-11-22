@@ -19,6 +19,12 @@ describe("fechas en español", () => {
     expect(valor("BCL-021")).toBe("BCL-021");
     expect(valor(null)).toBe("No registrado");
   });
+  it("los días con decimales se muestran con 2 como máximo (como Latacunga)", () => {
+    expect(valor(33.082191780821915)).toBe("33,08");
+    expect(valor(32.75)).toBe("32,75");
+    expect(valor(30)).toBe("30");
+    expect(valor(2026)).toBe("2026");
+  });
 });
 describe("horas", () => {
   it("quita los segundos", () => {

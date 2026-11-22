@@ -5,11 +5,15 @@ import { Pagina } from "@/compartido/componentes/Pagina";
 import { TablaDatos } from "@/compartido/componentes/TablaDatos";
 import { Formulario, type Campo } from "@/compartido/componentes/Formulario";
 import { Button } from "@/components/ui/button";
+import { Pencil, Power } from "lucide-react";
 import { textos, etiqueta } from "@/compartido/textos/textos";
 import { ayudasCatalogo, catalogoUno } from "@/compartido/textos/catalogos";
 import { Parametros } from "../componentes/Parametros";
+import { Pestanas } from "@/compartido/componentes/Pestanas";
 import { numeroOpcional } from "@/compartido/utilidades/numeroOpcional";
 import { interpolar } from "@/compartido/utilidades/plantilla";
+import { POR_PAGINA } from "@/compartido/datos/rpc";
+import { rolesDe } from "@/compartido/utilidades/permisos";
 const camposCatalogo: Record<string, string[]> = {
   departamentos: ["nombre", "jefe_id"],
   regimenes: ["nombre"],
@@ -69,7 +73,7 @@ export function Catalogos() {
   const esParametros = catalogo === "parametros";
   const q = useConsulta<Lista>(
     "listar_catalogo",
-    { p_catalogo: catalogo, p_desplazamiento: (pagina - 1) * 25 },
+    { p_catalogo: catalogo, p_desplazamiento: (pagina - 1) * POR_PAGINA },
     !esParametros,
   );
   const clase = valores["clase"] || String(editando?.["clase"] ?? "semanal");
@@ -132,7 +136,7 @@ export function Catalogos() {
     <Pagina
       titulo={textos.titulos.catalogos}
       subtitulo={textos.subtitulos.catalogos}
-      roles={["administrador", "talento_humano"]}
+      roles={rolesDe("/catalogos")}
       accion={
         !esParametros && (
           <Button
@@ -146,21 +150,14 @@ export function Catalogos() {
         )
       }
     >
-      <div className="mb-5 flex flex-wrap gap-3">
-        {Object.entries(textos.catalogos).map(([k, v]) => (
-          <Button
-            key={k}
-            variant={k === catalogo ? "default" : "outline"}
-            aria-pressed={k === catalogo}
-            onClick={() => {
-              setCatalogo(k);
-              setPagina(1);
-            }}
-          >
-            {v}
-          </Button>
-        ))}
-      </div>
+      <Pestanas
+        opciones={Object.entries(textos.catalogos).map(([k, v]) => ({ valor: k, titulo: v }))}
+        valor={catalogo}
+        alCambiar={(k) => {
+          setCatalogo(k);
+          setPagina(1);
+        }}
+      />
       {esParametros ? (
         <Parametros />
       ) : (
@@ -178,9 +175,11 @@ export function Catalogos() {
                   setEditando(f);
                 }}
               >
+                <Pencil aria-hidden="true" />
                 {textos.comun.editar}
               </Button>
               <Button variant="outline" onClick={() => setCambiarEstado(f)}>
+                <Power aria-hidden="true" />
                 {f["activo"] === false ? textos.tandaFinal.activar : textos.tandaFinal.desactivar}
               </Button>
             </div>

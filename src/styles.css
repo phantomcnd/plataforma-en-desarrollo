@@ -197,11 +197,16 @@
   .foco-claro :focus-visible {
     outline-color: var(--sidebar-foreground);
   }
+  /* Una palabra larga (un correo) baja de línea solo si no cabe; nunca se parte una palabra que sí cabe. */
   p,
   label,
   a,
   td,
+  dd {
+    overflow-wrap: break-word;
+  }
+  /* Los títulos de columna no se parten: si la tabla no cabe, se desplaza de lado. */
   th {
-    overflow-wrap: anywhere;
+    white-space: nowrap;
   }
 }

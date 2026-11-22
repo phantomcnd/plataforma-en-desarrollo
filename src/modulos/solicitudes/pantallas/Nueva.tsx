@@ -2,11 +2,12 @@ import { useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useConsulta, useResumen } from "@/compartido/datos/consultas";
+import { esGestion, listaSolicitudes } from "@/compartido/utilidades/permisos";
 import type { Lista } from "@/compartido/datos/rpc";
 import { Pagina } from "@/compartido/componentes/Pagina";
 import { Formulario, type Campo } from "@/compartido/componentes/Formulario";
 import { textos, etiqueta } from "@/compartido/textos/textos";
-import { llamarRpc, type Fila } from "@/compartido/datos/rpc";
+import { llamarRpc, type Fila, TODAS } from "@/compartido/datos/rpc";
 import { interpolar } from "@/compartido/utilidades/plantilla";
 import { camposPersona } from "@/compartido/utilidades/campoPersona";
 import { bloqueada } from "@/compartido/utilidades/solicitud";
@@ -19,14 +20,14 @@ export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<s
   const [preview, setPreview] = useState<Fila>();
   const resumen = useResumen();
   const [valores, setValores] = useState(inicial);
-  const esTH = ["administrador", "talento_humano"].includes(resumen.data?.rol ?? "");
+  const esTH = esGestion(resumen.data?.rol);
   // Quien tiene ficha pide por defecto para sí: el campo «Funcionario» queda fijo en su nombre.
   const propioId = resumen.data?.funcionario_id ?? undefined;
-  const personas = useConsulta<Lista>("listar_personal", { p_limite: 5000 }, esTH);
+  const personas = useConsulta<Lista>("listar_personal", { p_limite: TODAS }, esTH);
   const ultimaVistaPrevia = useRef(0);
   const tipos = useConsulta<Lista>("listar_catalogo", {
     p_catalogo: "tipos_permiso",
-    p_limite: 5000,
+    p_limite: TODAS,
   });
   const justificacion = tipo === "justificacion";
 
@@ -143,7 +144,11 @@ export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<s
   };
 
   return (
-    <Pagina titulo={etiqueta(tipo)} subtitulo={textos.subtitulos.propias}>
+    <Pagina
+      titulo={etiqueta(tipo)}
+      subtitulo={textos.subtitulos.propias}
+      volver={listaSolicitudes(resumen.data?.rol, !esTH)}
+    >
       {abierto && (
         <Formulario
           titulo={etiqueta(tipo)}

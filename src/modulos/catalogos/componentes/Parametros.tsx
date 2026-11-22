@@ -4,16 +4,18 @@ import type { Fila, Lista } from "@/compartido/datos/rpc";
 import { TablaDatos } from "@/compartido/componentes/TablaDatos";
 import { Formulario } from "@/compartido/componentes/Formulario";
 import { Button } from "@/components/ui/button";
+import { Pencil } from "lucide-react";
 import { textos } from "@/compartido/textos/textos";
 import { parametros, textosParametros } from "@/compartido/textos/catalogos";
 import { numeroOpcional } from "@/compartido/utilidades/numeroOpcional";
+import { TODAS } from "@/compartido/datos/rpc";
 
 /**
  * Parámetros de vacaciones: la lista es fija (los que usa el servidor) y siempre se ven todos, también
  * los que aún no tienen valor. Solo se cambia el número; la clave técnica nunca se escribe ni se muestra.
  */
 export function Parametros() {
-  const q = useConsulta<Lista>("listar_catalogo", { p_catalogo: "parametros", p_limite: 100 });
+  const q = useConsulta<Lista>("listar_catalogo", { p_catalogo: "parametros", p_limite: TODAS });
   const [editando, setEditando] = useState<Fila>();
   const filas: Fila[] = Object.entries(parametros).map(([clave, p]) => ({
     clave,
@@ -31,6 +33,7 @@ export function Parametros() {
         alPagina={() => undefined}
         accion={(f) => (
           <Button variant="outline" onClick={() => setEditando(f)}>
+            <Pencil aria-hidden="true" />
             {f["valor"] == null ? textosParametros.registrar : textos.comun.editar}
           </Button>
         )}

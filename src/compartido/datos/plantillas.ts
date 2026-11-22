@@ -3,7 +3,7 @@ import { textos } from "../textos/textos";
 import { interpolar } from "../utilidades/plantilla";
 import { ErrorPlantilla, leerTabla } from "../utilidades/archivoTabular";
 import { descargar } from "./exportar";
-import { llamarRpc, type Lista } from "./rpc";
+import { llamarRpc, TODAS, type Lista } from "./rpc";
 
 /** Las plantillas de Excel que acepta el sistema: personal, timbres y saldos de vacaciones. */
 export type TipoPlantilla = "personal" | "timbres" | "saldos";
@@ -27,7 +27,7 @@ export const columnasDe = (tipo: TipoPlantilla): readonly Columna[] => t.columna
 /** Opciones de cada lista desplegable (nombres de los catálogos activos y las listas fijas). */
 async function cargarListas(tipo: TipoPlantilla): Promise<Record<string, readonly string[]>> {
   const nombres = async (catalogo: string) => {
-    const r = await llamarRpc<Lista>("listar_catalogo", { p_catalogo: catalogo, p_limite: 5000 });
+    const r = await llamarRpc<Lista>("listar_catalogo", { p_catalogo: catalogo, p_limite: TODAS });
     return r.filas.filter((f) => f["activo"]).map((f) => String(f["nombre"]));
   };
   if (tipo !== "personal") return t.listas;
@@ -101,7 +101,7 @@ export async function crearPlantilla(
 
 /** La plantilla de saldos ya trae a todo el personal activo (código y nombre): solo falta escribir los días. */
 async function filasDeSaldos(): Promise<string[][]> {
-  const r = await llamarRpc<Lista>("listar_personal", { p_estado: "activo", p_limite: 5000 });
+  const r = await llamarRpc<Lista>("listar_personal", { p_estado: "activo", p_limite: TODAS });
   return r.filas
     .map((f) => [String(f["codigo"] ?? ""), String(f["nombres"] ?? ""), ""])
     .sort((a, b) => (a[0] ?? "").localeCompare(b[0] ?? ""));

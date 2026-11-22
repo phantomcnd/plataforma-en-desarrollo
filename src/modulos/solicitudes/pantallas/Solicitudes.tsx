@@ -8,10 +8,13 @@ import { SelectNativo } from "@/components/ui/select-nativo";
 import { TablaDatos } from "@/compartido/componentes/TablaDatos";
 import { Formulario } from "@/compartido/componentes/Formulario";
 import { Button } from "@/components/ui/button";
+import { Building2, CalendarRange, Check, Eye, FileText, X } from "lucide-react";
 import { textos } from "@/compartido/textos/textos";
 import { interpolar } from "@/compartido/utilidades/plantilla";
 import { valor } from "@/compartido/utilidades/valor";
 import { presentarSolicitud } from "@/compartido/utilidades/solicitud";
+import { POR_PAGINA } from "@/compartido/datos/rpc";
+import { esGestion, rolesDe } from "@/compartido/utilidades/permisos";
 
 const tiposSolicitud = ["vacaciones", "permiso_personal", "permiso_institucional", "justificacion"];
 
@@ -29,17 +32,17 @@ export function Solicitudes({
   const [decision, setDecision] = useState<{ fila: Fila; accion: "aprobar" | "rechazar" }>();
   const rol = useResumen().data?.rol;
   const esAdmin = rol === "administrador";
-  const esTH = esAdmin || rol === "talento_humano";
+  const esTH = esGestion(rol);
   const [suplencia, setSuplencia] = useState(false);
   const q = useConsulta<Lista>(
     bandeja ? "bandeja_aprobacion" : "listar_solicitudes",
     bandeja
-      ? { p_desplazamiento: (pagina - 1) * 25, p_incluir_suplencia: suplencia }
+      ? { p_desplazamiento: (pagina - 1) * POR_PAGINA, p_incluir_suplencia: suplencia }
       : {
           p_propias: propias,
           p_estado: estado || null,
           p_tipo: tipo || null,
-          p_desplazamiento: (pagina - 1) * 25,
+          p_desplazamiento: (pagina - 1) * POR_PAGINA,
           p_mostrar_ejemplo: ejemplo,
         },
   );
@@ -68,20 +71,34 @@ export function Solicitudes({
             ? textos.subtitulos.propias
             : textos.subtitulos.solicitudes
       }
-      roles={
-        bandeja
-          ? ["administrador", "talento_humano", "jefe"]
-          : propias
-            ? undefined
-            : ["administrador", "talento_humano"]
-      }
+      roles={bandeja ? rolesDe("/por-aprobar") : propias ? undefined : rolesDe("/solicitudes")}
       accion={
         !bandeja && (
-          <Button asChild>
-            <Link to="/mis-solicitudes/nueva/$tipo" params={{ tipo: "vacaciones" }}>
-              {textos.inicio.vacaciones}
-            </Link>
-          </Button>
+          <>
+            <Button asChild>
+              <Link to="/mis-solicitudes/nueva/$tipo" params={{ tipo: "vacaciones" }}>
+                {textos.inicio.vacaciones}
+              </Link>
+            </Button>
+            <Button asChild variant="suave">
+              <Link to="/mis-solicitudes/nueva/$tipo" params={{ tipo: "permiso_personal" }}>
+                <FileText aria-hidden="true" />
+                {textos.inicio.permiso}
+              </Link>
+            </Button>
+            <Button asChild variant="suave">
+              <Link to="/mis-solicitudes/nueva/$tipo" params={{ tipo: "permiso_institucional" }}>
+                <Building2 aria-hidden="true" />
+                {textos.tandaFinal.permisoInstitucional}
+              </Link>
+            </Button>
+            <Button asChild variant="suave">
+              <Link to="/mis-solicitudes/planificacion">
+                <CalendarRange aria-hidden="true" />
+                {textos.titulos.planificacion}
+              </Link>
+            </Button>
+          </>
         )
       }
     >
@@ -122,19 +139,6 @@ export function Solicitudes({
                 ))}
               </SelectNativo>
             </CampoSuelto>
-            <Button asChild variant="outline">
-              <Link to="/mis-solicitudes/nueva/$tipo" params={{ tipo: "permiso_personal" }}>
-                {textos.inicio.permiso}
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link to="/mis-solicitudes/nueva/$tipo" params={{ tipo: "permiso_institucional" }}>
-                {textos.tandaFinal.permisoInstitucional}
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link to="/mis-solicitudes/planificacion">{textos.titulos.planificacion}</Link>
-            </Button>
             {!propias && esAdmin && (
               <label>
                 <input
@@ -173,6 +177,7 @@ export function Solicitudes({
         ]}
         pagina={pagina}
         alPagina={setPagina}
+        vacio={bandeja ? textos.comun.bandejaVacia : undefined}
         alQuitarFiltros={
           hayFiltros
             ? () => {
@@ -186,19 +191,22 @@ export function Solicitudes({
           <div className="flex flex-wrap gap-2">
             {bandeja && (
               <Button onClick={() => setDecision({ fila: f, accion: "aprobar" })}>
+                <Check aria-hidden="true" />
                 {textos.acciones.aprobar}
               </Button>
             )}
             <Button asChild variant="outline">
               <Link to="/solicitud/$id" params={{ id: String(f["id"]) }}>
+                <Eye aria-hidden="true" />
                 {textos.comun.ver}
               </Link>
             </Button>
             {bandeja && (
               <Button
-                variant="outline"
+                variant="peligro"
                 onClick={() => setDecision({ fila: f, accion: "rechazar" })}
               >
+                <X aria-hidden="true" />
                 {textos.acciones.rechazar}
               </Button>
             )}

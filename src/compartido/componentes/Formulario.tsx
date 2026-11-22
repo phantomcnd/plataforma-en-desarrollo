@@ -7,7 +7,7 @@ import { textos } from "../textos/textos";
 import { validacion } from "../textos/validacion";
 import type { NombreRpc } from "../datos/rpc";
 import { errorAmigable } from "../utilidades/errores";
-import { validarCampos } from "../utilidades/validacion";
+import { filtrar, validarCampos } from "../utilidades/validacion";
 import { subirAdjunto, type BucketAdjunto } from "../datos/adjuntos";
 import { ErrorServidor } from "../datos/rpc";
 import { CampoFormulario, type Campo } from "./CampoFormulario";
@@ -67,7 +67,7 @@ export function Formulario({
     return () => clearTimeout(t);
   }, [escritos]);
   const cambiar = (clave: string, valor: string) => {
-    setValores((p) => ({ ...p, [clave]: valor }));
+    setValores((p) => filtrar(campos, { ...p, [clave]: valor }));
     setErrores((p) => (p[clave] ? { ...p, [clave]: "" } : p));
   };
   const enviar = async (e: React.FormEvent) => {

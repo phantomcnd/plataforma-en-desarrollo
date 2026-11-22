@@ -7,6 +7,8 @@ import { Formulario, type Campo } from "@/compartido/componentes/Formulario";
 import { Button } from "@/components/ui/button";
 import { textos } from "@/compartido/textos/textos";
 import { VisorAdjunto } from "@/compartido/componentes/VisorAdjunto";
+import { POR_PAGINA, TODAS } from "@/compartido/datos/rpc";
+import { rolesDe } from "@/compartido/utilidades/permisos";
 export function Novedades() {
   const [pagina, setPagina] = useState(1);
   const [abierto, setAbierto] = useState(false);
@@ -24,19 +26,19 @@ export function Novedades() {
       ? {
           p_desde: `${anio}-01-01`,
           p_hasta: `${anio}-12-31`,
-          p_desplazamiento: (pagina - 1) * 25,
+          p_desplazamiento: (pagina - 1) * POR_PAGINA,
         }
-      : { p_desplazamiento: (pagina - 1) * 25 },
+      : { p_desplazamiento: (pagina - 1) * POR_PAGINA },
     Boolean(rol),
   );
   const personas = useConsulta<Lista>(
     "listar_personal",
-    { p_limite: 5000 },
+    { p_limite: TODAS },
     Boolean(rol) && !esJefe,
   );
   const tipos = useConsulta<Lista>(
     "listar_catalogo",
-    { p_catalogo: "tipos_novedad", p_limite: 5000 },
+    { p_catalogo: "tipos_novedad", p_limite: TODAS },
     Boolean(rol) && !esJefe,
   );
   const opciones = (l?: Lista) =>
@@ -56,7 +58,7 @@ export function Novedades() {
     <Pagina
       titulo={textos.titulos.novedades}
       subtitulo={esJefe ? textos.panel.novedadesAnio : textos.subtitulos.novedades}
-      roles={["administrador", "talento_humano", "jefe"]}
+      roles={rolesDe("/novedades")}
       accion={!esJefe && <Button onClick={() => setAbierto(true)}>{textos.comun.novedad}</Button>}
     >
       <TablaDatos

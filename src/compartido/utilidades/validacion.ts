@@ -16,6 +16,24 @@ export function cedulaValida(texto: string): boolean {
   }
   return (10 - (suma % 10)) % 10 === Number(texto[9]);
 }
+/** Al escribir la cédula solo quedan números, hasta 10. */
+export const filtroCedula = (v: string) => v.replace(/\D/g, "").slice(0, 10);
+/** Al escribir el pasaporte solo quedan letras (en mayúscula) y números, hasta 13. */
+export const filtroPasaporte = (v: string) =>
+  v
+    .replace(/[^A-Za-z0-9]/g, "")
+    .toUpperCase()
+    .slice(0, 13);
+/** Aplica el filtro de cada campo (también si cambió otro campo del que depende, como el tipo de documento). */
+export function filtrar(campos: Campo[], valores: Valores): Valores {
+  const limpios = { ...valores };
+  for (const c of campos) {
+    const filtro = c.dinamico?.(limpios).filtro ?? c.filtro;
+    const v = limpios[c.clave];
+    if (filtro && v) limpios[c.clave] = filtro(v);
+  }
+  return limpios;
+}
 const correoValido = (v: string) =>
   /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(v);
 const fechaValida = (v: string) => {
@@ -59,7 +77,11 @@ function validarUno(c: Campo, v: string, valores: Valores): string {
     if (c.positivo && n <= 0) return t.numeroPositivo;
     return n < 0 && !c.negativo ? t.numeroNegativo : "";
   }
-  if (c.clave === "nombres") return /^\p{L}[\p{L} .'-]{2,}$/u.test(texto) ? "" : t.nombres;
+  // Misma regla que `privado.validar_persona`: letras del español, espacio, punto, apóstrofo y guion; de 3 a 120.
+  if (c.clave === "nombres")
+    return /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ][A-Za-zÁÉÍÓÚÜÑáéíóúüñ'’. -]{2,119}$/.test(texto)
+      ? ""
+      : t.nombres;
   if (c.clave === "documento") {
     if (valores["tipo_documento"] === "pasaporte")
       return /^[A-Za-z0-9]{8,13}$/.test(texto) ? "" : t.pasaporte;

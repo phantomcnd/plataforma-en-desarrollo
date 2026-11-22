@@ -45,8 +45,6 @@ export const errores = {
     "No se pudo crear el acceso. Presione «Guardar cambios» de nuevo para reintentarlo.",
   ACCESO_CORREO_INVALIDO:
     "El correo no es válido para crear la cuenta. Revise que no tenga tildes, la letra ñ ni espacios y corríjalo en «Editar ficha».",
-  ACCESO_CLAVE_DEBIL:
-    "El documento no cumple los requisitos de contraseña del sistema. Revise el número del documento.",
   ELIMINAR_CON_CUENTA:
     "Esta persona ya tiene una cuenta en uso, por eso no se puede eliminar. Use «Dar de baja».",
   ELIMINAR_CON_HISTORIAL:

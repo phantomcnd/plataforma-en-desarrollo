@@ -9,6 +9,10 @@ import { Button } from "@/components/ui/button";
 import { textos, etiqueta } from "@/compartido/textos/textos";
 import { ahoraEcuador } from "@/compartido/utilidades/fecha";
 import { AsistenciaDias } from "../componentes/AsistenciaDias";
+import { Pestanas } from "@/compartido/componentes/Pestanas";
+import { Ban, FileSpreadsheet } from "lucide-react";
+import { POR_PAGINA, TODAS } from "@/compartido/datos/rpc";
+import { rolesDe } from "@/compartido/utilidades/permisos";
 
 export function Asistencia({ propia = false }: { propia?: boolean }) {
   const [vista, setVista] = useState<"dias" | "timbres">("dias");
@@ -24,14 +28,14 @@ export function Asistencia({ propia = false }: { propia?: boolean }) {
     "listar_timbres",
     {
       p_empleado_id: propia ? resumen.data?.funcionario_id : null,
-      p_desplazamiento: (pagina - 1) * 25,
+      p_desplazamiento: (pagina - 1) * POR_PAGINA,
       p_mostrar_ejemplo: ejemplo,
     },
     vista === "timbres" && (!propia || Boolean(resumen.data?.funcionario_id)),
   );
   const personas = useConsulta<Lista>(
     "listar_personal",
-    { p_limite: 5000 },
+    { p_limite: TODAS },
     manual && !propia && !esJefe,
   );
   const campos: Campo[] = [
@@ -61,7 +65,7 @@ export function Asistencia({ propia = false }: { propia?: boolean }) {
     <Pagina
       titulo={propia ? textos.titulos.miAsistencia : textos.titulos.asistencia}
       subtitulo={propia ? textos.subtitulos.miAsistencia : textos.subtitulos.asistencia}
-      roles={propia ? undefined : ["administrador", "talento_humano", "jefe"]}
+      roles={propia ? undefined : rolesDe("/asistencia")}
       accion={
         !propia &&
         !esJefe &&
@@ -71,23 +75,21 @@ export function Asistencia({ propia = false }: { propia?: boolean }) {
       }
     >
       <div className="mb-5 flex flex-wrap items-center gap-3">
-        <Button
-          variant={vista === "dias" ? "default" : "outline"}
-          aria-pressed={vista === "dias"}
-          onClick={() => elegir("dias")}
-        >
-          {textos.asistencia.verAsistencia}
-        </Button>
-        <Button
-          variant={vista === "timbres" ? "default" : "outline"}
-          aria-pressed={vista === "timbres"}
-          onClick={() => elegir("timbres")}
-        >
-          {textos.asistencia.verTimbres}
-        </Button>
+        <Pestanas
+          className=""
+          opciones={[
+            { valor: "dias" as const, titulo: textos.asistencia.verAsistencia },
+            { valor: "timbres" as const, titulo: textos.asistencia.verTimbres },
+          ]}
+          valor={vista}
+          alCambiar={elegir}
+        />
         {vista === "timbres" && !propia && !esJefe && (
-          <Button asChild variant="outline">
-            <Link to="/asistencia/importar">{textos.importacion.timbres}</Link>
+          <Button asChild variant="suave">
+            <Link to="/asistencia/importar">
+              <FileSpreadsheet aria-hidden="true" />
+              {textos.importacion.timbres}
+            </Link>
           </Button>
         )}
         {vista === "timbres" && esAdmin && !propia && (
@@ -115,10 +117,11 @@ export function Asistencia({ propia = false }: { propia?: boolean }) {
             !propia && !esJefe
               ? (f) => (
                   <Button
-                    variant="outline"
+                    variant="peligro"
                     disabled={Boolean(f["anulado"])}
                     onClick={() => setAnular(String(f["id"]))}
                   >
+                    <Ban aria-hidden="true" />
                     {textos.acciones.anular}
                   </Button>
                 )

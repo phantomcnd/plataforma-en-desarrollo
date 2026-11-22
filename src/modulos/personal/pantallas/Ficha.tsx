@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useConsulta, useResumen } from "@/compartido/datos/consultas";
+import { esGestion } from "@/compartido/utilidades/permisos";
 import { Pagina } from "@/compartido/componentes/Pagina";
 import { TablaDatos } from "@/compartido/componentes/TablaDatos";
 import { valor } from "@/compartido/utilidades/valor";
@@ -10,15 +11,17 @@ import { textos, etiqueta } from "@/compartido/textos/textos";
 import { errorAmigable } from "@/compartido/utilidades/errores";
 import { interpolar } from "@/compartido/utilidades/plantilla";
 import { presentarHistorial } from "@/compartido/utilidades/historial";
-import { Trash2 } from "lucide-react";
+import { Trash2, UserCheck, UserMinus } from "lucide-react";
 import { EditarFicha } from "../componentes/EditarFicha";
 import { EliminarPersona } from "../componentes/EliminarPersona";
 import { FichaDatos } from "../componentes/FichaDatos";
 import { FichaEncabezado } from "../componentes/FichaEncabezado";
 import { AjusteSaldo } from "../componentes/AjusteSaldo";
 import { CambiarClave } from "../componentes/CambiarClave";
+import { Pestanas } from "@/compartido/componentes/Pestanas";
 import { VisorAdjunto } from "@/compartido/componentes/VisorAdjunto";
 import { AvisoParametros } from "@/compartido/componentes/AvisoParametros";
+import { POR_PAGINA } from "@/compartido/datos/rpc";
 export function Ficha({ id, pestana }: { id?: string; pestana?: string | undefined }) {
   const resumen = useResumen();
   const eid = id ?? resumen.data?.funcionario_id;
@@ -37,7 +40,7 @@ export function Ficha({ id, pestana }: { id?: string; pestana?: string | undefin
   const [accion, setAccion] = useState("");
   const historial = useConsulta<Lista>(
     "historial_expediente",
-    { p_empleado_id: eid, p_desplazamiento: (pagina - 1) * 25 },
+    { p_empleado_id: eid, p_desplazamiento: (pagina - 1) * POR_PAGINA },
     Boolean(eid && tab === "historial"),
   );
   const novedades = useConsulta<Lista>(
@@ -50,12 +53,14 @@ export function Ficha({ id, pestana }: { id?: string; pestana?: string | undefin
     { p_empleado_id: eid },
     Boolean(eid && tab === "documentos"),
   );
-  const esTH = ["administrador", "talento_humano"].includes(resumen.data?.rol ?? "");
+  const esTH = esGestion(resumen.data?.rol);
   const esAdminFicha = resumen.data?.rol === "administrador";
   return (
     <Pagina
       titulo={propia ? textos.titulos.ficha : textos.titulos.fichaDe}
       subtitulo={propia ? textos.subtitulos.ficha : textos.subtitulos.fichaDe}
+      // «Mi ficha» está en el menú; la ficha de otra persona vuelve a su lista.
+      volver={id ? (resumen.data?.rol === "jefe" ? "/mi-equipo" : "/personal") : undefined}
     >
       {!eid ? (
         <p>{textos.sistema.cuentaSinFicha}</p>
@@ -70,7 +75,7 @@ export function Ficha({ id, pestana }: { id?: string; pestana?: string | undefin
                 <>
                   <Button onClick={() => setAccion("editar")}>{textos.comun.editarFicha}</Button>
                   {esAdminFicha && !q.data["usuario_id"] && (
-                    <Button variant="outline" onClick={() => setAccion("eliminar")}>
+                    <Button variant="peligro" onClick={() => setAccion("eliminar")}>
                       <Trash2 aria-hidden="true" />
                       {textos.comun.eliminar}
                     </Button>
@@ -79,27 +84,25 @@ export function Ficha({ id, pestana }: { id?: string; pestana?: string | undefin
                     variant="outline"
                     onClick={() => setAccion(q.data?.["activo"] ? "baja" : "reactivar")}
                   >
+                    {q.data?.["activo"] ? (
+                      <UserMinus aria-hidden="true" />
+                    ) : (
+                      <UserCheck aria-hidden="true" />
+                    )}
                     {q.data?.["activo"] ? textos.comun.baja : textos.comun.reactivar}
                   </Button>
                 </>
               )}
             </FichaEncabezado>
           )}
-          <div className="mb-5 flex flex-wrap gap-3">
-            {(esJefe
+          <Pestanas
+            opciones={(esJefe
               ? ["datos", "novedades"]
               : ["datos", "vacaciones", "novedades", "historial", "documentos"]
-            ).map((t) => (
-              <Button
-                key={t}
-                variant={t === tab ? "default" : "outline"}
-                aria-pressed={t === tab}
-                onClick={() => {
-                  setTab(t);
-                  setPagina(1);
-                }}
-              >
-                {t === "novedades"
+            ).map((t) => ({
+              valor: t,
+              titulo:
+                t === "novedades"
                   ? textos.titulos.novedades
                   : t === "historial"
                     ? textos.detalle.historial
@@ -107,10 +110,14 @@ export function Ficha({ id, pestana }: { id?: string; pestana?: string | undefin
                       ? textos.detalle.documentos
                       : t === "vacaciones"
                         ? textos.detalle.vacaciones
-                        : textos.detalle.datos}
-              </Button>
-            ))}
-          </div>
+                        : textos.detalle.datos,
+            }))}
+            valor={tab}
+            alCambiar={(t) => {
+              setTab(t);
+              setPagina(1);
+            }}
+          />
           {tab === "datos" && q.data && <FichaDatos ficha={q.data} />}
           {tab === "vacaciones" && (
             <div>

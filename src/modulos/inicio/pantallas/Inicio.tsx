@@ -12,6 +12,7 @@ import { errorAmigable } from "@/compartido/utilidades/errores";
 import { interpolar } from "@/compartido/utilidades/plantilla";
 import { valor } from "@/compartido/utilidades/valor";
 import { TarjetaAsistencia } from "../componentes/TarjetaAsistencia";
+import { AccesoRapido, fondoIcono, type Tono } from "../componentes/AccesoRapido";
 import {
   Users,
   ClipboardCheck,
@@ -23,16 +24,17 @@ import {
   Building2,
   FilePenLine,
 } from "lucide-react";
+import { POR_PAGINA } from "@/compartido/datos/rpc";
+import { esGestion } from "@/compartido/utilidades/permisos";
 
 type Ruta = "/por-aprobar" | "/personal" | "/asistencia" | "/mis-solicitudes" | "/agenda";
 type Icono = typeof Users;
-type Tono = "electric" | "turquoise" | "violet" | "orange";
 // Un color suave por tipo de dato ayuda a reconocer cada tarjeta sin leerla; el texto sigue siendo lo principal.
-const tonos: Record<Tono, string> = {
-  electric: "border-t-electric bg-electric/10 text-electric",
-  turquoise: "border-t-turquoise bg-turquoise/15 text-turquoise",
-  violet: "border-t-violet bg-violet/10 text-violet",
-  orange: "border-t-orange bg-orange/15 text-orange",
+const bordeArriba: Record<Tono, string> = {
+  electric: "border-t-electric",
+  turquoise: "border-t-turquoise",
+  violet: "border-t-violet",
+  orange: "border-t-orange",
 };
 
 // Una tarjeta es un enlace completo a donde se trabaja, o solo un dato (sin flechas ni gráficos).
@@ -52,7 +54,7 @@ function Tarjeta({
   const contenido = (
     <>
       <span
-        className={`mb-3 flex size-10 items-center justify-center rounded-lg ${tonos[tono].split(" ").slice(1).join(" ")}`}
+        className={`mb-3 flex size-10 items-center justify-center rounded-lg ${fondoIcono[tono]}`}
       >
         <Icon className="size-5" aria-hidden="true" />
       </span>
@@ -62,7 +64,7 @@ function Tarjeta({
       </div>
     </>
   );
-  const clase = `block min-w-0 rounded-lg border border-t-4 border-border bg-card p-4 shadow-panel ${tonos[tono].split(" ")[0]}`;
+  const clase = `block min-w-0 rounded-lg border border-t-4 border-border bg-card p-4 shadow-panel ${bordeArriba[tono]}`;
   return a ? (
     <Link to={a} className={`${clase} transition-shadow hover:shadow-md`}>
       {contenido}
@@ -79,7 +81,7 @@ export function Inicio() {
   const q = useResumen();
   useGenerarAlertas(q.data?.estado_cuenta === "ok");
   const rol = q.data?.rol;
-  const esTH = rol === "administrador" || rol === "talento_humano";
+  const esTH = esGestion(rol);
   const esJefe = rol === "jefe";
   const tieneFicha = Boolean(q.data?.funcionario_id);
   const hoy = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Guayaquil" }).format(
@@ -95,7 +97,7 @@ export function Inicio() {
   const agenda = useConsulta<Lista>("agenda_mes", { p_desde: hoy, p_hasta: hoy }, esJefe);
   const propias = useConsulta<Lista>(
     "listar_solicitudes",
-    { p_propias: true, p_limite: 25 },
+    { p_propias: true, p_limite: POR_PAGINA },
     tieneFicha && rol === "funcionario",
   );
   const ausentes = (agenda.data?.filas ?? []).filter((f) => f["estado"] === "aprobada");
@@ -195,6 +197,7 @@ export function Inicio() {
       </Tarjeta>
     </>
   );
+  const conAccesos = esTH || esJefe || tieneFicha;
   return (
     <Pagina titulo={textos.titulos.inicio} subtitulo={textos.subtitulos.inicio}>
       {q.error ? (
@@ -203,14 +206,16 @@ export function Inicio() {
           <Button onClick={() => q.refetch()}>{textos.comun.reintentar}</Button>
         </div>
       ) : (
-        <>
+        // Con ficha: a la izquierda los datos y «¿Qué desea hacer?»; a la derecha, la asistencia del día.
+        // En el celular quedan en ese mismo orden, uno debajo de otro.
+        <div className={tieneFicha ? "grid gap-x-5 gap-y-8 lg:grid-cols-3 lg:items-start" : ""}>
           <div
-            className={`grid gap-5 md:grid-cols-2 ${esTH ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}
+            className={`grid gap-5 sm:grid-cols-2 ${tieneFicha ? "lg:col-span-2" : esTH ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}
           >
             {esTH ? tarjetasTH : esJefe ? tarjetasJefe : rol ? tarjetasFuncionario : null}
           </div>
           {tieneFicha && (
-            <div className="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+            <div className="lg:col-start-3 lg:row-span-2 lg:row-start-1">
               <TarjetaAsistencia />
             </div>
           )}
@@ -221,49 +226,63 @@ export function Inicio() {
                 : textos.sistema.cuentaSinFicha}
             </p>
           )}
-          <h2 className="mb-3 mt-8 text-lg font-bold">{textos.panel.accionesRapidas}</h2>
-          <div className="flex flex-wrap gap-3">
-            {(esTH || esJefe) && (
-              <Button asChild>
-                <Link to="/por-aprobar">
-                  <ClipboardCheck aria-hidden="true" />
-                  {textos.panel.revisar}
-                </Link>
-              </Button>
-            )}
-            {tieneFicha && (
-              <>
-                <Button asChild variant={esTH || esJefe ? "outline" : "default"}>
-                  <Link to="/mis-solicitudes/nueva/$tipo" params={{ tipo: "vacaciones" }}>
-                    <Palmtree aria-hidden="true" />
-                    {textos.inicio.vacaciones}
-                  </Link>
-                </Button>
-                <Button asChild variant="outline">
-                  <Link to="/mis-solicitudes/nueva/$tipo" params={{ tipo: "permiso_personal" }}>
-                    <FileText aria-hidden="true" />
-                    {textos.inicio.permiso}
-                  </Link>
-                </Button>
-                <Button asChild variant="outline">
-                  <Link
-                    to="/mis-solicitudes/nueva/$tipo"
-                    params={{ tipo: "permiso_institucional" }}
-                  >
-                    <Building2 aria-hidden="true" />
-                    {textos.tandaFinal.permisoInstitucional}
-                  </Link>
-                </Button>
-                <Button asChild variant="outline">
-                  <Link to="/mi-asistencia">
-                    <FilePenLine aria-hidden="true" />
-                    {textos.inicio.justificar}
-                  </Link>
-                </Button>
-              </>
-            )}
-          </div>
-        </>
+          {conAccesos && (
+            <section
+              aria-labelledby="titulo-acciones"
+              className={tieneFicha ? "lg:col-span-2" : "mt-8"}
+            >
+              <h2 id="titulo-acciones" className="mb-3 text-lg font-bold">
+                {textos.panel.accionesRapidas}
+              </h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {(esTH || esJefe) && (
+                  <AccesoRapido
+                    to="/por-aprobar"
+                    titulo={textos.panel.revisar}
+                    ayuda={textos.panel.ayudaRevisar}
+                    icono={ClipboardCheck}
+                    tono="electric"
+                  />
+                )}
+                {tieneFicha && (
+                  <>
+                    <AccesoRapido
+                      to="/mis-solicitudes/nueva/$tipo"
+                      tipo="vacaciones"
+                      titulo={textos.inicio.vacaciones}
+                      ayuda={textos.panel.ayudaVacaciones}
+                      icono={Palmtree}
+                      tono="turquoise"
+                    />
+                    <AccesoRapido
+                      to="/mis-solicitudes/nueva/$tipo"
+                      tipo="permiso_personal"
+                      titulo={textos.inicio.permiso}
+                      ayuda={textos.panel.ayudaPermiso}
+                      icono={FileText}
+                      tono="violet"
+                    />
+                    <AccesoRapido
+                      to="/mis-solicitudes/nueva/$tipo"
+                      tipo="permiso_institucional"
+                      titulo={textos.tandaFinal.permisoInstitucional}
+                      ayuda={textos.panel.ayudaInstitucional}
+                      icono={Building2}
+                      tono="electric"
+                    />
+                    <AccesoRapido
+                      to="/mi-asistencia"
+                      titulo={textos.inicio.justificar}
+                      ayuda={textos.panel.ayudaJustificar}
+                      icono={FilePenLine}
+                      tono="orange"
+                    />
+                  </>
+                )}
+              </div>
+            </section>
+          )}
+        </div>
       )}
     </Pagina>
   );

@@ -14,6 +14,11 @@ const buttonVariants = cva(
         outline:
           "border border-input bg-background shadow-sm hover:bg-secondary hover:text-secondary-foreground",
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
+        // Ir a otra pantalla relacionada (cargar Excel, planificación…): se distingue de las acciones sobre la fila.
+        suave: "bg-electric/10 text-primary hover:bg-electric/20",
+        // Rechazar, anular o eliminar: con borde rojo para no confundirlo con «Ver» o «Editar».
+        peligro:
+          "border border-destructive/50 bg-background text-destructive shadow-sm hover:bg-destructive/10",
         ghost: "hover:bg-secondary hover:text-secondary-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },

@@ -59,6 +59,19 @@ export const secciones: Seccion[] = [
     grupo: "configuracion",
   },
 ];
+/** Listas a las que vuelven las pantallas internas (detalle, formulario, carga por Excel). */
+export type Lista =
+  "/solicitudes" | "/mis-solicitudes" | "/por-aprobar" | "/personal" | "/mi-equipo" | "/asistencia";
+/** Talento Humano o Administrador: ven a todo el personal y registran a nombre de otros. */
+export const esGestion = (rol: Rol | undefined) => Boolean(rol && gestion.includes(rol));
+/**
+ * Lista a la que vuelve una pantalla de solicitudes: lo propio va a «Mis solicitudes»; lo de otra persona, a
+ * «Solicitudes» (Talento Humano / Administrador) o a «Por aprobar» (Jefe).
+ */
+export const listaSolicitudes = (rol: Rol | undefined, propia: boolean): Lista =>
+  propia ? "/mis-solicitudes" : rol === "jefe" ? "/por-aprobar" : "/solicitudes";
+/** Roles que ven una pantalla del menú: la misma lista que decide si aparece en el menú. */
+export const rolesDe = (ruta: string): Rol[] => secciones.find((s) => s.ruta === ruta)?.roles ?? [];
 export function puedeVer(rol: Rol, ruta: string) {
   return secciones.find((s) => s.ruta === ruta)?.roles.includes(rol) ?? false;
 }

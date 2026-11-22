@@ -4,6 +4,8 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 /**
  * Talento Humano da acceso a una persona: deja la invitación (rol Funcionario, ligada a la ficha)
  * y crea la cuenta con el correo de la ficha y el documento como contraseña inicial.
+ * La contraseña se envía ya cifrada (bcrypt, `password_hash`): así el documento se acepta siempre,
+ * aunque sea corto o aparezca en listas de contraseñas filtradas (decisión del dueño, 22/11/2026).
  * En el primer ingreso la base activa la cuenta con esa invitación (`activar_cuenta`).
  * Con `datos` guarda primero la ficha (nueva, o la de `empleadoId` si se edita); solo con `empleadoId` da acceso a una ficha que ya existe.
  */
@@ -25,7 +27,6 @@ function motivoDeCuenta(codigo: string | undefined): string {
   if (codigo === "email_exists") return "CORREO_DUPLICADO";
   if (codigo === "email_address_invalid" || codigo === "validation_failed")
     return "ACCESO_CORREO_INVALIDO";
-  if (codigo === "weak_password") return "ACCESO_CLAVE_DEBIL";
   return "ACCESO_NO_CREADO";
 }
 export const crearAcceso = createServerFn({ method: "POST" })
@@ -65,9 +66,10 @@ export const crearAcceso = createServerFn({ method: "POST" })
       );
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { default: bcrypt } = await import("bcryptjs");
       const r = await supabaseAdmin.auth.admin.createUser({
         email: correo,
-        password: documento,
+        password_hash: await bcrypt.hash(documento, 10),
         email_confirm: true,
       });
       if (r.error) {

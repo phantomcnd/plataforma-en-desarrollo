@@ -2,9 +2,11 @@ import { useConsulta } from "@/compartido/datos/consultas";
 import type { Campo } from "@/compartido/componentes/Formulario";
 import { etiqueta, textos } from "@/compartido/textos/textos";
 import type { Lista } from "@/compartido/datos/rpc";
+import { TODAS } from "@/compartido/datos/rpc";
+import { filtroCedula, filtroPasaporte } from "@/compartido/utilidades/validacion";
 const tipos = (valores: string[]) => valores.map((x) => ({ valor: x, titulo: etiqueta(x) }));
 const useCatalogo = (nombre: string) =>
-  useConsulta<Lista>("listar_catalogo", { p_catalogo: nombre, p_limite: 5000 });
+  useConsulta<Lista>("listar_catalogo", { p_catalogo: nombre, p_limite: TODAS });
 /** Opciones activas de un catálogo. `porNombre`: la ficha guarda el nombre (cargo) y no el id. */
 const lista = (q: ReturnType<typeof useCatalogo>, porNombre = false) => ({
   opciones:
@@ -36,8 +38,13 @@ export function useCamposFicha(conAcceso: boolean, conCuenta = false): Campo[] {
       seccion: personales,
       dinamico: (v) =>
         v["tipo_documento"] === "pasaporte"
-          ? { maxLength: 13, placeholder: textos.panel.ejemploPasaporte }
-          : { maxLength: 10, inputMode: "numeric", placeholder: textos.panel.ejemploCedula },
+          ? { maxLength: 13, filtro: filtroPasaporte, placeholder: textos.panel.ejemploPasaporte }
+          : {
+              maxLength: 10,
+              inputMode: "numeric",
+              filtro: filtroCedula,
+              placeholder: textos.panel.ejemploCedula,
+            },
       ...(conAcceso ? { ayuda: textos.panel.ayudaDocumento } : {}),
     },
     {

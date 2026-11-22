@@ -1,19 +1,26 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { textos } from "../textos/textos";
 import { useResumen } from "../datos/consultas";
+import type { Lista } from "../utilidades/permisos";
+
 export function Pagina({
   titulo,
   subtitulo,
   children,
   accion,
   roles,
+  volver,
 }: {
   titulo: string;
   subtitulo: string;
   children: ReactNode;
   accion?: ReactNode;
   roles?: string[] | undefined;
+  /** Solo en pantallas internas: la lista de la que dependen. Como en Latacunga, es un enlace fijo, no «atrás». */
+  volver?: Lista | undefined;
 }) {
   const q = useResumen();
   if (roles && q.data && !roles.includes(q.data.rol))
@@ -34,7 +41,17 @@ export function Pagina({
           <h1 className="text-2xl font-extrabold text-foreground">{titulo}</h1>
           <p className="mt-1 text-base text-muted-foreground">{subtitulo}</p>
         </div>
-        <div className="flex flex-wrap gap-2">{accion}</div>
+        <div className="flex flex-wrap gap-2">
+          {volver && (
+            <Button asChild variant="outline">
+              <Link to={volver}>
+                <ArrowLeft aria-hidden="true" />
+                {textos.comun.volver}
+              </Link>
+            </Button>
+          )}
+          {accion}
+        </div>
       </div>
       {children}
     </section>

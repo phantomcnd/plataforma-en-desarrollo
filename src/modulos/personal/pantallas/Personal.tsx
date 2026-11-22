@@ -9,13 +9,15 @@ import { Formulario } from "@/compartido/componentes/Formulario";
 import { CampoSuelto } from "@/compartido/componentes/CampoSuelto";
 import { SelectNativo } from "@/components/ui/select-nativo";
 import { Button } from "@/components/ui/button";
+import { Eye, FileSpreadsheet, Palmtree } from "lucide-react";
 import { Buscador } from "@/compartido/componentes/Buscador";
 import { textos } from "@/compartido/textos/textos";
 import { errorAmigable } from "@/compartido/utilidades/errores";
-import { ErrorServidor } from "@/compartido/datos/rpc";
+import { ErrorServidor, POR_PAGINA, TODAS } from "@/compartido/datos/rpc";
 import { interpolar } from "@/compartido/utilidades/plantilla";
 import { useCrearAcceso } from "../datos/acceso";
 import { useCamposFicha } from "../componentes/useCamposFicha";
+import { rolesDe } from "@/compartido/utilidades/permisos";
 
 type Existente = { id: string; codigo: string; nombres: string } | null;
 
@@ -32,11 +34,11 @@ export function Personal({ equipo = false }: { equipo?: boolean }) {
   const crearAcceso = useCrearAcceso();
   const departamentos = useConsulta<Lista>("listar_catalogo", {
     p_catalogo: "departamentos",
-    p_limite: 5000,
+    p_limite: TODAS,
   });
   const q = useConsulta<Lista>("listar_personal", {
     p_buscar: buscar,
-    p_desplazamiento: (pagina - 1) * 25,
+    p_desplazamiento: (pagina - 1) * POR_PAGINA,
     p_mostrar_ejemplo: ejemplo,
     ...(departamento ? { p_departamento_id: departamento } : {}),
     ...(estado ? { p_estado: estado } : {}),
@@ -78,7 +80,7 @@ export function Personal({ equipo = false }: { equipo?: boolean }) {
     <Pagina
       titulo={equipo ? textos.titulos.equipo : textos.titulos.personal}
       subtitulo={equipo ? textos.subtitulos.equipo : textos.subtitulos.personal}
-      roles={equipo ? ["jefe"] : ["administrador", "talento_humano"]}
+      roles={rolesDe(equipo ? "/mi-equipo" : "/personal")}
       accion={!equipo && <Button onClick={() => setNueva(true)}>{textos.comun.nueva}</Button>}
     >
       <div className="mb-5 flex flex-wrap items-end gap-3">
@@ -114,11 +116,17 @@ export function Personal({ equipo = false }: { equipo?: boolean }) {
         </CampoSuelto>
         {!equipo && (
           <>
-            <Button asChild variant="outline">
-              <Link to="/personal/importar">{textos.importacion.titulo}</Link>
+            <Button asChild variant="suave">
+              <Link to="/personal/importar">
+                <FileSpreadsheet aria-hidden="true" />
+                {textos.importacion.titulo}
+              </Link>
             </Button>
-            <Button asChild variant="outline">
-              <Link to="/personal/importar-saldos">{textos.importacion.saldosBoton}</Link>
+            <Button asChild variant="suave">
+              <Link to="/personal/importar-saldos">
+                <Palmtree aria-hidden="true" />
+                {textos.importacion.saldosBoton}
+              </Link>
             </Button>
             {esAdmin && (
               <label>
@@ -153,6 +161,7 @@ export function Personal({ equipo = false }: { equipo?: boolean }) {
         accion={(f) => (
           <Button asChild variant="outline">
             <Link to="/personal/$id" params={{ id: String(f["id"]) }}>
+              <Eye aria-hidden="true" />
               {textos.comun.ver}
             </Link>
           </Button>

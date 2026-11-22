@@ -3,6 +3,10 @@ import type { Database, Json } from "@/integrations/supabase/types";
 export type NombreRpc = keyof Database["public"]["Functions"];
 export type Fila = Record<string, Json | undefined>;
 export type Lista = { filas: Fila[]; total: number };
+/** Filas por página de cada lista: el mismo número que el servidor usa por defecto (`p_limite` 25). */
+export const POR_PAGINA = 25;
+/** Listas de opciones completas (personas, departamentos, tipos…): se piden todas de una vez. */
+export const TODAS = 5000;
 export class ErrorServidor extends Error {
   constructor(
     public codigo: string,

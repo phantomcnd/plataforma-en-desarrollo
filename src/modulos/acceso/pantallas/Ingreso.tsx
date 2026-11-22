@@ -1,4 +1,5 @@
 import { Flame } from "lucide-react";
+import { isAuthWeakPasswordError, type AuthError } from "@supabase/supabase-js";
 import { useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,15 @@ const titulos: Record<Modo, string> = {
   definir: textos.acceso.definir,
 };
 const botones: Record<Modo, string> = { ...titulos, definir: textos.acceso.guardar };
+/** Por qué el sistema no aceptó la contraseña nueva (no es «correo o contraseña incorrectos»). */
+function motivoClave(error: AuthError): string {
+  const motivos: string[] = isAuthWeakPasswordError(error) ? error.reasons : [];
+  if (motivos.includes("pwned")) return textos.acceso.claveFiltrada;
+  if (motivos.includes("length")) return textos.acceso.claveCorta;
+  if (motivos.includes("characters")) return textos.acceso.claveCaracteres;
+  if (error.code === "same_password") return textos.acceso.claveIgual;
+  return textos.acceso.claveNoGuardada;
+}
 export function Ingreso({ modo = "ingreso" }: { modo?: Modo }) {
   const [correo, setCorreo] = useState("");
   const [pass, setPass] = useState("");
@@ -33,7 +43,7 @@ export function Ingreso({ modo = "ingreso" }: { modo?: Modo }) {
         definir: () => definir(pass),
       };
       const r = await llamadas[modo]();
-      if (r.error) setError(textos.acceso.fallo);
+      if (r.error) setError(modo === "definir" ? motivoClave(r.error) : textos.acceso.fallo);
       else if (modo === "recuperar") setAviso(textos.acceso.recuperada);
       else await navegar({ to: "/panel" });
     } catch {

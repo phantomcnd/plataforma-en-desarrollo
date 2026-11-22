@@ -28,7 +28,6 @@ export const tandaFinal = {
   aprobarPregunta: "¿Aprobar esta solicitud?",
   siAprobar: "Sí, aprobar",
   rechazarSolicitud: "Rechazar solicitud",
-  anularSolicitud: "Anular solicitud",
   accionRegistrada: "Listo. Su decisión quedó registrada.",
   cerrar: "Cerrar",
   ayudaEstado: {
