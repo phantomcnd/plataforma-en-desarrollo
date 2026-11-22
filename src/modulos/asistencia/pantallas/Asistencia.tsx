@@ -37,12 +37,10 @@ export function Asistencia({ propia = false }: { propia?: boolean }) {
     {
       clave: "empleado_id",
       opciones:
-        personas.data?.filas
-          .filter((f) => f["tipo_personal"] === "administrativo")
-          .map((f) => ({
-            valor: String(f["id"]),
-            titulo: String(f["nombres"]),
-          })) ?? [],
+        personas.data?.filas.map((f) => ({
+          valor: String(f["id"]),
+          titulo: String(f["nombres"]),
+        })) ?? [],
     },
     { clave: "momento", tipo: "datetime-local" },
     {

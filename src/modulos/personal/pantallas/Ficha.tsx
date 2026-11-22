@@ -9,6 +9,7 @@ import type { Fila, Lista } from "@/compartido/datos/rpc";
 import { textos, etiqueta } from "@/compartido/textos/textos";
 import { errorAmigable } from "@/compartido/utilidades/errores";
 import { interpolar } from "@/compartido/utilidades/plantilla";
+import { presentarHistorial } from "@/compartido/utilidades/historial";
 import { Trash2 } from "lucide-react";
 import { EditarFicha } from "../componentes/EditarFicha";
 import { EliminarPersona } from "../componentes/EliminarPersona";
@@ -17,7 +18,7 @@ import { FichaEncabezado } from "../componentes/FichaEncabezado";
 import { AjusteSaldo } from "../componentes/AjusteSaldo";
 import { CambiarClave } from "../componentes/CambiarClave";
 import { VisorAdjunto } from "@/compartido/componentes/VisorAdjunto";
-export function Ficha({ id }: { id?: string }) {
+export function Ficha({ id, pestana }: { id?: string; pestana?: string | undefined }) {
   const resumen = useResumen();
   const eid = id ?? resumen.data?.funcionario_id;
   const propia = !id || id === resumen.data?.funcionario_id;
@@ -28,7 +29,7 @@ export function Ficha({ id }: { id?: string }) {
     { p_funcionario_id: eid },
     Boolean(eid && !esJefe),
   );
-  const [tab, setTab] = useState("datos");
+  const [tab, setTab] = useState(pestana ?? "datos");
   const [pagina, setPagina] = useState(1);
   const [accion, setAccion] = useState("");
   const historial = useConsulta<Lista>(
@@ -131,7 +132,15 @@ export function Ficha({ id }: { id?: string }) {
           )}
           {tab === "historial" && (
             <TablaDatos
-              consulta={historial}
+              consulta={{
+                data: historial.data && {
+                  ...historial.data,
+                  filas: historial.data.filas.map(presentarHistorial),
+                },
+                isPending: historial.isPending,
+                error: historial.error,
+                refetch: historial.refetch,
+              }}
               columnas={["creado", "quien", "accion", "motivo"]}
               pagina={pagina}
               alPagina={setPagina}

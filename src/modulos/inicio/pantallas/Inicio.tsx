@@ -11,6 +11,7 @@ import { textos } from "@/compartido/textos/textos";
 import { errorAmigable } from "@/compartido/utilidades/errores";
 import { interpolar } from "@/compartido/utilidades/plantilla";
 import { valor } from "@/compartido/utilidades/valor";
+import { TarjetaAsistencia } from "../componentes/TarjetaAsistencia";
 import {
   Users,
   ClipboardCheck,
@@ -206,6 +207,11 @@ export function Inicio() {
           >
             {esTH ? tarjetasTH : esJefe ? tarjetasJefe : rol ? tarjetasFuncionario : null}
           </div>
+          {tieneFicha && (
+            <div className="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+              <TarjetaAsistencia />
+            </div>
+          )}
           {!tieneFicha && rol && (
             <p className="my-6">
               {rol === "administrador"

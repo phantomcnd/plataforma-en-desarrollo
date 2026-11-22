@@ -3,6 +3,23 @@
 export const importacion = {
   titulo: "Cargar personal desde Excel",
   timbres: "Cargar timbres desde Excel",
+  saldos: "Cargar saldos de vacaciones desde Excel",
+  saldosBoton: "Cargar saldos de vacaciones",
+  fechaSaldo: "Saldo al día",
+  fechaSaldoAyuda:
+    "Los días que escriba valen a esta fecha: desde ahí cada persona empieza a ganar sus vacaciones.",
+  saldosPasos: {
+    uno: "Elija la fecha del saldo",
+    unoAyuda:
+      "Es la fecha hasta la que están al día los saldos que va a cargar. No puede ser futura.",
+    dos: "Descargue la plantilla y escriba los días",
+    dosAyuda:
+      "La plantilla ya trae a todo el personal activo, con su código y su nombre. Usted solo escribe los días de vacaciones de cada persona; las filas que deje en blanco se ignoran.",
+  },
+  sinDias: "No hay ningún saldo escrito. Escriba los días de al menos una persona en la plantilla.",
+  existentesSaldo: "Ya tienen saldo inicial",
+  existentesAvisoSaldo:
+    "A quienes ya tienen saldo inicial no se les cambia. Si hay que corregirlo, use «Corregir saldo» en su ficha.",
   plantilla: "Descargar plantilla",
   elegir: "Suba la plantilla llena",
   nada: "Todavía no se guardó nada.",
@@ -47,6 +64,7 @@ export const importacion = {
   archivos: {
     personal: "Plantilla de personal",
     timbres: "Plantilla de timbres",
+    saldos: "Plantilla de saldos de vacaciones",
     errores: "Filas con error",
   },
   hojaDatos: "Datos",
@@ -55,6 +73,13 @@ export const importacion = {
   listaInvalida: "Elija una opción de la lista de la hoja «Listas».",
   // Mensajes propios de una columna (clave «columna.CODIGO»); si no hay, se usa el mensaje general del error.
   mensajes: {
+    "saldos.codigo.FUERA_DE_CATALOGO": "No hay una persona activa con ese código.",
+    "saldos.codigo.AUTOAPROBACION":
+      "Su propio saldo lo registra otra persona de Talento Humano o el Administrador.",
+    "saldos.codigo.ESTADO_INVALIDO": "Este código está repetido en el archivo.",
+    "saldos.codigo.FECHAS_INVALIDAS":
+      "La persona ingresó después de la fecha del saldo. Elija una fecha posterior.",
+    "saldos.dias.CAMPO_REQUERIDO": "Escriba los días con números, por ejemplo 12,5. Sin signo.",
     "codigo.FUERA_DE_CATALOGO": "No hay una persona administrativa activa con ese código.",
     "tipo.FUERA_DE_CATALOGO": "Escriba Entrada, Salida, Salida al almuerzo o Regreso del almuerzo.",
     "fecha.FECHAS_INVALIDAS": "Escríbala como 31/01/2024.",
@@ -146,6 +171,30 @@ export const importacion = {
         obligatoria: true,
         ayuda: "Escríbala como 31/01/2024.",
         ejemplo: "31/01/2024",
+      },
+    ],
+    saldos: [
+      {
+        clave: "codigo",
+        titulo: "Código",
+        obligatoria: true,
+        ayuda: "El código de la persona, como aparece en Personal. Ya viene escrito: no lo cambie.",
+        ejemplo: "BCL-001",
+      },
+      {
+        clave: "nombres",
+        titulo: "Apellidos y nombres",
+        obligatoria: false,
+        ayuda: "Solo para que sepa de quién es cada fila. El sistema no lo usa.",
+        ejemplo: "Pérez Andrade María",
+      },
+      {
+        clave: "dias",
+        titulo: "Días de vacaciones",
+        obligatoria: true,
+        ayuda:
+          "Los días de vacaciones que tiene a la fecha elegida. Puede usar decimales con coma: 12,5. Si tiene horas, 8 horas son 1 día.",
+        ejemplo: "12,5",
       },
     ],
     timbres: [

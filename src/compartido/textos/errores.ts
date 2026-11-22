@@ -29,6 +29,10 @@ export const errores = {
   CAMPO_REQUERIDO: "Falta completar un dato obligatorio. Complételo para continuar.",
   REEMPLAZO_INVALIDO:
     "La persona no puede ser su reemplazo. Elija otra persona de su departamento.",
+  JORNADA_COMPLETA:
+    "Hoy ya registró las cuatro marcas. Si falta o sobra alguna, pida a Talento Humano que la corrija.",
+  MARCACION_REPETIDA:
+    "Ya registró una marca hace un momento. Espere un minuto antes de marcar de nuevo.",
   TIMBRE_DUPLICADO: "Ya existe este timbre. Revise el dato antes de agregar otro.",
   ULTIMO_ADMINISTRADOR:
     "No se puede quitar el rol al último Administrador. Asigne primero ese rol a otra cuenta.",

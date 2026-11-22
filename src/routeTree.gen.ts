@@ -39,6 +39,7 @@ import { Route as AuthenticatedAsistenciaImportarRouteImport } from './routes/_a
 import { Route as AuthenticatedMisSolicitudesPlanificacionRouteImport } from './routes/_authenticated/mis-solicitudes_.planificacion'
 import { Route as AuthenticatedPersonalIdRouteImport } from './routes/_authenticated/personal_.$id'
 import { Route as AuthenticatedPersonalImportarRouteImport } from './routes/_authenticated/personal_.importar'
+import { Route as AuthenticatedPersonalImportarSaldosRouteImport } from './routes/_authenticated/personal_.importar-saldos'
 import { Route as AuthenticatedSolicitudIdRouteImport } from './routes/_authenticated/solicitud.$id'
 import { Route as AuthenticatedMisSolicitudesNuevaTipoRouteImport } from './routes/_authenticated/mis-solicitudes_.nueva.$tipo'
 
@@ -200,6 +201,12 @@ const AuthenticatedPersonalImportarRoute =
     path: '/personal/importar',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPersonalImportarSaldosRoute =
+  AuthenticatedPersonalImportarSaldosRouteImport.update({
+    id: '/personal_/importar-saldos',
+    path: '/personal/importar-saldos',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSolicitudIdRoute =
   AuthenticatedSolicitudIdRouteImport.update({
     id: '/solicitud/$id',
@@ -243,6 +250,7 @@ export interface FileRoutesByFullPath {
   '/mis-solicitudes/planificacion': typeof AuthenticatedMisSolicitudesPlanificacionRoute
   '/personal/$id': typeof AuthenticatedPersonalIdRoute
   '/personal/importar': typeof AuthenticatedPersonalImportarRoute
+  '/personal/importar-saldos': typeof AuthenticatedPersonalImportarSaldosRoute
   '/solicitud/$id': typeof AuthenticatedSolicitudIdRoute
   '/mis-solicitudes/nueva/$tipo': typeof AuthenticatedMisSolicitudesNuevaTipoRoute
 }
@@ -276,6 +284,7 @@ export interface FileRoutesByTo {
   '/mis-solicitudes/planificacion': typeof AuthenticatedMisSolicitudesPlanificacionRoute
   '/personal/$id': typeof AuthenticatedPersonalIdRoute
   '/personal/importar': typeof AuthenticatedPersonalImportarRoute
+  '/personal/importar-saldos': typeof AuthenticatedPersonalImportarSaldosRoute
   '/solicitud/$id': typeof AuthenticatedSolicitudIdRoute
   '/mis-solicitudes/nueva/$tipo': typeof AuthenticatedMisSolicitudesNuevaTipoRoute
 }
@@ -311,6 +320,7 @@ export interface FileRoutesById {
   '/_authenticated/mis-solicitudes_/planificacion': typeof AuthenticatedMisSolicitudesPlanificacionRoute
   '/_authenticated/personal_/$id': typeof AuthenticatedPersonalIdRoute
   '/_authenticated/personal_/importar': typeof AuthenticatedPersonalImportarRoute
+  '/_authenticated/personal_/importar-saldos': typeof AuthenticatedPersonalImportarSaldosRoute
   '/_authenticated/solicitud/$id': typeof AuthenticatedSolicitudIdRoute
   '/_authenticated/mis-solicitudes_/nueva/$tipo': typeof AuthenticatedMisSolicitudesNuevaTipoRoute
 }
@@ -346,6 +356,7 @@ export interface FileRouteTypes {
     | '/mis-solicitudes/planificacion'
     | '/personal/$id'
     | '/personal/importar'
+    | '/personal/importar-saldos'
     | '/solicitud/$id'
     | '/mis-solicitudes/nueva/$tipo'
   fileRoutesByTo: FileRoutesByTo
@@ -379,6 +390,7 @@ export interface FileRouteTypes {
     | '/mis-solicitudes/planificacion'
     | '/personal/$id'
     | '/personal/importar'
+    | '/personal/importar-saldos'
     | '/solicitud/$id'
     | '/mis-solicitudes/nueva/$tipo'
   id:
@@ -413,6 +425,7 @@ export interface FileRouteTypes {
     | '/_authenticated/mis-solicitudes_/planificacion'
     | '/_authenticated/personal_/$id'
     | '/_authenticated/personal_/importar'
+    | '/_authenticated/personal_/importar-saldos'
     | '/_authenticated/solicitud/$id'
     | '/_authenticated/mis-solicitudes_/nueva/$tipo'
   fileRoutesById: FileRoutesById
@@ -641,6 +654,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPersonalImportarRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/personal_/importar-saldos': {
+      id: '/_authenticated/personal_/importar-saldos'
+      path: '/personal/importar-saldos'
+      fullPath: '/personal/importar-saldos'
+      preLoaderRoute: typeof AuthenticatedPersonalImportarSaldosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/solicitud/$id': {
       id: '/_authenticated/solicitud/$id'
       path: '/solicitud/$id'
@@ -680,6 +700,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMisSolicitudesPlanificacionRoute: typeof AuthenticatedMisSolicitudesPlanificacionRoute
   AuthenticatedPersonalIdRoute: typeof AuthenticatedPersonalIdRoute
   AuthenticatedPersonalImportarRoute: typeof AuthenticatedPersonalImportarRoute
+  AuthenticatedPersonalImportarSaldosRoute: typeof AuthenticatedPersonalImportarSaldosRoute
   AuthenticatedSolicitudIdRoute: typeof AuthenticatedSolicitudIdRoute
   AuthenticatedMisSolicitudesNuevaTipoRoute: typeof AuthenticatedMisSolicitudesNuevaTipoRoute
 }
@@ -707,6 +728,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedMisSolicitudesPlanificacionRoute,
   AuthenticatedPersonalIdRoute: AuthenticatedPersonalIdRoute,
   AuthenticatedPersonalImportarRoute: AuthenticatedPersonalImportarRoute,
+  AuthenticatedPersonalImportarSaldosRoute:
+    AuthenticatedPersonalImportarSaldosRoute,
   AuthenticatedSolicitudIdRoute: AuthenticatedSolicitudIdRoute,
   AuthenticatedMisSolicitudesNuevaTipoRoute:
     AuthenticatedMisSolicitudesNuevaTipoRoute,

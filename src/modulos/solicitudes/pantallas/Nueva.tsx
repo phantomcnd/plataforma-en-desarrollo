@@ -6,11 +6,11 @@ import type { Lista } from "@/compartido/datos/rpc";
 import { Pagina } from "@/compartido/componentes/Pagina";
 import { Formulario, type Campo } from "@/compartido/componentes/Formulario";
 import { textos, etiqueta } from "@/compartido/textos/textos";
-import { llamarRpc, ErrorServidor, type Fila } from "@/compartido/datos/rpc";
-import { valor } from "@/compartido/utilidades/valor";
-import { errorAmigable } from "@/compartido/utilidades/errores";
+import { llamarRpc, type Fila } from "@/compartido/datos/rpc";
 import { interpolar } from "@/compartido/utilidades/plantilla";
-import { duracion } from "@/compartido/utilidades/solicitud";
+import { camposPersona } from "@/compartido/utilidades/campoPersona";
+import { bloqueoDe } from "@/compartido/utilidades/solicitud";
+import { ResumenSolicitud } from "../componentes/ResumenSolicitud";
 
 export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<string, string> }) {
   const [abierto, setAbierto] = useState(true);
@@ -18,15 +18,9 @@ export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<s
   const [preview, setPreview] = useState<Fila>();
   const resumen = useResumen();
   const [valores, setValores] = useState(inicial);
-  const reemplazos = useConsulta<{ filas?: Fila[] } | Fila[]>(
-    "candidatos_reemplazo",
-    { p_empleado_id: valores["empleado_id"] || resumen.data?.funcionario_id || null },
-    tipo === "vacaciones" && Boolean(valores["empleado_id"] || resumen.data?.funcionario_id),
-  );
-  const candidatos = Array.isArray(reemplazos.data)
-    ? reemplazos.data
-    : (reemplazos.data?.filas ?? []);
   const esTH = ["administrador", "talento_humano"].includes(resumen.data?.rol ?? "");
+  // Quien tiene ficha pide por defecto para sí: el campo «Funcionario» queda fijo en su nombre.
+  const propioId = resumen.data?.funcionario_id ?? undefined;
   const personas = useConsulta<Lista>("listar_personal", { p_limite: 5000 }, esTH);
   const ultimaVistaPrevia = useRef(0);
   const tipos = useConsulta<Lista>("listar_catalogo", {
@@ -55,14 +49,15 @@ export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<s
 
   const campos: Campo[] = [];
   if (esTH)
-    campos.push({
-      clave: "empleado_id",
-      opciones:
+    campos.push(
+      ...camposPersona(
+        propioId,
         personas.data?.filas.map((f) => ({
           valor: String(f["id"]),
           titulo: String(f["nombres"]),
         })) ?? [],
-    });
+      ),
+    );
   if (tipo !== "vacaciones" && !justificacion)
     campos.push({
       clave: "tipo_permiso_id",
@@ -96,12 +91,6 @@ export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<s
         valor: x,
         titulo: etiqueta(x),
       })),
-    });
-  if (tipo === "vacaciones")
-    campos.push({
-      clave: "reemplazo_id",
-      opcional: true,
-      opciones: candidatos.map((f) => ({ valor: String(f["id"]), titulo: String(f["nombres"]) })),
     });
   if (porHoras)
     campos.push({ clave: "hora_desde", tipo: "time" }, { clave: "hora_hasta", tipo: "time" });
@@ -142,32 +131,12 @@ export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<s
     if (justificacion) return <p>{textos.tandaFinal.resumenJustificacion}</p>;
     if (!preview)
       return operativo ? <p className="text-muted-foreground">{p.ayudaOperativo}</p> : null;
-    if (preview["error"])
-      return (
-        <p role="alert">
-          {errorAmigable(
-            new ErrorServidor(String(preview["error"]), String(preview["detalle"] ?? "")),
-          )}
-        </p>
-      );
     return (
-      <>
-        <dl>
-          <dt>{textos.campos.duracion}</dt>
-          <dd>{duracion(preview["cantidad"], preview["unidad"])}</dd>
-          <dt>{textos.campos.dias_descuento}</dt>
-          <dd>{valor(preview["dias_descuento"])}</dd>
-          <dt>{textos.campos.disponible}</dt>
-          <dd>{valor(preview["disponible"])}</dd>
-          <dt>{textos.campos.saldo_posterior}</dt>
-          <dd>{valor(preview["saldo_posterior"])}</dd>
-        </dl>
-        {preview["cruce"] && (
-          <p role="alert">
-            {errorAmigable(new ErrorServidor("CRUCE_FECHAS", JSON.stringify(preview["cruce"])))}
-          </p>
-        )}
-      </>
+      <ResumenSolicitud
+        vista={preview}
+        empleadoId={valores["empleado_id"] || propioId}
+        esTH={esTH}
+      />
     );
   };
 
@@ -186,6 +155,7 @@ export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<s
           }}
           alCambiar={calcular}
           resumen={resultado()}
+          bloqueo={bloqueoDe(preview)}
           alGuardar={(r) => {
             const enviada = (r ?? {}) as { id?: unknown; numero?: unknown };
             toast.success(
@@ -208,7 +178,6 @@ export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<s
               p_hora_hasta: v["hora_hasta"] || null,
               p_destino: v["destino"] || null,
               p_motivo: v["motivo"] || null,
-              p_reemplazo_id: v["reemplazo_id"] || null,
               p_justifica: v["justifica"] || null,
               p_adjunto_path: v["adjunto_path"] || null,
             };

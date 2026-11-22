@@ -41,7 +41,6 @@ export function Detalle({ id }: { id: string }) {
               "motivo",
               "motivo_resolucion",
               "destino",
-              "reemplazo",
             ].map((k) => (
               <div key={k}>
                 <dt className="text-muted-foreground">{etiqueta(k)}</dt>

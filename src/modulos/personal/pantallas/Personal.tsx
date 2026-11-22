@@ -117,6 +117,9 @@ export function Personal({ equipo = false }: { equipo?: boolean }) {
             <Button asChild variant="outline">
               <Link to="/personal/importar">{textos.importacion.titulo}</Link>
             </Button>
+            <Button asChild variant="outline">
+              <Link to="/personal/importar-saldos">{textos.importacion.saldosBoton}</Link>
+            </Button>
             {esAdmin && (
               <label>
                 <input

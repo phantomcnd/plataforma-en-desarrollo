@@ -1194,6 +1194,10 @@ export type Database = {
         }
         Returns: Json
       }
+      confirmar_importacion_saldos: {
+        Args: { p_archivo?: string; p_fecha_corte: string; p_filas: Json }
+        Returns: Json
+      }
       confirmar_importacion_timbres: {
         Args: { p_archivo?: string; p_filas: Json }
         Returns: Json
@@ -1371,10 +1375,16 @@ export type Database = {
           usuario: string
         }[]
       }
+      marcaciones_hoy: { Args: never; Returns: Json }
       marcar_aviso_leido: { Args: { p_aviso_id: string }; Returns: undefined }
+      marcar_timbre: { Args: never; Returns: Json }
       mi_resumen: { Args: never; Returns: Json }
       previsualizar_importacion_personal: {
         Args: { p_filas: Json }
+        Returns: Json
+      }
+      previsualizar_importacion_saldos: {
+        Args: { p_fecha_corte: string; p_filas: Json }
         Returns: Json
       }
       previsualizar_importacion_timbres: {

@@ -25,6 +25,8 @@ export type Campo = {
   ayuda?: string;
   /** `false` = la lista ya cargó: si viene vacía se avisa que falta agregarla en Catálogos. */
   cargando?: boolean;
+  /** Solo con `dinamico`: valor que el campo debe tener ahora, aunque se haya escrito otro. */
+  valorFijo?: string;
 };
 type Props = {
   campo: Campo;
@@ -36,7 +38,9 @@ type Props = {
 /** Los campos largos ocupan toda la fila del formulario; el resto se reparte en columnas. */
 const esAncho = (c: Campo) => c.tipo === "area" || c.tipo === "dias";
 export function CampoFormulario({ campo: c, valor, error, alCambiar, alArchivo }: Props) {
-  const nombre = `${c.titulo ?? etiqueta(c.clave)}${c.opcional ? ` ${textos.comun.opcional}` : ""}`;
+  const base = c.titulo ?? etiqueta(c.clave);
+  const nombre =
+    c.opcional && !base.includes(textos.comun.opcional) ? `${base} ${textos.comun.opcional}` : base;
   const idError = `error-${c.clave}`;
   const idAyuda = `ayuda-${c.clave}`;
   const comunes = {
@@ -45,6 +49,18 @@ export function CampoFormulario({ campo: c, valor, error, alCambiar, alArchivo }
       [error ? idError : "", c.ayuda ? idAyuda : ""].join(" ").trim() || undefined,
     "aria-required": c.opcional ? undefined : (true as const),
   };
+  if (c.tipo === "casilla") {
+    return (
+      <label className="col-span-full flex min-h-11 items-center gap-2 text-base">
+        <input
+          type="checkbox"
+          checked={valor === "1"}
+          onChange={(e) => alCambiar(e.target.checked ? "1" : "")}
+        />
+        {nombre}
+      </label>
+    );
+  }
   if (c.tipo === "dias") {
     const marcados = valor.split(",").filter(Boolean);
     return (
@@ -93,7 +109,7 @@ export function CampoFormulario({ campo: c, valor, error, alCambiar, alArchivo }
           {...comunes}
         >
           <option value="">
-            {c.opcional ? textos.comun.noRegistrado : validacion.elegirPlaceholder}
+            {c.opcional ? textos.comun.ninguno : validacion.elegirPlaceholder}
           </option>
           {c.opciones.map((o) => (
             <option key={o.valor} value={o.valor}>
@@ -102,7 +118,7 @@ export function CampoFormulario({ campo: c, valor, error, alCambiar, alArchivo }
           ))}
         </SelectNativo>
       ) : c.tipo === "area" ? (
-        <Textarea rows={3} value={valor} onChange={(e) => alCambiar(e.target.value)} {...comunes} />
+        <Textarea rows={2} value={valor} onChange={(e) => alCambiar(e.target.value)} {...comunes} />
       ) : (
         <Input
           type={c.tipo ?? "text"}

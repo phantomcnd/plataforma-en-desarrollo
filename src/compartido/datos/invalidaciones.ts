@@ -46,6 +46,16 @@ export const invalidaciones: Record<string, string[]> = {
     "saldo_vacaciones",
   ],
   registrar_timbre_manual: [
+    "marcaciones_hoy",
+    "listar_timbres",
+    "asistencia_periodo",
+    "asistencia_detalle",
+    "eventos_justificables",
+    "indicadores",
+    "mi_resumen",
+  ],
+  marcar_timbre: [
+    "marcaciones_hoy",
     "listar_timbres",
     "asistencia_periodo",
     "asistencia_detalle",
@@ -54,6 +64,7 @@ export const invalidaciones: Record<string, string[]> = {
     "mi_resumen",
   ],
   anular_timbre: [
+    "marcaciones_hoy",
     "listar_timbres",
     "asistencia_periodo",
     "asistencia_detalle",
@@ -68,6 +79,12 @@ export const invalidaciones: Record<string, string[]> = {
     "eventos_justificables",
     "indicadores",
     "mi_resumen",
+  ],
+  confirmar_importacion_saldos: [
+    "saldo_vacaciones",
+    "listar_personal",
+    "mi_resumen",
+    "historial_expediente",
   ],
   confirmar_importacion_personal: [
     "listar_personal",

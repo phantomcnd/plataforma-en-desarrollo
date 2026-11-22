@@ -55,6 +55,16 @@ export const panel = {
   regresaHora: "Regresa (hora)",
   ayudaOperativo:
     "Para el personal operativo se indica el día y la hora en que sale y el día y la hora en que regresa.",
+  ayudaFuncionarioPropio:
+    "Es usted. Para pedir a nombre de otra persona, marque la casilla de arriba.",
+  saldoSinRegistrar: "Sin registrar",
+  noSePuedeEnviar: "No se puede enviar: revise el saldo de vacaciones.",
+  avisoSaldoInsuficiente: "Pide más días de los que tiene disponibles. Reduzca las fechas.",
+  avisoSaldoPropio:
+    "Talento Humano todavía no registró su saldo inicial de vacaciones. Cuando lo registre, podrá pedir vacaciones.",
+  avisoSaldoTH:
+    "Esta persona no tiene saldo inicial de vacaciones. Cargue el de todo el personal de una vez con el Excel de saldos, o regístrelo solo para ella en su ficha.",
+  cargarSaldos: "Cargar saldos desde Excel",
   duracionDias: "{n} días",
   duracionDia: "1 día",
   duracionHoras: "{n} horas",

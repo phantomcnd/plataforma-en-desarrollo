@@ -89,7 +89,7 @@ Las respuestas que la originaron están en `PREGUNTAS-REGLAS.md`. Los cambios de
   4. Una persona **ya existe** si coincide su documento. El código no se carga. Cargo, departamento, régimen y horario deben existir y estar activos en sus catálogos.
   5. La vista previa y el guardado usan **la misma validación**: lo que sale «listo» se guarda.
   6. No se guarda nada hasta que el usuario confirma, y las personas existentes no se sobrescriben sin una confirmación aparte.
-  7. **El Excel solo sube datos: no crea cuentas de acceso** (el acceso lo da Talento Humano desde «Editar ficha»). El saldo inicial no se carga por Excel: se registra en la ficha.
+  7. **El Excel solo sube datos: no crea cuentas de acceso** (el acceso lo da Talento Humano desde «Editar ficha»). El saldo inicial no va en esta plantilla: tiene la suya (ver «Saldo», en §3).
 
 ## 2. Asistencia y timbres
 
@@ -104,10 +104,12 @@ Cada horario es de una de dos clases:
 
 ### Timbres
 
-- **Solo el personal administrativo timbra** (decisión del dueño, 21/11/2026; igual que Latacunga). Los atrasos, salidas anticipadas, excesos de almuerzo y faltas se calculan **solo** para el personal administrativo; para el personal operativo los reportes dicen «No aplica».
+- **Marcar en el sistema** (decisión del dueño, 21/11/2026; igual que el panel de Latacunga, pero simple): cada persona con ficha, **administrativa u operativa**, marca su propio ingreso y salida desde la tarjeta «Asistencia» de Inicio. Hay cuatro marcas al día: mañana ingreso, tarde salida (almuerzo), tarde ingreso (regreso del almuerzo) y final salida. **El servidor pone la hora y decide cuál toca** (la persona no elige); una sola de cada tipo por día; un segundo clic en menos de 1 minuto se rechaza. **Sin lista de IP y sin foto.** La marca es un timbre normal que Talento Humano puede anular con motivo.
+- Los atrasos, salidas anticipadas, excesos de almuerzo y faltas se calculan **solo** para el personal administrativo (decisión del dueño, 21/11/2026); para el personal operativo los reportes dicen «No aplica», aunque también marque.
 - Cada timbre registra persona, fecha, hora y tipo: **entrada, salida al almuerzo, regreso del almuerzo o salida**.
 - Entran por:
-  - **registro manual** de Talento Humano o del Administrador, con motivo obligatorio y marcado como manual;
+  - **marca de la propia persona** en el sistema (arriba);
+  - **registro manual** de Talento Humano o del Administrador, para cualquier persona (administrativa u operativa), con motivo obligatorio y marcado como manual;
   - **importación desde la plantilla de Excel** (columnas Código, Fecha, Hora y Tipo), con vista previa y confirmación, igual que la carga del personal; solo acepta códigos de personal administrativo activo.
 - Los timbres no se editan: uno equivocado lo anulan Talento Humano o el Administrador, con motivo.
 
@@ -126,6 +128,7 @@ Cada horario es de una de dos clases:
 ### Saldo
 
 - **Ajuste inicial:** Talento Humano registra **una vez por persona** su saldo real, con fecha de corte y motivo. El valor que hoy está escrito a mano en la ficha solo se usa como ajuste inicial si Talento Humano lo confirma.
+- **Carga masiva del saldo inicial** (decisión del dueño, 21/11/2026; como Latacunga, que lo carga por Excel con vista previa): en Personal → «Cargar saldos de vacaciones». Talento Humano elige la fecha **«Saldo al día»** (no futura), descarga la plantilla —que **ya trae a todo el personal activo** con su código y nombre— y solo escribe los días de cada persona (decimales con coma, por ejemplo 12,5; las filas en blanco se ignoran). Se sube, se ve la **vista previa** (listas, «ya tienen saldo inicial» y con error, con la columna y qué corregir) y **no se guarda nada hasta confirmar**. A quien ya tiene saldo inicial **no se le cambia** (las correcciones se hacen en su ficha con «Corregir saldo»); nadie carga su propio saldo; la fecha no puede ser anterior al ingreso de la persona. Cada saldo queda con el motivo «Carga masiva del saldo inicial desde Excel (archivo)». El registro persona por persona en la ficha sigue existiendo.
 - Desde la fecha de corte (o desde la fecha de ingreso si no hay ajuste), el saldo **gana días en proporción diaria**: días por año ÷ 365.
 - **Saldo** = ajuste inicial + días ganados − días aprobados.
 - Hay un **máximo acumulable**: al llegar a él el saldo deja de crecer y Talento Humano ve una alerta.
@@ -150,11 +153,9 @@ Cada horario es de una de dos clases:
   - un periodo planificado se acerca (los días de anticipación los configura Talento Humano) y todavía no tiene solicitud;
   - la persona supera el máximo acumulable o está cerca de superarlo.
 
-### 3.2 Reemplazos
+### 3.2 Reemplazos — ELIMINADO (decisión del dueño, 21/11/2026)
 
-- Al pedir vacaciones se puede indicar un **reemplazo**: una persona activa del mismo departamento.
-- El reemplazo es **solo informativo**: aparece en la solicitud y en la agenda, y el reemplazo recibe un aviso en la **campana** de la aplicación cuando la solicitud queda aprobada (sin correo en la versión 1). **No recibe ningún permiso** de la persona reemplazada.
-- El jefe ve el reemplazo al aprobar.
+- Ya no se indica un reemplazo al pedir vacaciones: el dueño lo consideró innecesario (Latacunga tampoco lo tiene). Ni el formulario ni el detalle ni la agenda lo muestran. Lo que ya está en la base (la columna y la función de candidatos) queda sin uso: quitarlo exigiría `DROP`, prohibido por la REGLA CERO.
 
 ## 4. Permisos personales
 
@@ -210,7 +211,7 @@ Aprobada  ──(TH anula, con motivo)──> Anulada
 
 ### 7.1 Agenda mensual
 
-- Es un calendario del mes con las vacaciones y los permisos **pendientes y aprobados** (los pendientes se señalan como tales) y los reemplazos. No incluye justificaciones.
+- Es un calendario del mes con las vacaciones y los permisos **pendientes y aprobados** (los pendientes se señalan como tales). No incluye justificaciones.
 - Es **solo lectura**: cada rol ve lo que le permite «Qué ve cada rol».
 
 ## 8. Indicadores de TH

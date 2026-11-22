@@ -148,7 +148,8 @@ export function Catalogos() {
         {Object.entries(textos.catalogos).map(([k, v]) => (
           <Button
             key={k}
-            variant="outline"
+            variant={k === catalogo ? "default" : "outline"}
+            aria-pressed={k === catalogo}
             onClick={() => {
               setCatalogo(k);
               setPagina(1);

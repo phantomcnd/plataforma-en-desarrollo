@@ -11,7 +11,7 @@ const LISTAS = {
   regimenes: ["LOSEP"],
   horarios: ["Operativo 24h"],
 };
-const titulos = (tipo: "personal" | "timbres") => columnasDe(tipo).map((c) => c.titulo);
+const titulos = (tipo: "personal" | "timbres" | "saldos") => columnasDe(tipo).map((c) => c.titulo);
 
 /** Un .xlsx con la hoja «Datos» y las filas dadas (la primera es el encabezado). */
 async function archivo(filas: unknown[][], hoja = "Datos", nombre = "plantilla.xlsx") {
@@ -194,4 +194,49 @@ describe("mensajes de error por columna", () => {
     expect(mensajeDeError("timbres", { campo: "hora", codigo: "FECHAS_INVALIDAS" }, general)).toBe(
       "Columna «Hora»: Escríbala como 08:30.",
     ));
+});
+
+describe("plantilla de saldos de vacaciones", () => {
+  const titulosSaldos = columnasDe("saldos").map((c) => c.titulo);
+  it("trae a todo el personal ya escrito y deja vacía la columna de días", async () => {
+    const libro = new ExcelJS.Workbook();
+    const bytes = await crearPlantilla("saldos", LISTAS, [
+      ["BCL-001", "Pérez Andrade María", ""],
+      ["BCL-002", "Pozo Cruz Luis", ""],
+    ]);
+    await libro.xlsx.load(new Uint8Array(bytes).buffer);
+    const datos = libro.getWorksheet("Datos");
+    expect(datos?.getRow(1).values).toEqual([undefined, ...titulosSaldos]);
+    expect(datos?.getCell(2, 1).value).toBe("BCL-001");
+    expect(datos?.getCell(3, 2).value).toBe("Pozo Cruz Luis");
+    expect(datos?.getCell(2, 3).value ?? "").toBe("");
+  });
+  it("se lee con su código y sus días", async () => {
+    const filas = await leerPlantilla(
+      await archivo([titulosSaldos, ["BCL-001", "Pérez Andrade María", "12,5"]]),
+      "saldos",
+    );
+    expect(filas[0]?.valores).toEqual({
+      codigo: "BCL-001",
+      nombres: "Pérez Andrade María",
+      dias: "12,5",
+    });
+  });
+  it("rechaza una plantilla de otra carga", async () => {
+    await expect(
+      leerPlantilla(
+        await archivo([titulos("timbres"), ["BCL-001", "31/01/2026", "08:00", "Entrada"]]),
+        "saldos",
+      ),
+    ).rejects.toBeInstanceOf(ErrorPlantilla);
+  });
+  it("sus mensajes de error son propios de la carga de saldos", () => {
+    const m = mensajeDeError("saldos", { campo: "codigo", codigo: "AUTOAPROBACION" }, () => "x");
+    expect(m).toContain("Su propio saldo");
+    const d = mensajeDeError("saldos", { campo: "dias", codigo: "CAMPO_REQUERIDO" }, () => "x");
+    expect(d).toContain("12,5");
+    // el mensaje de código desconocido de timbres no se mezcla con el de saldos
+    const c = mensajeDeError("saldos", { campo: "codigo", codigo: "FUERA_DE_CATALOGO" }, () => "x");
+    expect(c).not.toContain("administrativa");
+  });
 });

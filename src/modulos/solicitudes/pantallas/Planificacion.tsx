@@ -7,6 +7,7 @@ import { TablaDatos } from "@/compartido/componentes/TablaDatos";
 import { Formulario, type Campo } from "@/compartido/componentes/Formulario";
 import { Button } from "@/components/ui/button";
 import { textos } from "@/compartido/textos/textos";
+import { camposPersona } from "@/compartido/utilidades/campoPersona";
 export function Planificacion() {
   const [pagina, setPagina] = useState(1);
   const [abierto, setAbierto] = useState(false);
@@ -22,15 +23,16 @@ export function Planificacion() {
     { clave: "fecha_hasta", tipo: "date" },
     { clave: "nota", tipo: "area", opcional: true },
   ];
-  if (["administrador", "talento_humano"].includes(resumen.data?.rol ?? ""))
-    campos.unshift({
-      clave: "empleado_id",
-      opciones:
+  if (esTH)
+    campos.unshift(
+      ...camposPersona(
+        resumen.data?.funcionario_id ?? undefined,
         personas.data?.filas.map((f) => ({
           valor: String(f["id"]),
           titulo: String(f["nombres"]),
         })) ?? [],
-    });
+      ),
+    );
   return (
     <Pagina
       titulo={textos.titulos.planificacion}

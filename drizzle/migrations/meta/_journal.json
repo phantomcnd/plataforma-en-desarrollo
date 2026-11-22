@@ -372,6 +372,20 @@
       "when": 1795124290944,
       "tag": "0052_personal_validacion_y_plantilla",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1795124291944,
+      "tag": "0053_marcar_asistencia",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1795124292944,
+      "tag": "0054_carga_masiva_saldos",
+      "breakpoints": true
     }
   ]
 }

@@ -5,7 +5,9 @@ import { acceso } from "./acceso";
 import { catalogos } from "./catalogos";
 import { importacion } from "./importacion";
 import { camposReportes, asistencia } from "./reportes";
+import { historial } from "./historial";
 export const textos = {
+  historial,
   tandaFinal,
   panel,
   hecho,
@@ -27,6 +29,7 @@ export const textos = {
     motivo: "Motivo",
     opcional: "(opcional)",
     noRegistrado: "No registrado",
+    ninguno: "Ninguno",
     sinFicha: "Sin ficha",
     ejemplo: "Mostrar datos de ejemplo",
     vacio: "No hay resultados con estos filtros. Cambie los filtros para continuar.",
@@ -74,6 +77,14 @@ export const textos = {
     ficticio: "Ficticio",
   },
   acciones: { aprobar: "Aprobar", rechazar: "Rechazar", anular: "Anular" },
+  // Categorías del menú lateral.
+  menu: {
+    espacio: "Mi espacio",
+    tramites: "Solicitudes",
+    personal: "Personal",
+    asistencia: "Asistencia e informes",
+    configuracion: "Configuración",
+  },
   titulos: {
     inicio: "Inicio",
     personal: "Personal",
@@ -170,7 +181,7 @@ export const textos = {
     destino: "Destino",
     hora_desde: "Hora desde",
     hora_hasta: "Hora hasta",
-    reemplazo_id: "Reemplazo (opcional)",
+    otra_persona: "Registrar a nombre de otra persona",
     tipo_permiso_id: "Tipo de permiso",
     tipo_novedad_id: "Tipo de novedad",
     saldo: "Saldo de vacaciones",

@@ -6,6 +6,16 @@ import { valor } from "./valor";
 
 const cifra = new Intl.NumberFormat("es-EC", { maximumFractionDigits: 2 });
 
+/** Sin saldo inicial registrado, o pidiendo más de lo disponible: la solicitud no se puede enviar. */
+export const sinSaldo = (v: Fila) => v["disponible"] == null && Number(v["dias_descuento"]) > 0;
+export const pideDeMas = (v: Fila) =>
+  v["saldo_posterior"] != null && Number(v["saldo_posterior"]) < 0;
+export const bloqueoDe = (v: Fila | undefined) =>
+  v && !v["error"] && (sinSaldo(v) || pideDeMas(v)) ? textos.panel.noSePuedeEnviar : "";
+
+/** «3,08» en lugar de «3.0833». */
+export const cifraCorta = (n: unknown) => cifra.format(Number(n));
+
 /** «1 día», «2,5 días», «1 hora», «6 horas». */
 export function duracion(cantidad: unknown, unidad: unknown): string {
   const n = Number(cantidad);

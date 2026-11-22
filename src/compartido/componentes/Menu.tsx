@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useResumen } from "../datos/consultas";
@@ -7,37 +7,8 @@ import { salir } from "../datos/rpc";
 import { CampanaAvisos } from "./CampanaAvisos";
 import { textos } from "../textos/textos";
 import { secciones } from "../utilidades/permisos";
-import {
-  Flame,
-  PanelLeft,
-  LogOut,
-  LayoutDashboard,
-  Users,
-  Clock,
-  CheckCheck,
-  ClipboardList,
-  BarChart3,
-  Settings,
-  KeyRound,
-  Palmtree,
-  CalendarDays,
-} from "lucide-react";
-const iconos: Record<string, typeof Users> = {
-  "/panel": LayoutDashboard,
-  "/por-aprobar": CheckCheck,
-  "/personal": Users,
-  "/mi-equipo": Users,
-  "/asistencia": Clock,
-  "/solicitudes": ClipboardList,
-  "/novedades": ClipboardList,
-  "/agenda": CalendarDays,
-  "/indicadores-reportes": BarChart3,
-  "/catalogos": Settings,
-  "/cuentas": KeyRound,
-  "/mis-solicitudes": Palmtree,
-  "/mi-asistencia": Clock,
-  "/mi-ficha": Users,
-};
+import { Flame, PanelLeft, LogOut } from "lucide-react";
+import { MenuGrupos } from "./MenuGrupos";
 export function Menu() {
   const q = useResumen();
   const navegar = useNavigate();
@@ -62,28 +33,16 @@ export function Menu() {
         aria-label={textos.panel.menuPrincipal}
         className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto"
       >
-        {q.data &&
-          secciones
-            .filter(
-              (s) =>
-                s.roles.includes(q.data.rol) && (!("ficha" in s) || Boolean(q.data.funcionario_id)),
-            )
-            .map((s) => (
-              <Link
-                key={s.ruta}
-                to={s.ruta}
-                onClick={() => setAbierto(false)}
-                aria-current={path === s.ruta || path.startsWith(s.ruta + "/") ? "page" : undefined}
-                title={s.titulo}
-                className={`flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-base hover:bg-sidebar-accent ${path === s.ruta || path.startsWith(s.ruta + "/") ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground" : ""}`}
-              >
-                {(() => {
-                  const Icon = iconos[s.ruta] ?? ClipboardList;
-                  return <Icon aria-hidden="true" className="size-5 shrink-0" />;
-                })()}
-                <span className={plegado ? "sr-only" : ""}>{s.titulo}</span>
-              </Link>
-            ))}
+        {q.data && (
+          <MenuGrupos
+            items={secciones.filter(
+              (s) => s.roles.includes(q.data.rol) && (!s.ficha || Boolean(q.data.funcionario_id)),
+            )}
+            path={path}
+            plegado={plegado}
+            alNavegar={() => setAbierto(false)}
+          />
+        )}
       </nav>
       <div className="mt-4 border-t border-sidebar-border pt-4">
         <Button
