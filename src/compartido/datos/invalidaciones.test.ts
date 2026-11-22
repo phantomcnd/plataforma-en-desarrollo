@@ -26,6 +26,10 @@ describe("Grupo 6: invalidaciones", () => {
   ])("incluye %s", (rpc) => expect(invalidaciones[rpc]?.length).toBeGreaterThan(0));
   it("leer aviso no recarga todos los módulos", () =>
     expect(invalidaciones["marcar_aviso_leido"]).toEqual(["avisos_pendientes"]));
+  it("guardar un parámetro refresca el saldo", () =>
+    expect(invalidaciones["guardar_catalogo"]).toEqual(
+      expect.arrayContaining(["saldo_vacaciones"]),
+    ));
   it("aprobar refresca asistencia y saldo", () =>
     expect(invalidaciones["aprobar_solicitud"]).toEqual(
       expect.arrayContaining(["asistencia_periodo", "saldo_vacaciones"]),

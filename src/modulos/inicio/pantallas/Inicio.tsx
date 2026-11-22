@@ -86,7 +86,7 @@ export function Inicio() {
     new Date(),
   );
   const avisos = useAvisos();
-  const saldo = useConsulta<{ disponible: number | null }>(
+  const saldo = useConsulta<{ disponible: number | null; estado?: string }>(
     "saldo_vacaciones",
     {},
     tieneFicha && !esTH,
@@ -103,7 +103,9 @@ export function Inicio() {
     .filter((f) => f["estado"] === "pendiente" || f["estado"] === "aprobada_jefe")
     .slice(0, 3);
   const dias = saldo.data
-    ? valor(saldo.data["disponible"] ?? null)
+    ? saldo.data.estado === "sin_parametros"
+      ? textos.panel.saldoSinCalcular
+      : valor(saldo.data["disponible"] ?? null)
     : saldo.error
       ? textos.comun.noRegistrado
       : cargando;

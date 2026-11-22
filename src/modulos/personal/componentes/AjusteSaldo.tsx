@@ -3,9 +3,7 @@ import type { Fila } from "@/compartido/datos/rpc";
 import { textos } from "@/compartido/textos/textos";
 import { interpolar } from "@/compartido/utilidades/plantilla";
 import { valor } from "@/compartido/utilidades/valor";
-
-const hoy = () =>
-  new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Guayaquil" }).format(new Date());
+import { hoyEcuador } from "@/compartido/utilidades/fecha";
 
 /**
  * Saldo de vacaciones de una persona: el saldo inicial se registra una sola vez (con su fecha de corte);
@@ -33,7 +31,12 @@ export function AjusteSaldo({
       ]
     : [
         { clave: "dias", tipo: "number" },
-        { clave: "fecha_corte", tipo: "date" },
+        {
+          clave: "fecha_corte",
+          tipo: "date",
+          minimo: typeof ficha["fecha_ingreso"] === "string" ? ficha["fecha_ingreso"] : undefined,
+          maximo: hoyEcuador(),
+        },
         { clave: "motivo", tipo: "area" },
       ];
   return (
@@ -46,7 +49,7 @@ export function AjusteSaldo({
         p_empleado_id: ficha["id"],
         p_tipo: correccion ? "correccion" : "inicial",
         p_dias: Number(v["dias"]),
-        p_fecha_corte: correccion ? hoy() : v["fecha_corte"],
+        p_fecha_corte: correccion ? hoyEcuador() : v["fecha_corte"],
         p_motivo: v["motivo"],
       })}
       alCerrar={alCerrar}

@@ -1,5 +1,7 @@
 import { validacion as t } from "../textos/validacion";
 import type { Campo } from "../componentes/CampoFormulario";
+import { fechaCorta } from "./fecha";
+import { interpolar } from "./plantilla";
 type Valores = Record<string, string>;
 /** Misma regla que `sitap_cedula_valida` de la base: 10 dígitos, provincia, tercer dígito y módulo 10. */
 export function cedulaValida(texto: string): boolean {
@@ -30,14 +32,32 @@ const rangos: [fin: string, inicio: string, mensaje: string][] = [
 ];
 function validarUno(c: Campo, v: string, valores: Valores): string {
   const texto = v.trim();
-  if (!texto) return c.opcional || c.tipo === "dias" ? "" : c.opciones ? t.elegir : t.obligatorio;
+  if (!texto)
+    return c.opcional
+      ? ""
+      : c.tipo === "dias"
+        ? t.elegirDias
+        : c.opciones
+          ? t.elegir
+          : t.obligatorio;
   if (c.opciones) return c.opciones.some((o) => o.valor === texto) ? "" : t.elegir;
   if (c.tipo === "email") return correoValido(texto) ? "" : t.correo;
-  if (c.tipo === "date") return fechaValida(texto) ? "" : t.fecha;
-  if (c.tipo === "datetime-local") return fechaValida(texto) ? "" : t.fecha;
+  if (c.tipo === "date" || c.tipo === "datetime-local") {
+    if (!fechaValida(texto)) return t.fecha;
+    // Las fechas «AAAA-MM-DD» (y con hora) se comparan bien como texto.
+    if (c.minimo && texto < c.minimo)
+      return interpolar(t.fechaMinima, { fecha: fechaCorta(c.minimo) ?? c.minimo });
+    if (c.maximo && texto > c.maximo)
+      return c.tipo === "datetime-local"
+        ? t.momentoFuturo
+        : interpolar(t.fechaMaxima, { fecha: fechaCorta(c.maximo) ?? c.maximo });
+    return "";
+  }
   if (c.tipo === "number") {
     const n = Number(texto);
-    return !Number.isFinite(n) ? t.numero : n < 0 && !c.negativo ? t.numeroNegativo : "";
+    if (!Number.isFinite(n)) return t.numero;
+    if (c.positivo && n <= 0) return t.numeroPositivo;
+    return n < 0 && !c.negativo ? t.numeroNegativo : "";
   }
   if (c.clave === "nombres") return /^\p{L}[\p{L} .'-]{2,}$/u.test(texto) ? "" : t.nombres;
   if (c.clave === "documento") {

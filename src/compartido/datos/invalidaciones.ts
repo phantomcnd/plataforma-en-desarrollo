@@ -146,5 +146,12 @@ export const invalidaciones: Record<string, string[]> = {
   invitar_cuenta: ["listar_cuentas", "listar_personal"],
   asignar_rol: ["listar_cuentas", "listar_personal", "mi_resumen"],
   vincular_cuenta_ficha: ["listar_cuentas", "listar_personal", "ficha_personal", "mi_resumen"],
-  guardar_catalogo: ["listar_catalogo", "catalogo_opciones", "listar_personal", "buscar_personas"],
+  // Un parámetro de vacaciones cambia el saldo calculado.
+  guardar_catalogo: [
+    "listar_catalogo",
+    "catalogo_opciones",
+    "listar_personal",
+    "buscar_personas",
+    "saldo_vacaciones",
+  ],
 };

@@ -85,3 +85,27 @@ describe("horas de salida y regreso", () => {
   it("operativo, mismo día: el regreso debe ser después de la salida", () =>
     expect(validarCampos(conDias, { ...v, fecha_hasta: "2026-11-02" })["hora_hasta"]).toBeTruthy());
 });
+describe("reglas del servidor que se avisan antes de enviar", () => {
+  it("un número marcado como positivo no acepta cero", () => {
+    const c: Campo[] = [{ clave: "valor", tipo: "number", positivo: true }];
+    expect(validarCampos(c, { valor: "0" })["valor"]).toBeTruthy();
+    expect(validarCampos(c, { valor: "8" })).toEqual({});
+  });
+  it("una fecha respeta su mínimo y su máximo", () => {
+    const c: Campo[] = [
+      { clave: "fecha_corte", tipo: "date", minimo: "2020-01-01", maximo: "2026-11-22" },
+    ];
+    expect(validarCampos(c, { fecha_corte: "2019-12-31" })["fecha_corte"]).toContain("01/01/2020");
+    expect(validarCampos(c, { fecha_corte: "2026-11-23" })["fecha_corte"]).toContain("22/11/2026");
+    expect(validarCampos(c, { fecha_corte: "2026-11-22" })).toEqual({});
+  });
+  it("un momento no puede ser posterior a ahora", () => {
+    const c: Campo[] = [{ clave: "momento", tipo: "datetime-local", maximo: "2026-11-22T08:00" }];
+    expect(validarCampos(c, { momento: "2026-11-22T08:01" })["momento"]).toBeTruthy();
+    expect(validarCampos(c, { momento: "2026-11-22T07:59" })).toEqual({});
+  });
+  it("los días de un horario son obligatorios salvo que sean opcionales", () => {
+    expect(validarCampos([{ clave: "dias_semana", tipo: "dias" }], {})["dias_semana"]).toBeTruthy();
+    expect(validarCampos([{ clave: "dias_semana", tipo: "dias", opcional: true }], {})).toEqual({});
+  });
+});

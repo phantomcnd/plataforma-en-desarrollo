@@ -26,7 +26,7 @@ export function Formulario({
   etiquetaEnviar,
   exito,
   ejecutar,
-  bloqueo,
+  bloqueado,
 }: {
   titulo: string;
   campos: Campo[];
@@ -42,8 +42,8 @@ export function Formulario({
   exito?: string | ((valores: Record<string, string>) => string) | undefined;
   /** Otra forma de guardar (por ejemplo, una función de servidor). Por defecto llama a `nombre`. */
   ejecutar?: ((datos: Record<string, unknown>) => Promise<unknown>) | undefined;
-  /** Si hay texto, se muestra junto a los botones y el envío queda desactivado (por ejemplo, sin saldo). */
-  bloqueo?: string | undefined;
+  /** Envío desactivado; el motivo lo muestra `resumen` (una sola vez, no junto a los botones). */
+  bloqueado?: boolean | undefined;
 }) {
   const [escritos, setValores] = useState(inicial);
   // Un campo bloqueado (`valorFijo`) vale siempre lo que dice su regla, aunque antes se haya escrito otra cosa.
@@ -167,15 +167,10 @@ export function Formulario({
             )}
           </div>
           <div className="flex flex-col-reverse gap-3 border-t border-border bg-muted/40 px-6 py-3 sm:flex-row sm:items-center sm:justify-end">
-            {bloqueo && (
-              <p role="status" className="text-base font-medium sm:mr-auto">
-                {bloqueo}
-              </p>
-            )}
             <Button type="button" variant="outline" onClick={alCerrar}>
               {textos.comun.volver}
             </Button>
-            <Button disabled={ocupado || Boolean(bloqueo)}>
+            <Button disabled={ocupado || Boolean(bloqueado)}>
               {ocupado ? textos.comun.enviando : (etiquetaEnviar ?? textos.comun.guardar)}
             </Button>
           </div>
@@ -199,7 +194,9 @@ function agrupar(campos: Campo[]): Grupo[] {
 }
 /** Columnas según cuántos campos cortos hay: 4 van de a 2 (sin dejar uno huérfano), 3 o 6 de a 3. */
 function columnasDe(campos: Campo[]): { n: number; clase: string } {
-  const cortos = campos.filter((c) => !["area", "dias", "casilla"].includes(c.tipo ?? "")).length;
+  const cortos = campos.filter(
+    (c) => !["area", "dias", "casilla", "file"].includes(c.tipo ?? ""),
+  ).length;
   if (cortos <= 1) return { n: 1, clase: "" };
   if (cortos === 2 || cortos === 4) return { n: 2, clase: "sm:grid-cols-2" };
   return { n: 3, clase: "sm:grid-cols-2 lg:grid-cols-3" };

@@ -9,7 +9,8 @@ import { textos, etiqueta } from "@/compartido/textos/textos";
 import { llamarRpc, type Fila } from "@/compartido/datos/rpc";
 import { interpolar } from "@/compartido/utilidades/plantilla";
 import { camposPersona } from "@/compartido/utilidades/campoPersona";
-import { bloqueoDe } from "@/compartido/utilidades/solicitud";
+import { bloqueada } from "@/compartido/utilidades/solicitud";
+import { hoyEcuador } from "@/compartido/utilidades/fecha";
 import { ResumenSolicitud } from "../componentes/ResumenSolicitud";
 
 export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<string, string> }) {
@@ -73,6 +74,7 @@ export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<s
     clave: "fecha_desde",
     tipo: "date",
     soloLectura: justificacion,
+    minimo: justificacion || esTH ? undefined : hoyEcuador(),
     ...(operativo ? { titulo: p.saleDia } : {}),
   });
   if (operativo) campos.push({ clave: "hora_desde", tipo: "time", titulo: p.saleHora });
@@ -155,7 +157,7 @@ export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<s
           }}
           alCambiar={calcular}
           resumen={resultado()}
-          bloqueo={bloqueoDe(preview)}
+          bloqueado={bloqueada(preview)}
           alGuardar={(r) => {
             const enviada = (r ?? {}) as { id?: unknown; numero?: unknown };
             toast.success(

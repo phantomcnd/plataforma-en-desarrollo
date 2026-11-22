@@ -57,8 +57,12 @@ export const panel = {
     "Para el personal operativo se indica el día y la hora en que sale y el día y la hora en que regresa.",
   ayudaFuncionarioPropio:
     "Es usted. Para pedir a nombre de otra persona, marque la casilla de arriba.",
-  saldoSinRegistrar: "Sin registrar",
-  noSePuedeEnviar: "No se puede enviar: revise el saldo de vacaciones.",
+  saldoSinCalcular: "Sin calcular",
+  avisoParametrosPropio:
+    "Su saldo de vacaciones no se puede calcular porque Talento Humano todavía no configuró los parámetros de vacaciones. Avise a Talento Humano.",
+  avisoParametrosTH:
+    "El saldo no se puede calcular porque faltan parámetros de vacaciones (días por año, máximo acumulable y horas que equivalen a un día). Regístrelos en Catálogos, «Parámetros de vacaciones».",
+  abrirCatalogos: "Abrir Catálogos",
   avisoSaldoInsuficiente: "Pide más días de los que tiene disponibles. Reduzca las fechas.",
   avisoSaldoPropio:
     "Talento Humano todavía no registró su saldo inicial de vacaciones. Cuando lo registre, podrá pedir vacaciones.",

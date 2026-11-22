@@ -9,6 +9,11 @@ export type Campo = {
   titulo?: string;
   /** Un número puede ser negativo (por ejemplo, restar días a un saldo). */
   negativo?: boolean;
+  /** Un número debe ser mayor que cero (el servidor rechaza el cero). */
+  positivo?: boolean;
+  /** Fecha (o fecha y hora) mínima y máxima permitidas, en el formato del campo: «2026-11-22». */
+  minimo?: string | undefined;
+  maximo?: string | undefined;
   tipo?: string | undefined;
   opciones?: { valor: string; titulo: string }[] | undefined;
   opcional?: boolean | undefined;
@@ -35,8 +40,8 @@ type Props = {
   alCambiar: (valor: string) => void;
   alArchivo: (archivo: File | undefined) => void;
 };
-/** Los campos largos ocupan toda la fila del formulario; el resto se reparte en columnas. */
-const esAncho = (c: Campo) => c.tipo === "area" || c.tipo === "dias";
+/** Los campos largos (y el adjunto, para que su nombre no se corte) ocupan toda la fila; el resto se reparte en columnas. */
+const esAncho = (c: Campo) => ["area", "dias", "file"].includes(c.tipo ?? "");
 export function CampoFormulario({ campo: c, valor, error, alCambiar, alArchivo }: Props) {
   const base = c.titulo ?? etiqueta(c.clave);
   const nombre =
@@ -87,6 +92,11 @@ export function CampoFormulario({ campo: c, valor, error, alCambiar, alArchivo }
             );
           })}
         </div>
+        {error && (
+          <span id={idError} role="alert" className="text-destructive">
+            {error}
+          </span>
+        )}
       </fieldset>
     );
   }
@@ -128,6 +138,8 @@ export function CampoFormulario({ campo: c, valor, error, alCambiar, alArchivo }
           value={valor}
           readOnly={c.soloLectura}
           {...(c.tipo === "number" ? { ...(c.negativo ? {} : { min: 0 }), step: "any" } : {})}
+          {...(c.minimo ? { min: c.minimo } : {})}
+          {...(c.maximo ? { max: c.maximo } : {})}
           onChange={(e) => alCambiar(e.target.value)}
           {...comunes}
         />

@@ -18,6 +18,7 @@ import { FichaEncabezado } from "../componentes/FichaEncabezado";
 import { AjusteSaldo } from "../componentes/AjusteSaldo";
 import { CambiarClave } from "../componentes/CambiarClave";
 import { VisorAdjunto } from "@/compartido/componentes/VisorAdjunto";
+import { AvisoParametros } from "@/compartido/componentes/AvisoParametros";
 export function Ficha({ id, pestana }: { id?: string; pestana?: string | undefined }) {
   const resumen = useResumen();
   const eid = id ?? resumen.data?.funcionario_id;
@@ -29,6 +30,8 @@ export function Ficha({ id, pestana }: { id?: string; pestana?: string | undefin
     { p_funcionario_id: eid },
     Boolean(eid && !esJefe),
   );
+  // Con saldo inicial pero sin parámetros de vacaciones el saldo no se calcula: se dice por qué.
+  const sinParametros = saldo.data?.["estado"] === "sin_parametros";
   const [tab, setTab] = useState(pestana ?? "datos");
   const [pagina, setPagina] = useState(1);
   const [accion, setAccion] = useState("");
@@ -116,12 +119,17 @@ export function Ficha({ id, pestana }: { id?: string; pestana?: string | undefin
                   <div key={k} className="rounded-lg border border-border bg-card p-5 shadow-panel">
                     <p className="text-muted-foreground">{etiqueta(k)}</p>
                     <p className="mt-1 font-display text-3xl font-extrabold">
-                      {valor(saldo.data?.[k])}
+                      {sinParametros ? textos.panel.saldoSinCalcular : valor(saldo.data?.[k])}
                     </p>
                   </div>
                 ))}
               </div>
-              {esTH && saldo.data && (
+              {sinParametros && (
+                <div className="mt-4">
+                  <AvisoParametros esTH={esTH} />
+                </div>
+              )}
+              {esTH && !propia && saldo.data && (
                 <Button className="mt-4" onClick={() => setAccion("ajuste")}>
                   {saldo.data?.["estado"] === "no_registrado"
                     ? textos.comun.ajuste
@@ -195,7 +203,14 @@ export function Ficha({ id, pestana }: { id?: string; pestana?: string | undefin
           campos={
             accion === "baja"
               ? [
-                  { clave: "fecha", tipo: "date" },
+                  {
+                    clave: "fecha",
+                    tipo: "date",
+                    minimo:
+                      typeof q.data?.["fecha_ingreso"] === "string"
+                        ? q.data["fecha_ingreso"]
+                        : undefined,
+                  },
                   { clave: "motivo", tipo: "area" },
                 ]
               : [{ clave: "motivo", tipo: "area" }]

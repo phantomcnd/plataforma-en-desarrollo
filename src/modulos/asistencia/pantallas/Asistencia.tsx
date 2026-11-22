@@ -7,6 +7,7 @@ import { TablaDatos } from "@/compartido/componentes/TablaDatos";
 import { Formulario, type Campo } from "@/compartido/componentes/Formulario";
 import { Button } from "@/components/ui/button";
 import { textos, etiqueta } from "@/compartido/textos/textos";
+import { ahoraEcuador } from "@/compartido/utilidades/fecha";
 import { AsistenciaDias } from "../componentes/AsistenciaDias";
 
 export function Asistencia({ propia = false }: { propia?: boolean }) {
@@ -42,7 +43,7 @@ export function Asistencia({ propia = false }: { propia?: boolean }) {
           titulo: String(f["nombres"]),
         })) ?? [],
     },
-    { clave: "momento", tipo: "datetime-local" },
+    { clave: "momento", tipo: "datetime-local", maximo: ahoraEcuador() },
     {
       clave: "tipo",
       opciones: ["entrada", "salida_almuerzo", "regreso_almuerzo", "salida"].map((x) => ({

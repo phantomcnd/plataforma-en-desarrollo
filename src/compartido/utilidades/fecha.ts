@@ -35,3 +35,16 @@ export function fechaCorta(texto: string): string | null {
   const f = new Date(texto);
   return Number.isNaN(f.getTime()) ? null : conHora.format(f).replace(",", "");
 }
+const ecuador = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: ZONA,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+/** Fecha y hora de Ecuador como las escribe un campo «datetime-local»: «2026-11-22T08:05». */
+export const ahoraEcuador = () => ecuador.format(new Date()).replace(" ", "T");
+/** Fecha de hoy en Ecuador: «2026-11-22». */
+export const hoyEcuador = () => ahoraEcuador().slice(0, 10);

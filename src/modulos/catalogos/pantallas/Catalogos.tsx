@@ -6,7 +6,8 @@ import { TablaDatos } from "@/compartido/componentes/TablaDatos";
 import { Formulario, type Campo } from "@/compartido/componentes/Formulario";
 import { Button } from "@/components/ui/button";
 import { textos, etiqueta } from "@/compartido/textos/textos";
-import { catalogoUno } from "@/compartido/textos/catalogos";
+import { ayudasCatalogo, catalogoUno } from "@/compartido/textos/catalogos";
+import { Parametros } from "../componentes/Parametros";
 import { numeroOpcional } from "@/compartido/utilidades/numeroOpcional";
 import { interpolar } from "@/compartido/utilidades/plantilla";
 const camposCatalogo: Record<string, string[]> = {
@@ -37,18 +38,11 @@ const camposCatalogo: Record<string, string[]> = {
     "hora_inicio",
     "fecha_inicio_ciclo",
     "requiere_revision",
-    "vigente_desde",
   ],
-  parametros: ["clave", "valor", "vigente_desde"],
 };
-const numericos = [
-  "maximo",
-  "almuerzo_min",
-  "tolerancia_min",
-  "horas_turno",
-  "horas_descanso",
-  "valor",
-];
+const numericos = ["maximo", "almuerzo_min", "tolerancia_min", "horas_turno", "horas_descanso"];
+// Un tipo de permiso con «máximo», o un turno con sus horas, no puede valer cero (lo rechaza el servidor).
+const positivos = ["maximo", "horas_turno", "horas_descanso"];
 const booleanos = ["requiere_respaldo", "descuenta_vacaciones", "requiere_revision"];
 const siNo = [
   { valor: "false", titulo: textos.tandaFinal.no },
@@ -63,7 +57,6 @@ const columnasCatalogo: Record<string, string[]> = {
   feriados: ["fecha", "nombre", "activo"],
   tipos_permiso: ["nombre", "ambito", "unidad", "activo"],
   horarios: ["nombre", "clase", "requiere_revision", "activo"],
-  parametros: ["clave", "valor"],
 };
 export function Catalogos() {
   const [catalogo, setCatalogo] = useState("departamentos");
@@ -72,10 +65,13 @@ export function Catalogos() {
   const [cambiarEstado, setCambiarEstado] = useState<Fila>();
   const [valores, setValores] = useState<Record<string, string>>({});
   const jefes = useConsulta<Lista>("buscar_personas", { p_ambito: "jefes" });
-  const q = useConsulta<Lista>("listar_catalogo", {
-    p_catalogo: catalogo,
-    p_desplazamiento: (pagina - 1) * 25,
-  });
+  // Los parámetros tienen su propia pantalla (lista fija, solo se cambia el número).
+  const esParametros = catalogo === "parametros";
+  const q = useConsulta<Lista>(
+    "listar_catalogo",
+    { p_catalogo: catalogo, p_desplazamiento: (pagina - 1) * 25 },
+    !esParametros,
+  );
   const clase = valores["clase"] || String(editando?.["clase"] ?? "semanal");
   const campos: Campo[] = (camposCatalogo[catalogo] ?? [])
     .filter(
@@ -96,22 +92,26 @@ export function Catalogos() {
           ? "dias"
           : clave.startsWith("hora_")
             ? "time"
-            : clave === "fecha" || clave === "fecha_inicio_ciclo" || clave === "vigente_desde"
+            : clave === "fecha" || clave === "fecha_inicio_ciclo"
               ? "date"
               : "text",
       opcional: [
         "jefe_id",
         "maximo",
         "descripcion",
-        "hora_entrada",
-        "hora_salida",
+        // Del horario solo el almuerzo es opcional: el resto de su clase lo exige el servidor.
         "almuerzo_min",
-        "horas_turno",
-        "horas_descanso",
-        "hora_inicio",
-        "fecha_inicio_ciclo",
-        "dias_semana",
       ].includes(clave),
+      positivo: positivos.includes(clave),
+      // Un permiso institucional no descuenta vacaciones (regla de la base): se fija en «No».
+      ...(clave === "descuenta_vacaciones"
+        ? {
+            dinamico: (v: Record<string, string>) =>
+              v["ambito"] === "institucional"
+                ? { valorFijo: "false", soloLectura: true, ayuda: ayudasCatalogo.institucional }
+                : {},
+          }
+        : {}),
       opciones:
         clave === "jefe_id"
           ? (jefes.data?.filas.map((f) => ({
@@ -134,14 +134,16 @@ export function Catalogos() {
       subtitulo={textos.subtitulos.catalogos}
       roles={["administrador", "talento_humano"]}
       accion={
-        <Button
-          onClick={() => {
-            setValores({});
-            setEditando(null);
-          }}
-        >
-          {textos.comun.agregar}
-        </Button>
+        !esParametros && (
+          <Button
+            onClick={() => {
+              setValores({});
+              setEditando(null);
+            }}
+          >
+            {textos.comun.agregar}
+          </Button>
+        )
       }
     >
       <div className="mb-5 flex flex-wrap gap-3">
@@ -159,30 +161,32 @@ export function Catalogos() {
           </Button>
         ))}
       </div>
-      <TablaDatos
-        consulta={q}
-        columnas={columnasCatalogo[catalogo] ?? ["nombre", "activo"]}
-        pagina={pagina}
-        alPagina={setPagina}
-        accion={(f) => (
-          <div className="flex flex-wrap gap-3">
-            <Button
-              variant="outline"
-              onClick={() => {
-                setValores({});
-                setEditando(f);
-              }}
-            >
-              {textos.comun.editar}
-            </Button>
-            {catalogo !== "parametros" && (
+      {esParametros ? (
+        <Parametros />
+      ) : (
+        <TablaDatos
+          consulta={q}
+          columnas={columnasCatalogo[catalogo] ?? ["nombre", "activo"]}
+          pagina={pagina}
+          alPagina={setPagina}
+          accion={(f) => (
+            <div className="flex flex-wrap gap-3">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setValores({});
+                  setEditando(f);
+                }}
+              >
+                {textos.comun.editar}
+              </Button>
               <Button variant="outline" onClick={() => setCambiarEstado(f)}>
                 {f["activo"] === false ? textos.tandaFinal.activar : textos.tandaFinal.desactivar}
               </Button>
-            )}
-          </div>
-        )}
-      />
+            </div>
+          )}
+        />
+      )}
       {cambiarEstado && (
         <Formulario
           titulo={

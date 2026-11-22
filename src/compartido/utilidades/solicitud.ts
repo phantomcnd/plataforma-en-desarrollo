@@ -6,12 +6,16 @@ import { valor } from "./valor";
 
 const cifra = new Intl.NumberFormat("es-EC", { maximumFractionDigits: 2 });
 
-/** Sin saldo inicial registrado, o pidiendo más de lo disponible: la solicitud no se puede enviar. */
+/** Descuenta vacaciones y el saldo no se conoce (sin saldo inicial o sin parámetros). */
 export const sinSaldo = (v: Fila) => v["disponible"] == null && Number(v["dias_descuento"]) > 0;
 export const pideDeMas = (v: Fila) =>
   v["saldo_posterior"] != null && Number(v["saldo_posterior"]) < 0;
-export const bloqueoDe = (v: Fila | undefined) =>
-  v && !v["error"] && (sinSaldo(v) || pideDeMas(v)) ? textos.panel.noSePuedeEnviar : "";
+/**
+ * No se puede enviar si la vista previa ya muestra un aviso (error, cruce, sin saldo o pide de más):
+ * el servidor lo rechazaría por lo mismo. El motivo ya está escrito en la vista previa, una sola vez.
+ */
+export const bloqueada = (v: Fila | undefined): boolean =>
+  Boolean(v && (v["error"] || v["cruce"] || sinSaldo(v) || pideDeMas(v)));
 
 /** «3,08» en lugar de «3.0833». */
 export const cifraCorta = (n: unknown) => cifra.format(Number(n));

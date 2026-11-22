@@ -16,6 +16,9 @@ export async function llamarRpc<T>(
   args: Record<string, unknown> = {},
 ): Promise<T> {
   const { data, error } = await supabase.rpc(nombre, args as never);
+  // Un dato repetido que la base rechaza por su regla de «único» (nombre de catálogo, fecha de feriado)
+  // llega como texto técnico: se traduce a un código con mensaje propio.
+  if (error?.code === "23505") throw new ErrorServidor("YA_EXISTE", error.details);
   if (error) throw new ErrorServidor(error.message, error.details);
   return data as T;
 }

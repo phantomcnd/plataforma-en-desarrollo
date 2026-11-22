@@ -58,11 +58,13 @@ export const errores = {
   ARCHIVO_INVALIDO: "El archivo debe ser PDF, JPG o PNG de hasta 10 MB.",
   SESION_VENCIDA: "Su sesión terminó. Ingrese de nuevo para continuar.",
   SALDO_NO_CONFIGURADO:
-    "Su saldo de vacaciones todavía no está registrado. Talento Humano debe registrar su saldo inicial.",
+    "Todavía no se puede calcular el saldo de vacaciones: falta el saldo inicial o algún parámetro de vacaciones. Avise a Talento Humano.",
   FECHA_PASADA:
     "No puede pedir con fechas que ya pasaron. Si necesita justificar un día, use Justificar desde Mi asistencia.",
   HORARIO_INCOMPLETO:
     "El horario no tiene definidos sus días de trabajo. Talento Humano debe completarlo en Catálogos.",
+  YA_EXISTE:
+    "Ya existe un registro con ese nombre o esa fecha. Revise la lista antes de agregar otro.",
   ERROR_CONEXION: "No se pudo cargar la información. Revise su conexión y presione Reintentar.",
   ERROR_DESCONOCIDO:
     "No pudimos completar esta acción. Intente de nuevo; si sigue igual, avise a Talento Humano.",
