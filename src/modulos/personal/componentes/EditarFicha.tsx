@@ -1,19 +1,18 @@
-import { toast } from "sonner";
 import { Formulario } from "@/compartido/componentes/Formulario";
 import { textos } from "@/compartido/textos/textos";
-import { interpolar } from "@/compartido/utilidades/plantilla";
 import type { Fila } from "@/compartido/datos/rpc";
-import { useCrearAcceso } from "../datos/acceso";
+import { avisarAcceso, useCrearAcceso } from "../datos/acceso";
 import { useCamposFicha } from "./useCamposFicha";
 export function EditarFicha({ ficha, alCerrar }: { ficha: Fila; alCerrar: () => void }) {
-  // Toda persona activa debe tener acceso: si todavía no tiene cuenta, guardar su ficha también se la crea.
+  // Toda persona activa debe tener acceso: si todavía no ingresó nunca, guardar su ficha también le crea (o deja
+  // al día) su cuenta. Si lo que falla es la cuenta, la ficha igual quedó guardada: se avisa y el formulario se cierra.
   const sinAcceso = Boolean(ficha["activo"]) && !ficha["usuario_id"];
   const campos = useCamposFicha(sinAcceso, Boolean(ficha["usuario_id"]));
   const crearAcceso = useCrearAcceso();
   const guardarYDarAcceso = async (datos: Record<string, unknown>) => {
     const p = (datos["p_datos"] ?? {}) as Record<string, string>;
     const r = await crearAcceso({ empleadoId: String(ficha["id"]), datos: p });
-    toast.success(interpolar(textos.hecho.personaConAcceso, { nombre: p["nombres"] ?? "" }));
+    avisarAcceso(p["nombres"] ?? "", r);
     return r;
   };
   return (

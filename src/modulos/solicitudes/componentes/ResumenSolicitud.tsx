@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import type { Fila } from "@/compartido/datos/rpc";
 import { ErrorServidor } from "@/compartido/datos/rpc";
 import { useConsulta } from "@/compartido/datos/consultas";
@@ -10,7 +9,7 @@ import { cifraCorta, duracion, pideDeMas, sinSaldo } from "@/compartido/utilidad
 /**
  * Lo que ve la persona antes de enviar: duración y días que se descuentan; el saldo solo si se
  * conoce y la solicitud descuenta. Si algo impide enviar, se dice UNA vez, con su motivo real
- * («faltan parámetros» no es lo mismo que «no tiene saldo inicial»).
+ * (el saldo se calcula solo; si no se conoce es porque faltan datos de «Vacaciones y asistencia»).
  */
 export function ResumenSolicitud({
   vista,
@@ -22,7 +21,7 @@ export function ResumenSolicitud({
   esTH: boolean;
 }) {
   const p = textos.panel;
-  // El servidor da «disponible» vacío en dos casos; su estado dice cuál es.
+  // El servidor da «disponible» vacío solo cuando faltan parámetros; su estado lo confirma.
   const estado = useConsulta<Fila>(
     "saldo_vacaciones",
     { p_funcionario_id: empleadoId },
@@ -65,26 +64,6 @@ export function ResumenSolicitud({
         </p>
       )}
       {sinSaldo(vista) && estado === "sin_parametros" && <AvisoParametros esTH={esTH} />}
-      {sinSaldo(vista) && estado === "no_registrado" && (
-        <p role="status" className="font-medium">
-          {esTH ? p.avisoSaldoTH : p.avisoSaldoPropio}{" "}
-          {esTH && (
-            <Link to="/personal/importar-saldos" className="mr-3 text-primary underline">
-              {p.cargarSaldos}
-            </Link>
-          )}
-          {esTH && empleadoId && (
-            <Link
-              to="/personal/$id"
-              params={{ id: empleadoId }}
-              search={{ pestana: "vacaciones" }}
-              className="text-primary underline"
-            >
-              {p.abrirFicha}
-            </Link>
-          )}
-        </p>
-      )}
       {vista["cruce"] && (
         <p role="alert">
           {errorAmigable(new ErrorServidor("CRUCE_FECHAS", JSON.stringify(vista["cruce"])))}

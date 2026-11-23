@@ -10,7 +10,7 @@ describe("Grupo 6: invalidaciones", () => {
     "anular_timbre",
     "confirmar_importacion_personal",
     "confirmar_importacion_timbres",
-    "confirmar_importacion_saldos",
+    "mover_a_departamento",
     "registrar_ajuste_saldo",
     "dar_baja_funcionario",
     "reactivar_funcionario",

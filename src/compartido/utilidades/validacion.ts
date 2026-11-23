@@ -47,6 +47,7 @@ const fechaValida = (v: string) => {
 const rangos: [fin: string, inicio: string, mensaje: string][] = [
   ["fecha_hasta", "fecha_desde", t.fechaRango],
   ["hora_salida", "hora_entrada", t.horaRango],
+  ["regreso_almuerzo", "hora_almuerzo", t.horaRango],
 ];
 function validarUno(c: Campo, v: string, valores: Valores): string {
   const texto = v.trim();
@@ -104,6 +105,13 @@ export function validarCampos(campos: Campo[], valores: Valores): Record<string,
   }
   // La hora de regreso debe ser posterior a la de salida solo si es el mismo día; con dos fechas
   // (personal operativo) puede ser «menor» porque regresa otro día.
+  // El almuerzo de un horario se escribe completo (salida y regreso) o no se escribe.
+  for (const [a, b] of [
+    ["hora_almuerzo", "regreso_almuerzo"],
+    ["regreso_almuerzo", "hora_almuerzo"],
+  ] as const)
+    if (campos.some((c) => c.clave === a) && !valores[a] && valores[b] && !errores[a])
+      errores[a] = t.obligatorio;
   const mismoDia =
     !campos.some((c) => c.clave === "fecha_hasta") ||
     valores["fecha_desde"] === valores["fecha_hasta"];

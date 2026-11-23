@@ -21,7 +21,7 @@ const permitidas = [
   "vincular_cuenta_ficha",
   "confirmar_importacion_personal",
   "confirmar_importacion_timbres",
-  "confirmar_importacion_saldos",
+  "mover_a_departamento",
   "marcar_aviso_leido",
 ] as const satisfies readonly Nombre[];
 // Una sola petición no puede traer más de 5.000 filas de Excel ni un texto desmedido.

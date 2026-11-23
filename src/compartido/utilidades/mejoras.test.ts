@@ -53,7 +53,7 @@ describe("historial con los datos que cambiaron", () => {
 });
 
 describe("bloqueo por saldo", () => {
-  it("bloquea sin saldo inicial o pidiendo de más, y no cuando todo está bien", () => {
+  it("bloquea sin saldo calculado o pidiendo de más, y no cuando todo está bien", () => {
     expect(bloqueada({ disponible: null, dias_descuento: 3 })).toBe(true);
     expect(bloqueada({ disponible: 2, dias_descuento: 3, saldo_posterior: -1 })).toBe(true);
     expect(bloqueada({ disponible: 5, dias_descuento: 3, saldo_posterior: 2 })).toBe(false);

@@ -18,7 +18,7 @@ Las respuestas que la originaron están en `PREGUNTAS-REGLAS.md`. Los cambios de
 | Rol | Qué hace |
 |---|---|
 | **Administrador** | Tiene **a la vez todos los permisos** de Funcionario, Jefe y Talento Humano. Además es el único que asigna roles, vincula cuentas con fichas y elimina a una persona creada por error. No suplanta a nadie: todo lo que hace queda registrado con su nombre. |
-| **Talento Humano** | Gestiona al personal, administra los catálogos (horarios, tolerancias, feriados, departamentos, tipos de permiso y de novedad, parámetros de vacaciones), registra novedades y timbres manuales, da la aprobación final y saca reportes de toda la institución. **Crea a la persona y su acceso** (siempre con rol Funcionario, ver «Cuentas y acceso»); **no** asigna otros roles. |
+| **Talento Humano** | Gestiona al personal, administra «Ajustes del sistema» (horarios, feriados, departamentos, tipos de permiso y de novedad, parámetros de vacaciones), registra novedades y timbres manuales, da la aprobación final y saca reportes de toda la institución. **Crea a la persona y su acceso** (siempre con rol Funcionario, ver «Cuentas y acceso»); **no** asigna otros roles. |
 | **Jefe** | Ve a su equipo y da la primera aprobación de las solicitudes de su equipo. |
 | **Funcionario** | Ve sus propios datos y crea sus propias solicitudes. No ve datos de otras personas. |
 
@@ -89,15 +89,15 @@ Las respuestas que la originaron están en `PREGUNTAS-REGLAS.md`. Los cambios de
   4. Una persona **ya existe** si coincide su documento. El código no se carga. Cargo, departamento, régimen y horario deben existir y estar activos en sus catálogos.
   5. La vista previa y el guardado usan **la misma validación**: lo que sale «listo» se guarda.
   6. No se guarda nada hasta que el usuario confirma, y las personas existentes no se sobrescriben sin una confirmación aparte.
-  7. **El Excel solo sube datos: no crea cuentas de acceso** (el acceso lo da Talento Humano desde «Editar ficha»). El saldo inicial no va en esta plantilla: tiene la suya (ver «Saldo», en §3).
+  7. **El Excel solo sube datos: no crea cuentas de acceso** (el acceso lo da Talento Humano desde «Editar ficha»). El saldo no se carga: se calcula solo (ver «Saldo», en §3).
 
 ## 2. Asistencia y timbres
 
 ### Horarios (catálogo de Talento Humano)
 
 Cada horario es de una de dos clases:
-1. **Semanal:** días de la semana marcados, hora de entrada y de salida, tolerancia y duración del almuerzo.
-2. **Turno rotativo:** horas de turno (por ejemplo 24), horas de descanso (por ejemplo 48), hora de inicio, fecha de inicio del ciclo y tolerancia. Un turno que termina al día siguiente pertenece al día en que empieza.
+1. **Semanal:** días de la semana marcados, hora de entrada, salida y regreso del almuerzo, y hora de salida (decisión del dueño, 23/11/2026: **sin tolerancia**; el horario administrativo es 08:00 · 13:00 · 14:00 · 17:00).
+2. **Turno rotativo:** horas de turno (por ejemplo 24), horas de descanso (por ejemplo 48), hora de inicio y fecha de inicio del ciclo. Un turno que termina al día siguiente pertenece al día en que empieza.
 
 - Un **día laborable** es un día que el horario marca como de trabajo.
 - **Feriados:** catálogo de Talento Humano. En los horarios semanales, un feriado no es laborable. En los turnos rotativos el feriado **no cambia nada**: el turno se trabaja igual, sin recargo ni día compensatorio en la versión 1.
@@ -115,7 +115,9 @@ Cada horario es de una de dos clases:
 
 ### Cálculos
 
-- **Atraso:** la primera entrada del día o del turno es posterior a la hora de entrada más la tolerancia. Los minutos de atraso se cuentan **desde la hora de entrada** (no desde el fin de la tolerancia).
+- **Atraso:** la primera entrada del día o del turno es posterior a la hora de entrada, **sin tolerancia** (08:00 es a tiempo; 08:01 es atraso de 1 minuto; se cuenta en minutos enteros). Un horario cuenta desde el día en que rige («vigente desde»).
+- **Marcar en el sistema (decisión del dueño, 23/11/2026):** el ingreso y el regreso del almuerzo se pueden marcar tarde, pero quedan como atraso (en rojo, con los minutos). La salida al almuerzo y la salida no se pueden marcar antes de su hora, salvo que un permiso o vacación aprobada cubra el resto de la jornada.
+- **Exceso de almuerzo:** lo que pasa de la duración del almuerzo o, si el horario dice a qué hora se sale, lo que pasa de la hora de regreso (lo mayor).
 - **Salida anticipada:** la última salida es anterior a la hora de salida.
 - **Exceso de almuerzo:** el almuerzo dura más que lo que permite el horario.
 - **Falta:** día laborable sin ninguna entrada y sin un permiso o una vacación aprobada que lo cubra. **Solo se cuenta cuando la jornada del día ya terminó** (decisión del dueño, 21/11/2026); mientras la jornada sigue, el día no tiene falta.
@@ -127,12 +129,10 @@ Cada horario es de una de dos clases:
 
 ### Saldo
 
-- **Ajuste inicial:** Talento Humano registra **una vez por persona** su saldo real, con fecha de corte y motivo. El valor que hoy está escrito a mano en la ficha solo se usa como ajuste inicial si Talento Humano lo confirma.
-- **Carga masiva del saldo inicial** (decisión del dueño, 21/11/2026; como Latacunga, que lo carga por Excel con vista previa): en Personal → «Cargar saldos de vacaciones». Talento Humano elige la fecha **«Saldo al día»** (no futura), descarga la plantilla —que **ya trae a todo el personal activo** con su código y nombre— y solo escribe los días de cada persona (decimales con coma, por ejemplo 12,5; las filas en blanco se ignoran). Se sube, se ve la **vista previa** (listas, «ya tienen saldo inicial» y con error, con la columna y qué corregir) y **no se guarda nada hasta confirmar**. A quien ya tiene saldo inicial **no se le cambia** (las correcciones se hacen en su ficha con «Corregir saldo»); nadie carga su propio saldo; la fecha no puede ser anterior al ingreso de la persona. Cada saldo queda con el motivo «Carga masiva del saldo inicial desde Excel (archivo)». El registro persona por persona en la ficha sigue existiendo.
-- Desde la fecha de corte (o desde la fecha de ingreso si no hay ajuste), el saldo **gana días en proporción diaria**: días por año ÷ 365.
-- **Saldo** = ajuste inicial + días ganados − días aprobados.
+- **Cálculo automático (decisión del dueño, 23/11/2026):** cada persona gana **días por año ÷ 12** (30 ÷ 12 = **2,5 días**) al **terminar cada mes**. El personal que ya trabajaba empieza el **1 de enero de 2026** con 0; quien entra después, desde el primer día de su mes de ingreso (ese mes cuenta completo; no se dan días por adelantado). Ya no existe el «saldo inicial» ni su carga por Excel: lo que la persona traía de años anteriores se suma con **«Corregir saldo»** (suma o resta, con motivo).
+- **Saldo** = días ganados + correcciones − días aprobados.
 - Hay un **máximo acumulable**: al llegar a él el saldo deja de crecer y Talento Humano ve una alerta.
-- Talento Humano configura los días por año y el máximo acumulable.
+- Talento Humano configura los días por año y el máximo acumulable en «Ajustes del sistema» → «Vacaciones y asistencia».
 - Cualquier corrección posterior se hace con otro **ajuste con motivo**, que queda en el historial.
 
 ### Solicitud
@@ -241,7 +241,7 @@ Los listados se exportan a **Excel y PDF**. Cada rol exporta solo lo que puede v
 - Nómina, pagos y liquidaciones.
 - Estructura organizacional en árbol (los departamentos son planos).
 - Reloj biométrico e integraciones con sistemas externos.
-- Importación de saldos históricos (solo existe el ajuste inicial).
+- Importación de saldos históricos (el saldo se calcula solo; lo de años anteriores se suma con «Corregir saldo»).
 
 ## Datos reales y datos de ejemplo
 

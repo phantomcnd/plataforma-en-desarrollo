@@ -30,7 +30,7 @@ export type Campo = {
   seccion?: string;
   /** Línea de ayuda bajo el campo. */
   ayuda?: string;
-  /** `false` = la lista ya cargó: si viene vacía se avisa que falta agregarla en Catálogos. */
+  /** `false` = la lista ya cargó: si viene vacía se avisa que falta agregarla en «Ajustes del sistema». */
   cargando?: boolean;
   /** Solo con `dinamico`: valor que el campo debe tener ahora, aunque se haya escrito otro. */
   valorFijo?: string;

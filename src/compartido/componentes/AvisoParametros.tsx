@@ -11,8 +11,8 @@ export function AvisoParametros({ esTH }: { esTH: boolean }) {
     <p role="status" className="font-medium">
       {esTH ? p.avisoParametrosTH : p.avisoParametrosPropio}{" "}
       {esTH && (
-        <Link to="/catalogos" className="text-primary underline">
-          {p.abrirCatalogos}
+        <Link to="/ajustes" className="text-primary underline">
+          {p.abrirAjustes}
         </Link>
       )}
     </p>

@@ -19,11 +19,13 @@ import { Route as IngresoRouteImport } from './routes/ingreso'
 import { Route as RecuperarRouteImport } from './routes/recuperar'
 import { Route as SinFichaRouteImport } from './routes/sin-ficha'
 import { Route as AuthenticatedAgendaRouteImport } from './routes/_authenticated/agenda'
+import { Route as AuthenticatedAjustesRouteImport } from './routes/_authenticated/ajustes'
 import { Route as AuthenticatedAprobacionesRouteImport } from './routes/_authenticated/aprobaciones'
 import { Route as AuthenticatedAsistenciaRouteImport } from './routes/_authenticated/asistencia'
 import { Route as AuthenticatedCatalogosRouteImport } from './routes/_authenticated/catalogos'
 import { Route as AuthenticatedConfiguracionRouteImport } from './routes/_authenticated/configuracion'
 import { Route as AuthenticatedCuentasRouteImport } from './routes/_authenticated/cuentas'
+import { Route as AuthenticatedFlujoAprobacionRouteImport } from './routes/_authenticated/flujo-aprobacion'
 import { Route as AuthenticatedIndicadoresReportesRouteImport } from './routes/_authenticated/indicadores-reportes'
 import { Route as AuthenticatedMiAsistenciaRouteImport } from './routes/_authenticated/mi-asistencia'
 import { Route as AuthenticatedMiEquipoRouteImport } from './routes/_authenticated/mi-equipo'
@@ -39,7 +41,6 @@ import { Route as AuthenticatedAsistenciaImportarRouteImport } from './routes/_a
 import { Route as AuthenticatedMisSolicitudesPlanificacionRouteImport } from './routes/_authenticated/mis-solicitudes_.planificacion'
 import { Route as AuthenticatedPersonalIdRouteImport } from './routes/_authenticated/personal_.$id'
 import { Route as AuthenticatedPersonalImportarRouteImport } from './routes/_authenticated/personal_.importar'
-import { Route as AuthenticatedPersonalImportarSaldosRouteImport } from './routes/_authenticated/personal_.importar-saldos'
 import { Route as AuthenticatedSolicitudIdRouteImport } from './routes/_authenticated/solicitud.$id'
 import { Route as AuthenticatedMisSolicitudesNuevaTipoRouteImport } from './routes/_authenticated/mis-solicitudes_.nueva.$tipo'
 
@@ -92,6 +93,11 @@ const AuthenticatedAgendaRoute = AuthenticatedAgendaRouteImport.update({
   path: '/agenda',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAjustesRoute = AuthenticatedAjustesRouteImport.update({
+  id: '/ajustes',
+  path: '/ajustes',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAprobacionesRoute =
   AuthenticatedAprobacionesRouteImport.update({
     id: '/aprobaciones',
@@ -119,6 +125,12 @@ const AuthenticatedCuentasRoute = AuthenticatedCuentasRouteImport.update({
   path: '/cuentas',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedFlujoAprobacionRoute =
+  AuthenticatedFlujoAprobacionRouteImport.update({
+    id: '/flujo-aprobacion',
+    path: '/flujo-aprobacion',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedIndicadoresReportesRoute =
   AuthenticatedIndicadoresReportesRouteImport.update({
     id: '/indicadores-reportes',
@@ -201,12 +213,6 @@ const AuthenticatedPersonalImportarRoute =
     path: '/personal/importar',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedPersonalImportarSaldosRoute =
-  AuthenticatedPersonalImportarSaldosRouteImport.update({
-    id: '/personal_/importar-saldos',
-    path: '/personal/importar-saldos',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedSolicitudIdRoute =
   AuthenticatedSolicitudIdRouteImport.update({
     id: '/solicitud/$id',
@@ -230,11 +236,13 @@ export interface FileRoutesByFullPath {
   '/recuperar': typeof RecuperarRoute
   '/sin-ficha': typeof SinFichaRoute
   '/agenda': typeof AuthenticatedAgendaRoute
+  '/ajustes': typeof AuthenticatedAjustesRoute
   '/aprobaciones': typeof AuthenticatedAprobacionesRoute
   '/asistencia': typeof AuthenticatedAsistenciaRoute
   '/catalogos': typeof AuthenticatedCatalogosRoute
   '/configuracion': typeof AuthenticatedConfiguracionRoute
   '/cuentas': typeof AuthenticatedCuentasRoute
+  '/flujo-aprobacion': typeof AuthenticatedFlujoAprobacionRoute
   '/indicadores-reportes': typeof AuthenticatedIndicadoresReportesRoute
   '/mi-asistencia': typeof AuthenticatedMiAsistenciaRoute
   '/mi-equipo': typeof AuthenticatedMiEquipoRoute
@@ -250,7 +258,6 @@ export interface FileRoutesByFullPath {
   '/mis-solicitudes/planificacion': typeof AuthenticatedMisSolicitudesPlanificacionRoute
   '/personal/$id': typeof AuthenticatedPersonalIdRoute
   '/personal/importar': typeof AuthenticatedPersonalImportarRoute
-  '/personal/importar-saldos': typeof AuthenticatedPersonalImportarSaldosRoute
   '/solicitud/$id': typeof AuthenticatedSolicitudIdRoute
   '/mis-solicitudes/nueva/$tipo': typeof AuthenticatedMisSolicitudesNuevaTipoRoute
 }
@@ -264,11 +271,13 @@ export interface FileRoutesByTo {
   '/recuperar': typeof RecuperarRoute
   '/sin-ficha': typeof SinFichaRoute
   '/agenda': typeof AuthenticatedAgendaRoute
+  '/ajustes': typeof AuthenticatedAjustesRoute
   '/aprobaciones': typeof AuthenticatedAprobacionesRoute
   '/asistencia': typeof AuthenticatedAsistenciaRoute
   '/catalogos': typeof AuthenticatedCatalogosRoute
   '/configuracion': typeof AuthenticatedConfiguracionRoute
   '/cuentas': typeof AuthenticatedCuentasRoute
+  '/flujo-aprobacion': typeof AuthenticatedFlujoAprobacionRoute
   '/indicadores-reportes': typeof AuthenticatedIndicadoresReportesRoute
   '/mi-asistencia': typeof AuthenticatedMiAsistenciaRoute
   '/mi-equipo': typeof AuthenticatedMiEquipoRoute
@@ -284,7 +293,6 @@ export interface FileRoutesByTo {
   '/mis-solicitudes/planificacion': typeof AuthenticatedMisSolicitudesPlanificacionRoute
   '/personal/$id': typeof AuthenticatedPersonalIdRoute
   '/personal/importar': typeof AuthenticatedPersonalImportarRoute
-  '/personal/importar-saldos': typeof AuthenticatedPersonalImportarSaldosRoute
   '/solicitud/$id': typeof AuthenticatedSolicitudIdRoute
   '/mis-solicitudes/nueva/$tipo': typeof AuthenticatedMisSolicitudesNuevaTipoRoute
 }
@@ -300,11 +308,13 @@ export interface FileRoutesById {
   '/recuperar': typeof RecuperarRoute
   '/sin-ficha': typeof SinFichaRoute
   '/_authenticated/agenda': typeof AuthenticatedAgendaRoute
+  '/_authenticated/ajustes': typeof AuthenticatedAjustesRoute
   '/_authenticated/aprobaciones': typeof AuthenticatedAprobacionesRoute
   '/_authenticated/asistencia': typeof AuthenticatedAsistenciaRoute
   '/_authenticated/catalogos': typeof AuthenticatedCatalogosRoute
   '/_authenticated/configuracion': typeof AuthenticatedConfiguracionRoute
   '/_authenticated/cuentas': typeof AuthenticatedCuentasRoute
+  '/_authenticated/flujo-aprobacion': typeof AuthenticatedFlujoAprobacionRoute
   '/_authenticated/indicadores-reportes': typeof AuthenticatedIndicadoresReportesRoute
   '/_authenticated/mi-asistencia': typeof AuthenticatedMiAsistenciaRoute
   '/_authenticated/mi-equipo': typeof AuthenticatedMiEquipoRoute
@@ -320,7 +330,6 @@ export interface FileRoutesById {
   '/_authenticated/mis-solicitudes_/planificacion': typeof AuthenticatedMisSolicitudesPlanificacionRoute
   '/_authenticated/personal_/$id': typeof AuthenticatedPersonalIdRoute
   '/_authenticated/personal_/importar': typeof AuthenticatedPersonalImportarRoute
-  '/_authenticated/personal_/importar-saldos': typeof AuthenticatedPersonalImportarSaldosRoute
   '/_authenticated/solicitud/$id': typeof AuthenticatedSolicitudIdRoute
   '/_authenticated/mis-solicitudes_/nueva/$tipo': typeof AuthenticatedMisSolicitudesNuevaTipoRoute
 }
@@ -336,11 +345,13 @@ export interface FileRouteTypes {
     | '/recuperar'
     | '/sin-ficha'
     | '/agenda'
+    | '/ajustes'
     | '/aprobaciones'
     | '/asistencia'
     | '/catalogos'
     | '/configuracion'
     | '/cuentas'
+    | '/flujo-aprobacion'
     | '/indicadores-reportes'
     | '/mi-asistencia'
     | '/mi-equipo'
@@ -356,7 +367,6 @@ export interface FileRouteTypes {
     | '/mis-solicitudes/planificacion'
     | '/personal/$id'
     | '/personal/importar'
-    | '/personal/importar-saldos'
     | '/solicitud/$id'
     | '/mis-solicitudes/nueva/$tipo'
   fileRoutesByTo: FileRoutesByTo
@@ -370,11 +380,13 @@ export interface FileRouteTypes {
     | '/recuperar'
     | '/sin-ficha'
     | '/agenda'
+    | '/ajustes'
     | '/aprobaciones'
     | '/asistencia'
     | '/catalogos'
     | '/configuracion'
     | '/cuentas'
+    | '/flujo-aprobacion'
     | '/indicadores-reportes'
     | '/mi-asistencia'
     | '/mi-equipo'
@@ -390,7 +402,6 @@ export interface FileRouteTypes {
     | '/mis-solicitudes/planificacion'
     | '/personal/$id'
     | '/personal/importar'
-    | '/personal/importar-saldos'
     | '/solicitud/$id'
     | '/mis-solicitudes/nueva/$tipo'
   id:
@@ -405,11 +416,13 @@ export interface FileRouteTypes {
     | '/recuperar'
     | '/sin-ficha'
     | '/_authenticated/agenda'
+    | '/_authenticated/ajustes'
     | '/_authenticated/aprobaciones'
     | '/_authenticated/asistencia'
     | '/_authenticated/catalogos'
     | '/_authenticated/configuracion'
     | '/_authenticated/cuentas'
+    | '/_authenticated/flujo-aprobacion'
     | '/_authenticated/indicadores-reportes'
     | '/_authenticated/mi-asistencia'
     | '/_authenticated/mi-equipo'
@@ -425,7 +438,6 @@ export interface FileRouteTypes {
     | '/_authenticated/mis-solicitudes_/planificacion'
     | '/_authenticated/personal_/$id'
     | '/_authenticated/personal_/importar'
-    | '/_authenticated/personal_/importar-saldos'
     | '/_authenticated/solicitud/$id'
     | '/_authenticated/mis-solicitudes_/nueva/$tipo'
   fileRoutesById: FileRoutesById
@@ -514,6 +526,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAgendaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/ajustes': {
+      id: '/_authenticated/ajustes'
+      path: '/ajustes'
+      fullPath: '/ajustes'
+      preLoaderRoute: typeof AuthenticatedAjustesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/aprobaciones': {
       id: '/_authenticated/aprobaciones'
       path: '/aprobaciones'
@@ -547,6 +566,13 @@ declare module '@tanstack/react-router' {
       path: '/cuentas'
       fullPath: '/cuentas'
       preLoaderRoute: typeof AuthenticatedCuentasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/flujo-aprobacion': {
+      id: '/_authenticated/flujo-aprobacion'
+      path: '/flujo-aprobacion'
+      fullPath: '/flujo-aprobacion'
+      preLoaderRoute: typeof AuthenticatedFlujoAprobacionRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/indicadores-reportes': {
@@ -654,13 +680,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPersonalImportarRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/personal_/importar-saldos': {
-      id: '/_authenticated/personal_/importar-saldos'
-      path: '/personal/importar-saldos'
-      fullPath: '/personal/importar-saldos'
-      preLoaderRoute: typeof AuthenticatedPersonalImportarSaldosRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/solicitud/$id': {
       id: '/_authenticated/solicitud/$id'
       path: '/solicitud/$id'
@@ -680,11 +699,13 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAgendaRoute: typeof AuthenticatedAgendaRoute
+  AuthenticatedAjustesRoute: typeof AuthenticatedAjustesRoute
   AuthenticatedAprobacionesRoute: typeof AuthenticatedAprobacionesRoute
   AuthenticatedAsistenciaRoute: typeof AuthenticatedAsistenciaRoute
   AuthenticatedCatalogosRoute: typeof AuthenticatedCatalogosRoute
   AuthenticatedConfiguracionRoute: typeof AuthenticatedConfiguracionRoute
   AuthenticatedCuentasRoute: typeof AuthenticatedCuentasRoute
+  AuthenticatedFlujoAprobacionRoute: typeof AuthenticatedFlujoAprobacionRoute
   AuthenticatedIndicadoresReportesRoute: typeof AuthenticatedIndicadoresReportesRoute
   AuthenticatedMiAsistenciaRoute: typeof AuthenticatedMiAsistenciaRoute
   AuthenticatedMiEquipoRoute: typeof AuthenticatedMiEquipoRoute
@@ -700,18 +721,19 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMisSolicitudesPlanificacionRoute: typeof AuthenticatedMisSolicitudesPlanificacionRoute
   AuthenticatedPersonalIdRoute: typeof AuthenticatedPersonalIdRoute
   AuthenticatedPersonalImportarRoute: typeof AuthenticatedPersonalImportarRoute
-  AuthenticatedPersonalImportarSaldosRoute: typeof AuthenticatedPersonalImportarSaldosRoute
   AuthenticatedSolicitudIdRoute: typeof AuthenticatedSolicitudIdRoute
   AuthenticatedMisSolicitudesNuevaTipoRoute: typeof AuthenticatedMisSolicitudesNuevaTipoRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAgendaRoute: AuthenticatedAgendaRoute,
+  AuthenticatedAjustesRoute: AuthenticatedAjustesRoute,
   AuthenticatedAprobacionesRoute: AuthenticatedAprobacionesRoute,
   AuthenticatedAsistenciaRoute: AuthenticatedAsistenciaRoute,
   AuthenticatedCatalogosRoute: AuthenticatedCatalogosRoute,
   AuthenticatedConfiguracionRoute: AuthenticatedConfiguracionRoute,
   AuthenticatedCuentasRoute: AuthenticatedCuentasRoute,
+  AuthenticatedFlujoAprobacionRoute: AuthenticatedFlujoAprobacionRoute,
   AuthenticatedIndicadoresReportesRoute: AuthenticatedIndicadoresReportesRoute,
   AuthenticatedMiAsistenciaRoute: AuthenticatedMiAsistenciaRoute,
   AuthenticatedMiEquipoRoute: AuthenticatedMiEquipoRoute,
@@ -728,8 +750,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedMisSolicitudesPlanificacionRoute,
   AuthenticatedPersonalIdRoute: AuthenticatedPersonalIdRoute,
   AuthenticatedPersonalImportarRoute: AuthenticatedPersonalImportarRoute,
-  AuthenticatedPersonalImportarSaldosRoute:
-    AuthenticatedPersonalImportarSaldosRoute,
   AuthenticatedSolicitudIdRoute: AuthenticatedSolicitudIdRoute,
   AuthenticatedMisSolicitudesNuevaTipoRoute:
     AuthenticatedMisSolicitudesNuevaTipoRoute,

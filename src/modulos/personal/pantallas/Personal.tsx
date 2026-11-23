@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { toast } from "sonner";
 import { useConsulta, useResumen } from "@/compartido/datos/consultas";
 import type { Lista } from "@/compartido/datos/rpc";
 import { Pagina } from "@/compartido/componentes/Pagina";
@@ -9,13 +8,12 @@ import { Formulario } from "@/compartido/componentes/Formulario";
 import { CampoSuelto } from "@/compartido/componentes/CampoSuelto";
 import { SelectNativo } from "@/components/ui/select-nativo";
 import { Button } from "@/components/ui/button";
-import { Eye, FileSpreadsheet, Palmtree } from "lucide-react";
+import { Eye, FileSpreadsheet } from "lucide-react";
 import { Buscador } from "@/compartido/componentes/Buscador";
 import { textos } from "@/compartido/textos/textos";
-import { errorAmigable } from "@/compartido/utilidades/errores";
-import { ErrorServidor, POR_PAGINA, TODAS } from "@/compartido/datos/rpc";
+import { POR_PAGINA, TODAS } from "@/compartido/datos/rpc";
 import { interpolar } from "@/compartido/utilidades/plantilla";
-import { useCrearAcceso } from "../datos/acceso";
+import { avisarAcceso, useCrearAcceso } from "../datos/acceso";
 import { useCamposFicha } from "../componentes/useCamposFicha";
 import { rolesDe } from "@/compartido/utilidades/permisos";
 
@@ -65,15 +63,7 @@ export function Personal({ equipo = false }: { equipo?: boolean }) {
   const guardar = async (datos: Record<string, unknown>) => {
     const p = (datos["p_datos"] ?? {}) as Record<string, string>;
     const r = await crearAcceso({ datos: p });
-    const nombre = p["nombres"] ?? "";
-    if (r.error)
-      toast.warning(
-        interpolar(textos.hecho.fichaSinAcceso, {
-          nombre,
-          motivo: errorAmigable(new ErrorServidor(r.error)),
-        }),
-      );
-    else toast.success(interpolar(textos.hecho.personaConAcceso, { nombre }));
+    avisarAcceso(p["nombres"] ?? "", r);
     return r;
   };
   return (
@@ -120,12 +110,6 @@ export function Personal({ equipo = false }: { equipo?: boolean }) {
               <Link to="/personal/importar">
                 <FileSpreadsheet aria-hidden="true" />
                 {textos.importacion.titulo}
-              </Link>
-            </Button>
-            <Button asChild variant="suave">
-              <Link to="/personal/importar-saldos">
-                <Palmtree aria-hidden="true" />
-                {textos.importacion.saldosBoton}
               </Link>
             </Button>
             {esAdmin && (

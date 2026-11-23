@@ -67,20 +67,20 @@ export const panel = {
   avisoParametrosPropio:
     "Su saldo de vacaciones no se puede calcular porque Talento Humano todavía no configuró los parámetros de vacaciones. Avise a Talento Humano.",
   avisoParametrosTH:
-    "El saldo no se puede calcular porque faltan parámetros de vacaciones (días por año, máximo acumulable y horas que equivalen a un día). Regístrelos en Catálogos, «Parámetros de vacaciones».",
-  abrirCatalogos: "Abrir Catálogos",
+    "El saldo no se puede calcular porque faltan parámetros de vacaciones (días por año, máximo acumulable y horas que equivalen a un día). Regístrelos en «Ajustes del sistema», «Vacaciones y asistencia».",
+  abrirAjustes: "Abrir «Ajustes del sistema»",
   avisoSaldoInsuficiente: "Pide más días de los que tiene disponibles. Reduzca las fechas.",
-  avisoSaldoPropio:
-    "Talento Humano todavía no registró su saldo inicial de vacaciones. Cuando lo registre, podrá pedir vacaciones.",
-  avisoSaldoTH:
-    "Esta persona no tiene saldo inicial de vacaciones. Cargue el de todo el personal de una vez con el Excel de saldos, o regístrelo solo para ella en su ficha.",
-  cargarSaldos: "Cargar saldos desde Excel",
   duracionDias: "{n} días",
   duracionDia: "1 día",
   duracionHoras: "{n} horas",
   duracionHora: "1 hora",
   correccionDias: "Días a sumar o restar",
   correccionAyuda: "Escriba un número negativo para restar días, por ejemplo -2.",
+  correccionEjemplo: "Ej: Días de vacaciones que traía del año anterior",
+  saldoComo:
+    "El saldo se calcula solo: gana {n} días al terminar cada mes, desde el {fecha}. Lo que traía de años anteriores se suma con «Corregir saldo».",
+  ganados: "Días ganados",
+  tomados: "Días aprobados",
   accionesRapidas: "¿Qué desea hacer?",
   filtroTipo: "Todos los tipos",
   novedadesAnio: "Novedades de su equipo este año.",

@@ -407,6 +407,34 @@
       "when": 1795124295944,
       "tag": "0057_primera_como_suplente",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1795124296944,
+      "tag": "0058_saldo_mensual_automatico",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1795124297944,
+      "tag": "0059_flujo_aprobacion_departamentos",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1795124298944,
+      "tag": "0060_marcacion_con_horario",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1795124299944,
+      "tag": "0061_reporte_general",
+      "breakpoints": true
     }
   ]
 }

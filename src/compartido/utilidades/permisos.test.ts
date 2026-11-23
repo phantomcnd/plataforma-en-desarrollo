@@ -3,7 +3,7 @@ import { esGestion, listaSolicitudes, rolesDe } from "./permisos";
 
 describe("permisos: una sola fuente para roles y listas", () => {
   it("los roles de una pantalla salen del menú", () => {
-    expect(rolesDe("/catalogos")).toEqual(["administrador", "talento_humano"]);
+    expect(rolesDe("/ajustes")).toEqual(["administrador", "talento_humano"]);
     expect(rolesDe("/cuentas")).toEqual(["administrador"]);
     expect(rolesDe("/no-existe")).toEqual([]);
   });

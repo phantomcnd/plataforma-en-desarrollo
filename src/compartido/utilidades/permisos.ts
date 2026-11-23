@@ -41,6 +41,12 @@ export const secciones: Seccion[] = [
     grupo: "tramites",
   },
   { ruta: "/solicitudes", titulo: textos.titulos.solicitudes, roles: gestion, grupo: "tramites" },
+  {
+    ruta: "/flujo-aprobacion",
+    titulo: textos.titulos.flujo,
+    roles: gestion,
+    grupo: "tramites",
+  },
   { ruta: "/personal", titulo: textos.titulos.personal, roles: gestion, grupo: "personal" },
   { ruta: "/mi-equipo", titulo: textos.titulos.equipo, roles: ["jefe"], grupo: "personal" },
   { ruta: "/novedades", titulo: textos.titulos.novedades, roles: conEquipo, grupo: "personal" },
@@ -51,7 +57,7 @@ export const secciones: Seccion[] = [
     roles: conEquipo,
     grupo: "asistencia",
   },
-  { ruta: "/catalogos", titulo: textos.titulos.catalogos, roles: gestion, grupo: "configuracion" },
+  { ruta: "/ajustes", titulo: textos.titulos.ajustes, roles: gestion, grupo: "configuracion" },
   {
     ruta: "/cuentas",
     titulo: textos.titulos.cuentas,

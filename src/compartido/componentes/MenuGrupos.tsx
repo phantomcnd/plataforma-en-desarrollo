@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   LayoutDashboard,
@@ -11,14 +10,15 @@ import {
   KeyRound,
   Palmtree,
   CalendarDays,
-  ChevronDown,
+  Workflow,
 } from "lucide-react";
 import { textos } from "../textos/textos";
-import { grupos, type Grupo, type Seccion } from "../utilidades/permisos";
+import { grupos, type Seccion } from "../utilidades/permisos";
 
 const iconos: Record<string, typeof Users> = {
   "/panel": LayoutDashboard,
   "/por-aprobar": CheckCheck,
+  "/flujo-aprobacion": Workflow,
   "/personal": Users,
   "/mi-equipo": Users,
   "/asistencia": Clock,
@@ -26,7 +26,7 @@ const iconos: Record<string, typeof Users> = {
   "/novedades": ClipboardList,
   "/agenda": CalendarDays,
   "/indicadores-reportes": BarChart3,
-  "/catalogos": Settings,
+  "/ajustes": Settings,
   "/cuentas": KeyRound,
   "/mis-solicitudes": Palmtree,
   "/mi-asistencia": Clock,
@@ -34,9 +34,8 @@ const iconos: Record<string, typeof Users> = {
 };
 
 /**
- * Enlaces del menú lateral agrupados por categoría, como el menú de Latacunga: se abre una categoría a la
- * vez (al abrir una, se cierran las otras) y al entrar a una pantalla se abre la categoría que la contiene.
- * Una categoría con una sola opción se muestra como enlace.
+ * Enlaces del menú lateral divididos en grupos fijos (decisión del dueño, 23/11/2026: sin desplegables).
+ * Cada grupo es un subtítulo con sus opciones siempre a la vista; con el menú plegado solo se ven los iconos.
  */
 export function MenuGrupos({
   items,
@@ -49,12 +48,8 @@ export function MenuGrupos({
   plegado: boolean;
   alNavegar: () => void;
 }) {
-  // Lo que la persona abrió o cerró a mano; se olvida al cambiar de pantalla.
-  const [manual, setManual] = useState<Partial<Record<Grupo, boolean>>>({});
-  useEffect(() => setManual({}), [path]);
   const activa = (ruta: string) => path === ruta || path.startsWith(ruta + "/");
-
-  const enlace = (s: Seccion, sangria = false) => {
+  const enlace = (s: Seccion) => {
     const Icono = iconos[s.ruta] ?? ClipboardList;
     return (
       <Link
@@ -63,7 +58,7 @@ export function MenuGrupos({
         onClick={alNavegar}
         aria-current={activa(s.ruta) ? "page" : undefined}
         title={s.titulo}
-        className={`flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-base hover:bg-sidebar-accent ${sangria ? "ml-3" : ""} ${activa(s.ruta) ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground" : ""}`}
+        className={`flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-base hover:bg-sidebar-accent ${activa(s.ruta) ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground" : ""}`}
       >
         <Icono aria-hidden="true" className="size-5 shrink-0" />
         <span className={plegado ? "sr-only" : ""}>{s.titulo}</span>
@@ -71,45 +66,24 @@ export function MenuGrupos({
     );
   };
 
-  // Con el menú plegado solo se ven los iconos: se muestran todos, sin categorías.
-  if (plegado) return <>{items.map((s) => enlace(s))}</>;
+  if (plegado) return <>{items.map(enlace)}</>;
 
-  const categorias = grupos
-    .map((g) => ({ g, lista: items.filter((s) => s.grupo === g) }))
-    .filter((c) => c.lista.length > 0);
   return (
     <>
-      {items.filter((s) => !s.grupo).map((s) => enlace(s))}
-      {categorias.map(({ g, lista }) => {
-        if (lista.length === 1 && lista[0]) return enlace(lista[0]);
-        const abierto = manual[g] ?? (categorias.length === 1 || lista.some((s) => activa(s.ruta)));
+      {items.filter((s) => !s.grupo).map(enlace)}
+      {grupos.map((g) => {
+        const lista = items.filter((s) => s.grupo === g);
+        if (!lista.length) return null;
         return (
-          <div key={g} className="flex flex-col gap-1">
-            <button
-              type="button"
-              aria-expanded={abierto}
-              aria-controls={`menu-${g}`}
-              onClick={() =>
-                setManual(
-                  abierto
-                    ? { [g]: false }
-                    : Object.fromEntries(categorias.map((c) => [c.g, c.g === g])),
-                )
-              }
-              className="flex min-h-11 items-center justify-between rounded-md px-3 py-2 text-left text-base font-semibold uppercase tracking-wide text-sidebar-foreground/70 hover:bg-sidebar-accent"
+          <section key={g} aria-labelledby={`menu-${g}`} className="mt-3 flex flex-col gap-1">
+            <h2
+              id={`menu-${g}`}
+              className="px-3 pb-1 text-sm font-semibold uppercase tracking-wide text-sidebar-foreground/70"
             >
               {textos.menu[g]}
-              <ChevronDown
-                aria-hidden="true"
-                className={`size-4 shrink-0 transition-transform ${abierto ? "rotate-180" : ""}`}
-              />
-            </button>
-            {abierto && (
-              <div id={`menu-${g}`} className="flex flex-col gap-1">
-                {lista.map((s) => enlace(s, true))}
-              </div>
-            )}
-          </div>
+            </h2>
+            {lista.map(enlace)}
+          </section>
         );
       })}
     </>

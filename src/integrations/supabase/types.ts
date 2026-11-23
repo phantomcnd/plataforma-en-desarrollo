@@ -419,6 +419,7 @@ export type Database = {
           created_at: string | null
           dias_semana: number[] | null
           fecha_inicio_ciclo: string | null
+          hora_almuerzo: string | null
           hora_entrada: string
           hora_inicio: string | null
           hora_salida: string
@@ -439,6 +440,7 @@ export type Database = {
           created_at?: string | null
           dias_semana?: number[] | null
           fecha_inicio_ciclo?: string | null
+          hora_almuerzo?: string | null
           hora_entrada: string
           hora_inicio?: string | null
           hora_salida: string
@@ -459,6 +461,7 @@ export type Database = {
           created_at?: string | null
           dias_semana?: number[] | null
           fecha_inicio_ciclo?: string | null
+          hora_almuerzo?: string | null
           hora_entrada?: string
           hora_inicio?: string | null
           hora_salida?: string
@@ -1296,6 +1299,7 @@ export type Database = {
         Returns: Json
       }
       importar_colaboradores_sitap: { Args: { _filas: Json }; Returns: Json }
+      flujo_aprobacion: { Args: never; Returns: Json }
       indicadores: {
         Args: { p_departamento_id?: string; p_desde: string; p_hasta: string }
         Returns: Json
@@ -1379,6 +1383,10 @@ export type Database = {
       marcar_aviso_leido: { Args: { p_aviso_id: string }; Returns: undefined }
       marcar_timbre: { Args: never; Returns: Json }
       mi_resumen: { Args: never; Returns: Json }
+      mover_a_departamento: {
+        Args: { p_como_jefe?: boolean; p_departamento_id: string; p_empleado_id: string }
+        Returns: Json
+      }
       previsualizar_importacion_personal: {
         Args: { p_filas: Json }
         Returns: Json
@@ -1452,6 +1460,10 @@ export type Database = {
           p_tipo: string
         }
         Returns: string
+      }
+      reporte_general: {
+        Args: { p_departamento_id?: string; p_desde: string; p_hasta: string }
+        Returns: Json
       }
       reporte_indicadores: {
         Args: {

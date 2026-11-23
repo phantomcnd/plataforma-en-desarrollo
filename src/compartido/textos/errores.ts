@@ -20,7 +20,7 @@ export const errores = {
   CEDULA_INVALIDA:
     "La cédula no es válida. Revise que tenga 10 números. Si la persona es extranjera, elija Pasaporte.",
   FUERA_DE_CATALOGO:
-    "La opción no existe en el catálogo. Elija una opción de la lista o agréguela en Catálogos.",
+    "La opción no existe en la lista. Elija una opción de la lista o agréguela en «Ajustes del sistema».",
   SIN_APROBADOR:
     "Su solicitud quedó pendiente porque no hay otra persona que pueda aprobarla. Talento Humano y el Administrador pueden verla.",
   MAXIMO_EXCEDIDO:
@@ -56,11 +56,16 @@ export const errores = {
   ARCHIVO_INVALIDO: "El archivo debe ser PDF, JPG o PNG de hasta 10 MB.",
   SESION_VENCIDA: "Su sesión terminó. Ingrese de nuevo para continuar.",
   SALDO_NO_CONFIGURADO:
-    "Todavía no se puede calcular el saldo de vacaciones: falta el saldo inicial o algún parámetro de vacaciones. Avise a Talento Humano.",
+    "Todavía no se puede calcular el saldo de vacaciones: falta algún dato de «Vacaciones y asistencia». Avise a Talento Humano.",
+  ALMUERZO_FUERA_DE_JORNADA:
+    "El almuerzo debe quedar dentro de la jornada: la salida al almuerzo después del ingreso y el regreso antes de la salida.",
+  JEFE_SIN_ROL:
+    "Para ser jefe, la cuenta de esta persona debe tener el rol «Jefe». Pida al Administrador que se lo dé en «Cuentas y roles».",
+  ANTES_DE_HORA: "Todavía no es la hora de esta marca. Podrá registrarla más tarde.",
   FECHA_PASADA:
     "No puede pedir con fechas que ya pasaron. Si necesita justificar un día, use Justificar desde Mi asistencia.",
   HORARIO_INCOMPLETO:
-    "El horario no tiene definidos sus días de trabajo. Talento Humano debe completarlo en Catálogos.",
+    "El horario no tiene definidos sus días de trabajo. Talento Humano debe completarlo en «Ajustes del sistema», «Horarios».",
   YA_EXISTE:
     "Ya existe un registro con ese nombre o esa fecha. Revise la lista antes de agregar otro.",
   ERROR_CONEXION: "No se pudo cargar la información. Revise su conexión y presione Reintentar.",

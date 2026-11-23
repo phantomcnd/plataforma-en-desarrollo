@@ -8,7 +8,7 @@ export const plantillasErrores: Record<string, string> = {
   DOCUMENTO_DUPLICADO:
     "Ya existe una persona con ese documento: {nombre} ({codigo}). Revise el número o abra su ficha.",
   FUERA_DE_CATALOGO:
-    "«{valor}» no existe en {catalogo}. Elija una opción de la lista o agréguela en Catálogos.",
+    "«{valor}» no existe en {catalogo}. Elija una opción de la lista o agréguela en «Ajustes del sistema».",
   MAXIMO_EXCEDIDO:
     "Este tipo de permiso permite como máximo {max} {unidad} por solicitud. Reduzca las fechas o elija otro tipo.",
   CAMPO_REQUERIDO: "Falta completar «{campo}». Complételo para continuar.",
@@ -18,6 +18,7 @@ export const plantillasErrores: Record<string, string> = {
     "Ya existe un timbre de {tipo} para {nombre} a las {hora}. Revise el registro antes de agregar otro.",
   FECHA_PASADA:
     "No puede pedir {tipo} con fechas que ya pasaron. Si necesita justificar un día, use «Justificar» desde Mi asistencia.",
+  ANTES_DE_HORA: "Todavía no es la hora: podrá registrar esta marca desde las {hora}.",
   HORARIO_INCOMPLETO:
-    "El horario «{horario}» no tiene definidos sus días de trabajo. Talento Humano debe completarlo en Catálogos.",
+    "El horario «{horario}» no tiene definidos sus días de trabajo. Talento Humano debe completarlo en «Ajustes del sistema», «Horarios».",
 };

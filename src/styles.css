@@ -99,6 +99,14 @@
   --chart-5: oklch(0.6 0.2 300);
   --electric: var(--chart-1);
   --turquoise: var(--chart-2);
+  /* Gráficos de Indicadores (paleta validada para daltonismo): series y estados, siempre con su rótulo. */
+  --serie-1: #2a78d6;
+  --serie-2: #eb6834;
+  --serie-3: #1baf7a;
+  --estado-bien: #0ca30c;
+  --estado-aviso: #fab219;
+  --estado-grave: #d03b3b;
+  --rejilla: #e1e0d9;
   --orange: var(--chart-4);
   --violet: var(--chart-5);
   --shadow-panel: 0 4px 20px oklch(0.3 0.05 255 / 0.045);

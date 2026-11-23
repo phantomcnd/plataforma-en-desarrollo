@@ -22,6 +22,7 @@ export const invalidaciones: Record<string, string[]> = {
     "asistencia_detalle",
     "eventos_justificables",
     "indicadores",
+    "reporte_general",
   ],
   rechazar_solicitud: [
     "listar_solicitudes",
@@ -39,6 +40,7 @@ export const invalidaciones: Record<string, string[]> = {
     "asistencia_detalle",
     "eventos_justificables",
     "indicadores",
+    "reporte_general",
     "mi_resumen",
   ],
   marcar_timbre: [
@@ -48,6 +50,7 @@ export const invalidaciones: Record<string, string[]> = {
     "asistencia_detalle",
     "eventos_justificables",
     "indicadores",
+    "reporte_general",
     "mi_resumen",
   ],
   anular_timbre: [
@@ -57,6 +60,7 @@ export const invalidaciones: Record<string, string[]> = {
     "asistencia_detalle",
     "eventos_justificables",
     "indicadores",
+    "reporte_general",
     "mi_resumen",
   ],
   confirmar_importacion_timbres: [
@@ -65,12 +69,15 @@ export const invalidaciones: Record<string, string[]> = {
     "asistencia_detalle",
     "eventos_justificables",
     "indicadores",
+    "reporte_general",
     "mi_resumen",
   ],
-  confirmar_importacion_saldos: [
-    "saldo_vacaciones",
+  mover_a_departamento: [
+    "flujo_aprobacion",
     "listar_personal",
-    "mi_resumen",
+    "ficha_personal",
+    "listar_catalogo",
+    "buscar_personas",
     "historial_expediente",
   ],
   confirmar_importacion_personal: [
@@ -79,6 +86,7 @@ export const invalidaciones: Record<string, string[]> = {
     "saldo_vacaciones",
     "mi_resumen",
     "indicadores",
+    "reporte_general",
     "buscar_personas",
   ],
   guardar_funcionario: [
@@ -87,6 +95,7 @@ export const invalidaciones: Record<string, string[]> = {
     "saldo_vacaciones",
     "mi_resumen",
     "indicadores",
+    "reporte_general",
     "buscar_personas",
     "listar_cuentas",
   ],
@@ -95,6 +104,7 @@ export const invalidaciones: Record<string, string[]> = {
     "listar_personal",
     "mi_resumen",
     "historial_expediente",
+    "reporte_general",
   ],
   dar_baja_funcionario: [
     "listar_personal",
@@ -104,6 +114,7 @@ export const invalidaciones: Record<string, string[]> = {
     "saldo_vacaciones",
     "mi_resumen",
     "indicadores",
+    "reporte_general",
     "agenda_mes",
     "listar_cuentas",
     "buscar_personas",
@@ -117,6 +128,7 @@ export const invalidaciones: Record<string, string[]> = {
     "saldo_vacaciones",
     "mi_resumen",
     "indicadores",
+    "reporte_general",
     "agenda_mes",
     "listar_cuentas",
     "buscar_personas",
@@ -135,6 +147,8 @@ export const invalidaciones: Record<string, string[]> = {
   vincular_cuenta_ficha: ["listar_cuentas", "listar_personal", "ficha_personal", "mi_resumen"],
   // Un parámetro de vacaciones cambia el saldo calculado.
   guardar_catalogo: [
+    "flujo_aprobacion",
+    "marcaciones_hoy",
     "listar_catalogo",
     "catalogo_opciones",
     "listar_personal",

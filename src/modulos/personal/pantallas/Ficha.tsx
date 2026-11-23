@@ -33,7 +33,7 @@ export function Ficha({ id, pestana }: { id?: string; pestana?: string | undefin
     { p_funcionario_id: eid },
     Boolean(eid && !esJefe),
   );
-  // Con saldo inicial pero sin parámetros de vacaciones el saldo no se calcula: se dice por qué.
+  // Sin parámetros de vacaciones el saldo no se calcula: se dice por qué.
   const sinParametros = saldo.data?.["estado"] === "sin_parametros";
   const [tab, setTab] = useState(pestana ?? "datos");
   const [pagina, setPagina] = useState(1);
@@ -121,26 +121,34 @@ export function Ficha({ id, pestana }: { id?: string; pestana?: string | undefin
           {tab === "datos" && q.data && <FichaDatos ficha={q.data} />}
           {tab === "vacaciones" && (
             <div>
-              <div className="grid gap-5 sm:grid-cols-2">
-                {(["saldo", "disponible"] as const).map((k) => (
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                {(["ganados", "tomados", "saldo", "disponible"] as const).map((k) => (
                   <div key={k} className="rounded-lg border border-border bg-card p-5 shadow-panel">
-                    <p className="text-muted-foreground">{etiqueta(k)}</p>
+                    <p className="text-muted-foreground">
+                      {k === "ganados" || k === "tomados" ? textos.panel[k] : etiqueta(k)}
+                    </p>
                     <p className="mt-1 font-display text-3xl font-extrabold">
                       {sinParametros ? textos.panel.saldoSinCalcular : valor(saldo.data?.[k])}
                     </p>
                   </div>
                 ))}
               </div>
+              {saldo.data?.["fecha_base"] && (
+                <p className="mt-4 max-w-3xl text-muted-foreground">
+                  {interpolar(textos.panel.saldoComo, {
+                    n: valor(saldo.data["por_mes"]),
+                    fecha: valor(saldo.data["fecha_base"]),
+                  })}
+                </p>
+              )}
               {sinParametros && (
                 <div className="mt-4">
                   <AvisoParametros esTH={esTH} />
                 </div>
               )}
-              {esTH && !propia && saldo.data && (
+              {esTH && !propia && saldo.data && !sinParametros && (
                 <Button className="mt-4" onClick={() => setAccion("ajuste")}>
-                  {saldo.data?.["estado"] === "no_registrado"
-                    ? textos.comun.ajuste
-                    : textos.comun.correccion}
+                  {textos.comun.correccion}
                 </Button>
               )}
             </div>
@@ -198,11 +206,7 @@ export function Ficha({ id, pestana }: { id?: string; pestana?: string | undefin
         <EditarFicha ficha={q.data} alCerrar={() => setAccion("")} />
       )}
       {accion === "ajuste" && q.data && (
-        <AjusteSaldo
-          ficha={q.data}
-          correccion={saldo.data?.["estado"] !== "no_registrado"}
-          alCerrar={() => setAccion("")}
-        />
+        <AjusteSaldo ficha={q.data} alCerrar={() => setAccion("")} />
       )}
       {(accion === "baja" || accion === "reactivar") && (
         <Formulario

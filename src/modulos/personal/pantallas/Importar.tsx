@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Pagina } from "@/compartido/componentes/Pagina";
 import { CampoSuelto } from "@/compartido/componentes/CampoSuelto";
@@ -43,71 +43,34 @@ function Paso({
   );
 }
 
-const hoy = () =>
-  new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Guayaquil" }).format(new Date());
-
-/** Carga de personal, de timbres o de saldos de vacaciones desde la plantilla de Excel, en cuatro pasos. */
-export function Importar({
-  timbres = false,
-  saldos = false,
-}: {
-  timbres?: boolean;
-  saldos?: boolean;
-}) {
-  const tipo = timbres ? "timbres" : saldos ? "saldos" : "personal";
-  const [fechaSaldo, setFechaSaldo] = useState(hoy);
-  const imp = useImportacion(tipo, fechaSaldo);
+/** Carga de personal o de timbres desde la plantilla de Excel, en cuatro pasos. */
+export function Importar({ timbres = false }: { timbres?: boolean }) {
+  const tipo = timbres ? "timbres" : "personal";
+  const imp = useImportacion(tipo);
   const destino = timbres ? textos.titulos.asistencia : textos.titulos.personal;
-  const fechaValida = Boolean(fechaSaldo) && fechaSaldo <= hoy();
   return (
     <Pagina
-      titulo={timbres ? t.timbres : saldos ? t.saldos : t.titulo}
+      titulo={timbres ? t.timbres : t.titulo}
       subtitulo={t.nada}
       roles={rolesDe("/personal")}
       volver={timbres ? "/asistencia" : "/personal"}
     >
       <ol className="grid max-w-4xl gap-4">
-        {saldos ? (
-          <>
-            <Paso n={1} titulo={t.saldosPasos.uno} ayuda={t.saldosPasos.unoAyuda}>
-              <CampoSuelto etiqueta={t.fechaSaldo} ancho="sm:max-w-xs">
-                <Input
-                  type="date"
-                  value={fechaSaldo}
-                  max={hoy()}
-                  onChange={(e) => setFechaSaldo(e.target.value)}
-                />
-              </CampoSuelto>
-              <p className="text-muted-foreground">{t.fechaSaldoAyuda}</p>
-            </Paso>
-            <Paso n={2} titulo={t.saldosPasos.dos} ayuda={t.saldosPasos.dosAyuda}>
-              <div>
-                <Button variant="suave" onClick={imp.bajarPlantilla}>
-                  <Download aria-hidden="true" />
-                  {t.plantilla}
-                </Button>
-              </div>
-            </Paso>
-          </>
-        ) : (
-          <>
-            <Paso n={1} titulo={t.pasos.uno} ayuda={t.pasos.unoAyuda}>
-              <div>
-                <Button variant="suave" onClick={imp.bajarPlantilla}>
-                  <Download aria-hidden="true" />
-                  {t.plantilla}
-                </Button>
-              </div>
-            </Paso>
-            <Paso n={2} titulo={t.pasos.dos} ayuda={t.pasos.dosAyuda} />
-          </>
-        )}
+        <Paso n={1} titulo={t.pasos.uno} ayuda={t.pasos.unoAyuda}>
+          <div>
+            <Button variant="suave" onClick={imp.bajarPlantilla}>
+              <Download aria-hidden="true" />
+              {t.plantilla}
+            </Button>
+          </div>
+        </Paso>
+        <Paso n={2} titulo={t.pasos.dos} ayuda={t.pasos.dosAyuda} />
         <Paso n={3} titulo={t.pasos.tres} ayuda={t.pasos.tresAyuda}>
           <CampoSuelto etiqueta={t.elegir} ancho="sm:max-w-xl">
             <Input
               type="file"
               accept=".xlsx"
-              disabled={imp.ocupado || (saldos && !fechaValida)}
+              disabled={imp.ocupado}
               onChange={(e) => {
                 const archivo = e.target.files?.[0];
                 e.target.value = "";

@@ -6,7 +6,7 @@ import { valor } from "./valor";
 
 const cifra = new Intl.NumberFormat("es-EC", { maximumFractionDigits: 2 });
 
-/** Descuenta vacaciones y el saldo no se conoce (sin saldo inicial o sin parámetros). */
+/** Descuenta vacaciones y el saldo no se conoce (faltan parámetros de vacaciones). */
 export const sinSaldo = (v: Fila) => v["disponible"] == null && Number(v["dias_descuento"]) > 0;
 export const pideDeMas = (v: Fila) =>
   v["saldo_posterior"] != null && Number(v["saldo_posterior"]) < 0;

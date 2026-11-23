@@ -15,7 +15,7 @@ describe("permisos del plano", () => {
   it("Jefe ve reportes de equipo", () =>
     expect(puedeVer("jefe", "/indicadores-reportes")).toBe(true));
   it("Talento Humano conserva catálogos", () =>
-    expect(puedeVer("talento_humano", "/catalogos")).toBe(true));
+    expect(puedeVer("talento_humano", "/ajustes")).toBe(true));
 });
 describe("errores", () => {
   it.each(Object.keys(textos.errores))("traduce %s sin exponer el detalle", (codigo) =>

@@ -5,8 +5,8 @@ import { ErrorPlantilla, leerTabla } from "../utilidades/archivoTabular";
 import { descargar } from "./exportar";
 import { llamarRpc, TODAS, type Lista } from "./rpc";
 
-/** Las plantillas de Excel que acepta el sistema: personal, timbres y saldos de vacaciones. */
-export type TipoPlantilla = "personal" | "timbres" | "saldos";
+/** Las plantillas de Excel que acepta el sistema: personal y timbres. */
+export type TipoPlantilla = "personal" | "timbres";
 type Columna = {
   readonly clave: string;
   readonly titulo: string;
@@ -46,7 +46,6 @@ const letra = (n: number) => String.fromCharCode(64 + n);
 export async function crearPlantilla(
   tipo: TipoPlantilla,
   listas: Record<string, readonly string[]>,
-  filasIniciales: readonly (readonly string[])[] = [],
 ): Promise<Uint8Array<ArrayBuffer>> {
   const { default: ExcelJS } = await import("exceljs");
   const libro = new ExcelJS.Workbook();
@@ -56,7 +55,6 @@ export async function crearPlantilla(
   const columnas = columnasDe(tipo);
 
   datos.addRow(columnas.map((c) => c.titulo)).font = { bold: true };
-  filasIniciales.forEach((f) => datos.addRow([...f]));
   datos.views = [{ state: "frozen", ySplit: 1 }];
   columnas.forEach((_, i) => {
     datos.getColumn(i + 1).width = 26;
@@ -99,20 +97,8 @@ export async function crearPlantilla(
   return new Uint8Array(await libro.xlsx.writeBuffer());
 }
 
-/** La plantilla de saldos ya trae a todo el personal activo (código y nombre): solo falta escribir los días. */
-async function filasDeSaldos(): Promise<string[][]> {
-  const r = await llamarRpc<Lista>("listar_personal", { p_estado: "activo", p_limite: TODAS });
-  return r.filas
-    .map((f) => [String(f["codigo"] ?? ""), String(f["nombres"] ?? ""), ""])
-    .sort((a, b) => (a[0] ?? "").localeCompare(b[0] ?? ""));
-}
-
 export async function descargarPlantilla(tipo: TipoPlantilla) {
-  const bytes = await crearPlantilla(
-    tipo,
-    await cargarListas(tipo),
-    tipo === "saldos" ? await filasDeSaldos() : [],
-  );
+  const bytes = await crearPlantilla(tipo, await cargarListas(tipo));
   descargar(new Blob([bytes], { type: TIPO_XLSX }), t.archivos[tipo] + ".xlsx");
 }
 

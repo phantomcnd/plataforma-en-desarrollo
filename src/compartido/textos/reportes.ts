@@ -26,6 +26,8 @@ export const camposReportes = {
   tiene_acceso: "Acceso al sistema",
   novedad: "Novedad",
   mes: "Mes",
+  ganados: "Días ganados",
+  tomados: "Días aprobados",
 } as const;
 export const asistencia = {
   dias: "Asistencia por día",
@@ -54,6 +56,14 @@ export const asistencia = {
       "La hora la pone el sistema y usted no podrá cambiarla; solo Talento Humano puede corregirla.",
     si: "Sí, registrar",
     hecho: "Registró su {que} a las {hora}.",
+    hechoTarde: "Registró su {que} a las {hora}: {detalle}.",
+    programada: "Hora: {hora}",
+    aTiempo: "A tiempo",
+    atrasoMin: "Atraso de {n} min",
+    almuerzoLargo: "Almuerzo excedido en {n} min",
+    temprano: "{n} min antes de la hora",
+    registrada: "Registrada",
+    desde: "Disponible desde las {hora}",
   },
   sinNovedad: "Sin novedad",
   verAsistencia: "Asistencia por día",

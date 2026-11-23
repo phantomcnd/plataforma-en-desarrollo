@@ -3,7 +3,7 @@ export const validacion = {
   obligatorio: "Complete este dato.",
   elegir: "Elija una opción.",
   elegirPlaceholder: "Elija una opción",
-  sinOpciones: "Todavía no hay opciones. Agréguelas primero en Catálogos.",
+  sinOpciones: "Todavía no hay opciones. Agréguelas primero en «Ajustes del sistema».",
   correo:
     "Escriba un correo válido, sin tildes, sin la letra ñ y sin espacios. Por ejemplo: nombre@dominio.com.",
   nombres: "Escriba el nombre completo, solo con letras.",

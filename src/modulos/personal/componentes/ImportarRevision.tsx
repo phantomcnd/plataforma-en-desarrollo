@@ -56,9 +56,7 @@ export function ImportarRevision({
     <div className="grid gap-4">
       <div className="grid gap-3 sm:grid-cols-3">
         <Cifra titulo={t.correctas} n={vista.correctas} />
-        {tipo !== "timbres" && (
-          <Cifra titulo={tipo === "saldos" ? t.existentesSaldo : t.existentes} n={existentes} />
-        )}
+        {tipo !== "timbres" && <Cifra titulo={t.existentes} n={existentes} />}
         <Cifra titulo={t.conError} n={vista.con_error} rojo />
       </div>
       {conError.length > 0 && (
@@ -84,9 +82,6 @@ export function ImportarRevision({
             </Button>
           </div>
         </>
-      )}
-      {tipo === "saldos" && existentes > 0 && (
-        <p className="text-muted-foreground">{t.existentesAvisoSaldo}</p>
       )}
       {tipo === "personal" && existentes > 0 && (
         <div className="grid gap-1">
