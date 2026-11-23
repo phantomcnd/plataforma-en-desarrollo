@@ -435,6 +435,20 @@
       "when": 1795124299944,
       "tag": "0061_reporte_general",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1795124300944,
+      "tag": "0062_jefe_con_rol_automatico",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1795124301944,
+      "tag": "0063_jefe_solo_en_flujo",
+      "breakpoints": true
     }
   ]
 }

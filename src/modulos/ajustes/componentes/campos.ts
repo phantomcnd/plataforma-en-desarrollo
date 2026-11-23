@@ -12,7 +12,7 @@ import { interpolar } from "@/compartido/utilidades/plantilla";
 
 /** Campos de cada lista. En el horario, el regreso del almuerzo se escribe como hora y se guarda como minutos. */
 export const camposCatalogo: Record<string, string[]> = {
-  departamentos: ["nombre", "jefe_id"],
+  departamentos: ["nombre"],
   regimenes: ["nombre"],
   cargos: ["nombre"],
   tipos_novedad: ["nombre"],
@@ -81,11 +81,7 @@ const minutosEntre = (desde: string, hasta: string) => {
 const hora = (v: unknown) => (typeof v === "string" ? v.slice(0, 5) : "");
 
 /** Campos del formulario de una lista; los del horario dependen de cómo se trabaja (fijo o por turnos). */
-export function camposDe(
-  catalogo: string,
-  clase: string,
-  jefes: { valor: string; titulo: string }[],
-): Campo[] {
+export function camposDe(catalogo: string, clase: string): Campo[] {
   return (camposCatalogo[catalogo] ?? [])
     .filter(
       (clave) =>
@@ -109,13 +105,7 @@ export function camposDe(
                   ? "area"
                   : "text",
         // El almuerzo es opcional (hay horarios sin almuerzo); el resto lo exige el servidor.
-        opcional: [
-          "jefe_id",
-          "maximo",
-          "descripcion",
-          "hora_almuerzo",
-          "regreso_almuerzo",
-        ].includes(clave),
+        opcional: ["maximo", "descripcion", "hora_almuerzo", "regreso_almuerzo"].includes(clave),
         positivo: numericos.includes(clave),
         ...(clave === "descuenta_vacaciones"
           ? {
@@ -126,17 +116,15 @@ export function camposDe(
             }
           : {}),
         opciones:
-          clave === "jefe_id"
-            ? jefes
-            : clave === "clase"
-              ? opciones(["semanal", "rotativo"], opcionesAjustes)
-              : clave === "ambito"
-                ? opciones(["personal", "institucional"])
-                : clave === "unidad"
-                  ? opciones(["horas", "dias"])
-                  : booleanos.includes(clave)
-                    ? siNo
-                    : undefined,
+          clave === "clase"
+            ? opciones(["semanal", "rotativo"], opcionesAjustes)
+            : clave === "ambito"
+              ? opciones(["personal", "institucional"])
+              : clave === "unidad"
+                ? opciones(["horas", "dias"])
+                : booleanos.includes(clave)
+                  ? siNo
+                  : undefined,
       };
     });
 }
@@ -188,14 +176,17 @@ export function datosDe(
   return datos;
 }
 
-/** Columnas calculadas para leer la lista de un vistazo (jefe, jornada del horario y si está listo). */
+/**
+ * Columnas calculadas para leer la lista de un vistazo (jefe, jornada del horario y si está listo).
+ * `jefes`: nombre del jefe de cada departamento (por id de departamento), tomado de «Flujo de aprobación».
+ */
 export function filaVisible(catalogo: string, f: Fila, jefes: Map<string, string>): Fila {
   if (catalogo === "departamentos")
-    // La lista de jefes llega de a 20 (buscar_personas): si el jefe no está en ella, se dice que hay uno, no «Sin jefe».
+    // Si hay jefe pero no se conoce su nombre (departamento desactivado), se dice que tiene uno, no «Sin jefe».
     return {
       ...f,
       jefe: f["jefe_id"]
-        ? (jefes.get(String(f["jefe_id"])) ?? columnasAjustes.jefeAsignado)
+        ? (jefes.get(String(f["id"])) ?? columnasAjustes.jefeAsignado)
         : columnasAjustes.sinJefe,
     };
   if (catalogo !== "horarios") return f;

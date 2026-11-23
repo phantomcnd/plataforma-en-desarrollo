@@ -6,7 +6,8 @@ import { TablaDatos } from "@/compartido/componentes/TablaDatos";
 import { Formulario } from "@/compartido/componentes/Formulario";
 import { Pestanas } from "@/compartido/componentes/Pestanas";
 import { Button } from "@/components/ui/button";
-import { Pencil, Power } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Pencil, Power, UserCheck } from "lucide-react";
 import { textos } from "@/compartido/textos/textos";
 import { catalogoUno, descripcionCatalogo } from "@/compartido/textos/catalogos";
 import { interpolar } from "@/compartido/utilidades/plantilla";
@@ -31,7 +32,12 @@ export function Ajustes() {
   const [editando, setEditando] = useState<Fila | null>();
   const [cambiarEstado, setCambiarEstado] = useState<Fila>();
   const [valores, setValores] = useState<Record<string, string>>({});
-  const jefes = useConsulta<Lista>("buscar_personas", { p_ambito: "jefes" });
+  // El jefe de cada departamento se lee de «Flujo de aprobación», que es el único lugar donde se cambia.
+  const flujo = useConsulta<{ departamentos: { id: string; jefe: { nombres: string } | null }[] }>(
+    "flujo_aprobacion",
+    {},
+    catalogo === "departamentos",
+  );
   // Los parámetros tienen su propia vista (lista fija, solo se cambia el número).
   const esParametros = catalogo === "parametros";
   const q = useConsulta<Lista>(
@@ -39,11 +45,13 @@ export function Ajustes() {
     { p_catalogo: catalogo, p_desplazamiento: (pagina - 1) * POR_PAGINA },
     !esParametros,
   );
-  const opcionesJefe =
-    jefes.data?.filas.map((f) => ({ valor: String(f["id"]), titulo: String(f["nombres"]) })) ?? [];
-  const nombresJefe = new Map(opcionesJefe.map((o) => [o.valor, o.titulo]));
+  const nombresJefe = new Map(
+    (flujo.data?.departamentos ?? []).flatMap((d) =>
+      d.jefe ? [[d.id, d.jefe.nombres] as const] : [],
+    ),
+  );
   const clase = valores["clase"] || String(editando?.["clase"] ?? "semanal");
-  const campos = camposDe(catalogo, clase, opcionesJefe);
+  const campos = camposDe(catalogo, clase);
   const lista = q.data && {
     ...q.data,
     filas: q.data.filas.map((f) => filaVisible(catalogo, f, nombresJefe)),
@@ -88,6 +96,14 @@ export function Ajustes() {
           alPagina={setPagina}
           accion={(f) => (
             <div className="flex flex-wrap gap-3">
+              {catalogo === "departamentos" && (
+                <Button asChild variant="suave">
+                  <Link to="/flujo-aprobacion">
+                    <UserCheck aria-hidden="true" />
+                    {textos.comun.cambiarJefe}
+                  </Link>
+                </Button>
+              )}
               <Button
                 variant="outline"
                 onClick={() => {

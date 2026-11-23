@@ -59,8 +59,14 @@ export const errores = {
     "Todavía no se puede calcular el saldo de vacaciones: falta algún dato de «Vacaciones y asistencia». Avise a Talento Humano.",
   ALMUERZO_FUERA_DE_JORNADA:
     "El almuerzo debe quedar dentro de la jornada: la salida al almuerzo después del ingreso y el regreso antes de la salida.",
-  JEFE_SIN_ROL:
-    "Para ser jefe, la cuenta de esta persona debe tener el rol «Jefe». Pida al Administrador que se lo dé en «Cuentas y roles».",
+  JEFE_SIN_CUENTA:
+    "Esta persona todavía no tiene cuenta para ingresar, así que no podría aprobar. Créele el acceso desde su ficha.",
+  JEFE_SIN_INGRESO:
+    "Esta persona todavía no ha ingresado al sistema por primera vez. Podrá ser jefe cuando ingrese.",
+  JEFE_CUENTA_INACTIVA:
+    "La cuenta de esta persona está desactivada, así que no podría aprobar. Pida al Administrador que la active en «Cuentas y roles».",
+  JEFE_ROL_GESTION:
+    "Una cuenta de Talento Humano o de Administrador ya da la aprobación final; no puede ser jefe de un departamento.",
   ANTES_DE_HORA: "Todavía no es la hora de esta marca. Podrá registrarla más tarde.",
   FECHA_PASADA:
     "No puede pedir con fechas que ya pasaron. Si necesita justificar un día, use Justificar desde Mi asistencia.",

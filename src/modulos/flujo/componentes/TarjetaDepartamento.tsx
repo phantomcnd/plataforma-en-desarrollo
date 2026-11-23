@@ -1,10 +1,19 @@
 import { useState, type DragEvent, type ReactNode } from "react";
-import { GripVertical, MoveRight } from "lucide-react";
+import { GripVertical, MoveRight, UserCheck, UserMinus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { flujo } from "@/compartido/textos/flujo";
 import { interpolar } from "@/compartido/utilidades/plantilla";
+import { etiquetaCuenta, puedeSerJefe } from "./reglas";
 
-export type Persona = { id: string; codigo: string; nombres: string; cargo: string; rol: string };
+/** `cuenta`: activa (ya ingresó), inactiva (desactivada), sin_ingresar (cuenta creada, aún no ingresa) o sin_cuenta. */
+export type Persona = {
+  id: string;
+  codigo: string;
+  nombres: string;
+  cargo: string;
+  rol: string;
+  cuenta: "activa" | "inactiva" | "sin_ingresar" | "sin_cuenta";
+};
 export type Departamento = {
   id: string;
   nombre: string;
@@ -15,6 +24,8 @@ export type Departamento = {
 export type Destino = { departamento: Departamento | null; comoJefe: boolean };
 
 const TIPO = "text/sitap-persona";
+/** Marca que viaja con el arrastre (los navegadores solo dejan leer el tipo mientras se arrastra, no el dato). */
+const TIPO_JEFE = "text/sitap-puede-ser-jefe";
 
 /** Una persona que se puede arrastrar; el botón «Mover» hace lo mismo sin arrastrar (teclado o teléfono). */
 function Ficha({ persona, alMover }: { persona: Persona; alMover: (p: Persona) => void }) {
@@ -23,6 +34,7 @@ function Ficha({ persona, alMover }: { persona: Persona; alMover: (p: Persona) =
       draggable
       onDragStart={(e) => {
         e.dataTransfer.setData(TIPO, persona.id);
+        if (puedeSerJefe(persona)) e.dataTransfer.setData(TIPO_JEFE, "1");
         e.dataTransfer.effectAllowed = "move";
       }}
       className="flex cursor-grab items-center gap-2 rounded-md border border-border bg-background p-2 active:cursor-grabbing"
@@ -33,7 +45,7 @@ function Ficha({ persona, alMover }: { persona: Persona; alMover: (p: Persona) =
         <span className="block truncate text-sm text-muted-foreground">
           {persona.codigo}
           {persona.cargo ? ` · ${persona.cargo}` : ""}
-          {persona.rol === "jefe" ? ` · ${flujo.rolJefe}` : ""}
+          {etiquetaCuenta(persona) ? ` · ${etiquetaCuenta(persona)}` : ""}
         </span>
       </span>
       <Button
@@ -49,35 +61,43 @@ function Ficha({ persona, alMover }: { persona: Persona; alMover: (p: Persona) =
   );
 }
 
-/** Zona donde se puede soltar a una persona: se resalta mientras se arrastra encima. */
+/**
+ * Zona donde se puede soltar a una persona: se resalta mientras se arrastra encima. La del jefe (`soloJefes`) se
+ * resalta en rojo y lo dice si la persona no puede ser jefe; al soltarla igual, un aviso explica por qué.
+ */
 function Zona({
   alSoltar,
   children,
   className,
+  soloJefes = false,
 }: {
   alSoltar: (id: string) => void;
   children: ReactNode;
   className: string;
+  soloJefes?: boolean;
 }) {
-  const [encima, setEncima] = useState(false);
+  const [encima, setEncima] = useState<"" | "si" | "no">("");
   const sobre = (e: DragEvent) => {
     if (!e.dataTransfer.types.includes(TIPO)) return;
     e.preventDefault();
-    setEncima(true);
+    setEncima(soloJefes && !e.dataTransfer.types.includes(TIPO_JEFE) ? "no" : "si");
   };
   return (
     <div
       onDragOver={sobre}
       onDragEnter={sobre}
-      onDragLeave={() => setEncima(false)}
+      onDragLeave={() => setEncima("")}
       onDrop={(e) => {
         e.preventDefault();
-        setEncima(false);
+        setEncima("");
         const id = e.dataTransfer.getData(TIPO);
         if (id) alSoltar(id);
       }}
-      className={`${className} rounded-md border-2 border-dashed transition-colors ${encima ? "border-primary bg-primary/10" : "border-transparent"}`}
+      className={`${className} rounded-md border-2 border-dashed transition-colors ${encima === "si" ? "border-primary bg-primary/10" : encima === "no" ? "border-destructive bg-destructive/10" : "border-transparent"}`}
     >
+      {encima === "no" && (
+        <p className="mb-1 text-sm font-semibold text-destructive">{flujo.noPuedeJefe}</p>
+      )}
       {children}
     </div>
   );
@@ -89,11 +109,15 @@ export function TarjetaDepartamento({
   personas,
   alSoltar,
   alMover,
+  alElegirJefe,
+  alQuitarJefe,
 }: {
   departamento: Departamento | null;
   personas: Persona[];
   alSoltar: (id: string, destino: Destino) => void;
   alMover: (p: Persona) => void;
+  alElegirJefe: (d: Departamento) => void;
+  alQuitarJefe: (d: Departamento) => void;
 }) {
   const jefe = departamento?.jefe ?? null;
   return (
@@ -106,17 +130,32 @@ export function TarjetaDepartamento({
         <Zona
           alSoltar={(id) => alSoltar(id, { departamento, comoJefe: true })}
           className="bg-muted/50 p-2"
+          soloJefes
         >
-          <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-primary">
-            {flujo.jefe}
-          </p>
+          <div className="mb-1 flex items-center justify-between gap-2">
+            <p className="text-sm font-semibold uppercase tracking-wide text-primary">
+              {flujo.jefe}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="outline" onClick={() => alElegirJefe(departamento)}>
+                <UserCheck aria-hidden="true" />
+                {jefe ? flujo.cambiarJefe : flujo.elegirJefe}
+              </Button>
+              {jefe && (
+                <Button size="sm" variant="peligro" onClick={() => alQuitarJefe(departamento)}>
+                  <UserMinus aria-hidden="true" />
+                  {flujo.quitarJefe}
+                </Button>
+              )}
+            </div>
+          </div>
           {jefe ? (
             <ul>
               <Ficha persona={jefe} alMover={alMover} />
             </ul>
           ) : (
             <p className="text-sm text-muted-foreground">
-              {flujo.sinJefe} {flujo.soltarJefe}.
+              {flujo.sinJefe} {flujo.soltarJefe}
             </p>
           )}
         </Zona>

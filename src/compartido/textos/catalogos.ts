@@ -23,7 +23,7 @@ export const catalogoUno: Record<keyof typeof catalogos, string> = {
 // Una línea bajo las pestañas: para qué sirve cada lista.
 export const descripcionCatalogo: Record<keyof typeof catalogos, string> = {
   departamentos:
-    "Las áreas de la institución. El jefe de cada departamento da la primera aprobación de las solicitudes de su gente.",
+    "Aquí solo se escribe el nombre de cada departamento. Para poner o cambiar a su jefe, use «Cambiar jefe»: se hace en «Flujo de aprobación».",
   cargos: "Los puestos que se eligen en la ficha de cada persona.",
   horarios:
     "A qué hora entra, almuerza y sale cada grupo. Con el horario el sistema calcula atrasos y faltas, sin tolerancia.",
@@ -42,11 +42,6 @@ export const camposAjustes: Record<
   { titulo?: string; ayuda?: string; placeholder?: string }
 > = {
   nombre: { placeholder: "Escriba el nombre" },
-  jefe_id: {
-    titulo: "Jefe del departamento",
-    ayuda:
-      "Aprueba primero. Solo aparecen cuentas con rol Jefe. También puede cambiarlo en «Flujo de aprobación».",
-  },
   clase: { titulo: "¿Cómo se trabaja?" },
   dias_semana: { titulo: "Días que se trabaja" },
   hora_entrada: { titulo: "Hora de ingreso", ayuda: "Desde un minuto después ya es atraso." },

@@ -35,6 +35,8 @@ export function Indicadores() {
     esGestion(rol),
   );
   const rangoValido = Boolean(desde && hasta && desde <= hasta);
+  const elegido = departamentos.data?.filas.find((f) => String(f["id"]) === departamento);
+  const nombreDepartamento = elegido ? String(elegido["nombre"]) : undefined;
   return (
     <Pagina
       titulo={textos.titulos.indicadores}
@@ -74,7 +76,12 @@ export function Indicadores() {
       {!rangoValido ? (
         <p role="alert">{textos.asistencia.rangoInvalido}</p>
       ) : vista === "resumen" ? (
-        <Tablero desde={desde} hasta={hasta} departamento={departamento} />
+        <Tablero
+          desde={desde}
+          hasta={hasta}
+          departamento={departamento}
+          nombreDepartamento={nombreDepartamento}
+        />
       ) : (
         <Listados desde={desde} hasta={hasta} />
       )}

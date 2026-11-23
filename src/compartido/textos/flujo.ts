@@ -13,32 +13,59 @@ export const flujo = {
   },
   tablero: "Departamentos",
   tableroAyuda:
-    "Arrastre a una persona a otro departamento para cambiarla, o al lugar de «Jefe» para que apruebe ese departamento. Si no puede arrastrar, use el botón «Mover».",
+    "Cada tarjeta es un departamento. Pulse «Elegir jefe» para nombrar a quien aprueba primero, o «Mover» junto a una persona para pasarla a otro departamento. Siempre se le pedirá confirmar antes de guardar. También puede arrastrar a la persona.",
   buscar: "Buscar persona",
   buscarAyuda: "Escriba parte del nombre o del código.",
   jefe: "Jefe",
   sinJefe: "Sin jefe: las solicitudes van directo a Talento Humano.",
-  soltarJefe: "Suelte aquí a una persona con rol Jefe",
+  soltarJefe: "Pulse «Elegir jefe» para nombrar uno.",
+  noPuedeJefe: "Esta persona no puede ser jefe",
+  elegirJefe: "Elegir jefe",
+  cambiarJefe: "Cambiar jefe",
+  quitarJefe: "Quitar jefe",
+  elegirTitulo: "Elegir jefe de {departamento}",
+  elegirAyuda:
+    "Si la persona hoy es Funcionario, su rol pasará a «Jefe» al confirmar. Esta lista solo muestra a quien ya puede ser jefe.",
+  elegirNoAparece:
+    "¿No aparece alguien? Puede que todavía no haya ingresado al sistema, que no tenga cuenta o la tenga desactivada, o que sea Talento Humano o Administrador (ya dan la aprobación final).",
+  elegirNadie: "Nadie coincide con la búsqueda.",
+  estaEn: "Está en {departamento}",
+  dirige: "Jefe de {departamentos}",
+  sinCuenta: "Sin cuenta",
+  aunNoIngresa: "Aún no ingresa",
+  inactiva: "Cuenta desactivada",
+  roles: { jefe: "Jefe", talento_humano: "Talento Humano", administrador: "Administrador" },
   personas: "Personas ({n})",
   vacio: "Nadie en este departamento.",
   sinDepartamento: "Sin departamento",
-  rolJefe: "Rol Jefe",
   mover: "Mover",
   moverA: "Mover a {nombre}",
-  destino: "Departamento",
-  comoJefe: "Que sea el jefe de ese departamento",
+  moverTitulo: "¿A qué departamento pasa {nombre}?",
+  moverAyuda:
+    "Pulse el departamento. Si la persona es jefe de uno, dejará de serlo. Después se le pedirá confirmar.",
+  confirmarTitulo: "Confirme el cambio",
   confirmarMover: "¿Mover a {nombre} al departamento {departamento}?",
   confirmarJefe: "¿Hacer a {nombre} jefe de {departamento}?",
   confirmarQuitarJefe:
     "¿Quitar a {nombre} como jefe de {departamento}? El departamento quedará sin jefe.",
   avisoRuta: "Las solicitudes que esperan la primera aprobación pasarán al nuevo jefe.",
-  avisoMover:
-    "Si la persona dirige un departamento y la cambia de departamento, deja de ser su jefe. Las solicitudes que esperan la primera aprobación pasarán al nuevo jefe.",
+  pasaAJefe: "Su rol pasará a «Jefe»: verá en «Por aprobar» las solicitudes de {departamento}.",
+  vuelveFuncionario: "Su rol volverá a «Funcionario».",
+  anteriorVuelve: "{nombre} deja de ser jefe de {departamento} y su rol vuelve a «Funcionario».",
+  anteriorSigue:
+    "{nombre} deja de ser jefe de {departamento} (sigue como jefe de otro departamento).",
   dejaDeDirigir: "Dejará de ser jefe de: {departamentos}.",
+  tambienPasa: "{nombre} también quedará en el departamento {departamento}.",
   si: "Sí, cambiar",
   hecho: "Listo: {nombre} quedó en {departamento}.",
   hechoJefe: "Listo: {nombre} es jefe de {departamento}.",
-  necesitaRol:
-    "{nombre} no tiene el rol Jefe. Pida al Administrador que se lo dé en «Cuentas y roles» y vuelva a intentarlo.",
+  sinIngresar:
+    "{nombre} todavía no ha ingresado al sistema por primera vez. Podrá ser jefe cuando ingrese, porque hasta entonces no puede aprobar.",
+  cuentaInactiva:
+    "La cuenta de {nombre} está desactivada, así que no podría aprobar. Pida al Administrador que la active en «Cuentas y roles».",
+  necesitaCuenta:
+    "{nombre} todavía no tiene cuenta para ingresar, así que no podría aprobar. Créele el acceso desde su ficha («Editar ficha») y vuelva a intentarlo.",
+  esGestion:
+    "{nombre} es {rol}: ya da la aprobación final, por eso no puede ser jefe de un departamento.",
   mismo: "{nombre} ya está ahí.",
 } as const;

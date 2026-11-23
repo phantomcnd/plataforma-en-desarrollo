@@ -11,6 +11,9 @@ import { errorAmigable } from "@/compartido/utilidades/errores";
 import { interpolar } from "@/compartido/utilidades/plantilla";
 import { rolesDe } from "@/compartido/utilidades/permisos";
 import { PasosFlujo } from "../componentes/PasosFlujo";
+import { ElegirDepartamento } from "../componentes/ElegirDepartamento";
+import { ElegirJefe } from "../componentes/ElegirJefe";
+import { motivoNoJefe, puedeSerJefe } from "../componentes/reglas";
 import {
   TarjetaDepartamento,
   type Departamento,
@@ -29,8 +32,8 @@ type Cambio = {
   departamento: Departamento;
   comoJefe: boolean;
   quitaJefe: boolean;
-  /** Departamentos de los que deja de ser jefe porque cambia de departamento. */
-  dejaDeDirigir: string[];
+  /** Lo que pasa además (deja de dirigir otros departamentos, cambios de rol), en palabras, igual que en la 0062. */
+  avisos: string[];
 };
 
 /**
@@ -42,6 +45,7 @@ export function FlujoAprobacion() {
   const [buscar, setBuscar] = useState("");
   const [cambio, setCambio] = useState<Cambio>();
   const [moviendo, setMoviendo] = useState<Persona>();
+  const [eligiendo, setEligiendo] = useState<Departamento>();
   const deps = q.data?.departamentos ?? [];
   // Dónde está hoy cada persona (su departamento) y de qué departamentos es jefe. Un jefe no se repite en la lista
   // del departamento que dirige; si no aparece en ninguna lista, su departamento es el que dirige.
@@ -63,13 +67,13 @@ export function FlujoAprobacion() {
   }
   const nombreDe = (id: string) => deps.find((d) => d.id === id)?.nombre ?? "";
 
-  /** Arma el cambio que se va a confirmar, igual que lo hará el servidor (`mover_a_departamento`). */
+  /** Arma el cambio que se va a confirmar, igual que lo hará el servidor (`mover_a_departamento`, 0062). */
   const pedir = (id: string, { departamento, comoJefe }: Destino) => {
     const actual = donde.get(id);
     if (!actual || !departamento) return;
     const { persona, depId, jefeDe } = actual;
-    if (comoJefe && persona.rol !== "jefe") {
-      toast.error(interpolar(flujo.necesitaRol, { nombre: persona.nombres }));
+    if (comoJefe && !puedeSerJefe(persona)) {
+      toast.error(motivoNoJefe(persona));
       return;
     }
     const yaDirige = jefeDe.has(departamento.id);
@@ -79,15 +83,49 @@ export function FlujoAprobacion() {
     }
     // Si cambia de departamento, deja de ser jefe de los otros que dirigía (disparador de la ruta).
     const cambiaDep = depId !== departamento.id;
-    setCambio({
-      persona,
-      departamento,
-      comoJefe,
-      quitaJefe: !comoJefe && yaDirige,
-      dejaDeDirigir: cambiaDep
-        ? [...jefeDe].filter((d) => d !== departamento.id).map(nombreDe)
-        : [],
-    });
+    const otros = [...jefeDe].filter((d) => d !== departamento.id);
+    const avisos: string[] = [];
+    if (cambiaDep && otros.length)
+      avisos.push(
+        interpolar(flujo.dejaDeDirigir, { departamentos: otros.map(nombreDe).join(", ") }),
+      );
+    // Quitar la jefatura de alguien que estaba en otro departamento: el servidor también lo deja en este.
+    if (!comoJefe && yaDirige && cambiaDep)
+      avisos.push(
+        interpolar(flujo.tambienPasa, {
+          nombre: persona.nombres,
+          departamento: departamento.nombre,
+        }),
+      );
+    if (comoJefe && persona.rol === "funcionario")
+      avisos.push(interpolar(flujo.pasaAJefe, { departamento: departamento.nombre }));
+    // Deja de dirigir y no le queda ningún departamento: vuelve a Funcionario.
+    if (!comoJefe && persona.rol === "jefe" && jefeDe.size > 0 && (cambiaDep || !otros.length))
+      avisos.push(flujo.vuelveFuncionario);
+    // El jefe al que se reemplaza vuelve a Funcionario si no dirige otro departamento.
+    const anterior = comoJefe ? departamento.jefe : null;
+    if (anterior && anterior.id !== persona.id)
+      avisos.push(
+        interpolar(
+          (donde.get(anterior.id)?.jefeDe.size ?? 1) > 1
+            ? flujo.anteriorSigue
+            : flujo.anteriorVuelve,
+          { nombre: anterior.nombres, departamento: departamento.nombre },
+        ),
+      );
+    setCambio({ persona, departamento, comoJefe, quitaJefe: !comoJefe && yaDirige, avisos });
+  };
+  const candidatos = [...donde.values()]
+    .filter((l) => puedeSerJefe(l.persona))
+    .map((l) => ({
+      persona: l.persona,
+      departamento: l.depId ? nombreDe(l.depId) : flujo.sinDepartamento,
+      dirige: [...l.jefeDe].map(nombreDe),
+    }));
+
+  /** «Quitar jefe»: el departamento queda sin jefe y la persona sigue en él (se pide confirmar). */
+  const quitarJefe = (d: Departamento) => {
+    if (d.jefe) pedir(d.jefe.id, { departamento: d, comoJefe: false });
   };
 
   const busca = buscar.trim().toLowerCase();
@@ -126,6 +164,8 @@ export function FlujoAprobacion() {
                   personas={visibles(d.personas)}
                   alSoltar={pedir}
                   alMover={setMoviendo}
+                  alElegirJefe={setEligiendo}
+                  alQuitarJefe={quitarJefe}
                 />
               ))}
               {q.data.sin_departamento.length > 0 && (
@@ -134,6 +174,8 @@ export function FlujoAprobacion() {
                   personas={visibles(q.data.sin_departamento)}
                   alSoltar={() => undefined}
                   alMover={setMoviendo}
+                  alElegirJefe={setEligiendo}
+                  alQuitarJefe={quitarJefe}
                 />
               )}
             </div>
@@ -141,44 +183,31 @@ export function FlujoAprobacion() {
         </>
       )}
       {moviendo && (
-        <Formulario
-          titulo={interpolar(flujo.moverA, { nombre: moviendo.nombres })}
-          campos={[
-            {
-              clave: "departamento_id",
-              titulo: flujo.destino,
-              opciones: deps.map((d) => ({ valor: d.id, titulo: d.nombre })),
-            },
-            { clave: "como_jefe", titulo: flujo.comoJefe, tipo: "casilla", opcional: true },
-          ]}
-          nombre="mover_a_departamento"
-          inicial={{
-            departamento_id: donde.get(moviendo.id)?.depId ?? "",
-            // Si ya es jefe de su departamento, la casilla viene marcada: desmarcarla le quita la jefatura.
-            como_jefe: (() => {
-              const l = donde.get(moviendo.id);
-              return l?.depId && l.jefeDe.has(l.depId) ? "1" : "";
-            })(),
+        <ElegirDepartamento
+          persona={moviendo}
+          departamentos={deps}
+          actual={donde.get(moviendo.id)?.depId ?? null}
+          alElegir={(d) => {
+            setMoviendo(undefined);
+            pedir(moviendo.id, { departamento: d, comoJefe: false });
           }}
-          resumen={<p className="text-muted-foreground">{flujo.avisoMover}</p>}
-          etiquetaEnviar={flujo.si}
-          convertir={(v) => ({
-            p_empleado_id: moviendo.id,
-            p_departamento_id: v["departamento_id"],
-            p_como_jefe: v["como_jefe"] === "1",
-          })}
-          exito={(v) =>
-            interpolar(v["como_jefe"] === "1" ? flujo.hechoJefe : flujo.hecho, {
-              nombre: moviendo.nombres,
-              departamento: deps.find((d) => d.id === v["departamento_id"])?.nombre ?? "",
-            })
-          }
           alCerrar={() => setMoviendo(undefined)}
+        />
+      )}
+      {eligiendo && (
+        <ElegirJefe
+          departamento={eligiendo}
+          candidatos={candidatos}
+          alElegir={(p) => {
+            setEligiendo(undefined);
+            pedir(p.id, { departamento: eligiendo, comoJefe: true });
+          }}
+          alCerrar={() => setEligiendo(undefined)}
         />
       )}
       {cambio && (
         <Formulario
-          titulo={textos.titulos.flujo}
+          titulo={flujo.confirmarTitulo}
           campos={[]}
           nombre="mover_a_departamento"
           etiquetaEnviar={flujo.si}
@@ -194,13 +223,11 @@ export function FlujoAprobacion() {
                   { nombre: cambio.persona.nombres, departamento: cambio.departamento.nombre },
                 )}
               </p>
-              {cambio.dejaDeDirigir.length > 0 && (
-                <p className="font-medium">
-                  {interpolar(flujo.dejaDeDirigir, {
-                    departamentos: cambio.dejaDeDirigir.join(", "),
-                  })}
+              {cambio.avisos.map((a) => (
+                <p key={a} className="font-medium">
+                  {a}
                 </p>
-              )}
+              ))}
               <p className="text-muted-foreground">{flujo.avisoRuta}</p>
             </div>
           }

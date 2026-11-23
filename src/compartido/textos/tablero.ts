@@ -1,66 +1,75 @@
-// Textos del tablero de «Indicadores y reportes»: qué se cuenta en cada gráfico, en palabras simples.
+// Textos del tablero de «Indicadores y reportes». Cada gráfico lleva una pregunta como título y una línea que dice
+// cómo leerlo, para que se entienda sin explicación aparte.
 export const tablero = {
   vistas: { resumen: "Resumen con gráficos", listados: "Listados para descargar" },
-  cifras: {
-    personal: "Personal activo",
+  encabezado: "Del {desde} al {hasta} · {departamento} · {n} personas activas",
+  todos: "Todos los departamentos",
+  vacio: "No hay datos en este periodo.",
+  asistencia: {
+    titulo: "Asistencia",
+    ayuda:
+      "Solo personal administrativo: es el que marca su ingreso y salida. El personal operativo no se evalúa aquí.",
+    sinDatos: "No hay días de trabajo con marcas en este periodo.",
     puntualidad: "Puntualidad",
-    puntualidadDetalle: "{n} de {m} días llegaron a tiempo",
+    puntualidadDetalle: "{n} de {m} días con ingreso fueron a tiempo",
     atrasos: "Atrasos",
     atrasosDetalle: "{n} personas · {m} minutos en total",
     faltas: "Faltas",
     faltasDetalle: "{n} personas · {m} sin justificar",
     salidas: "Salidas anticipadas",
-    salidasDetalle: "{n} almuerzos excedidos",
-    tramite: "Solicitudes en trámite",
-    tramiteDetalle: "{n} aprobadas · {m} rechazadas",
+    salidasDetalle: "Además, {n} veces se pasaron del almuerzo",
+    dias: {
+      titulo: "¿Cómo fueron los días de trabajo?",
+      ayuda: "Cada día de cada persona cuenta una vez: llegó a tiempo, llegó tarde o faltó.",
+      aTiempo: "Llegó a tiempo",
+      tarde: "Llegó tarde",
+      falta: "Faltó",
+      unidad: "{n} días",
+    },
+    departamentos: {
+      titulo: "¿Qué departamento llega más a tiempo?",
+      ayuda: "Barra llena = todos los días a tiempo. Debajo, sus atrasos y faltas.",
+      detalle: "{a} atrasos · {f} faltas · {s} salidas anticipadas",
+    },
+    top: {
+      titulo: "¿Quiénes se atrasaron más?",
+      ayuda:
+        "Las 10 personas con más atrasos. El número es cuántas veces; debajo, los minutos sumados.",
+      detalle: "{n} minutos en total",
+    },
+    meses: {
+      titulo: "¿Cómo cambió mes a mes?",
+      ayuda: "Cada mes tiene tres columnas: atrasos, faltas y salidas anticipadas.",
+    },
   },
-  asistencia: {
-    titulo: "Cómo llegó el personal",
-    ayuda: "Días de trabajo del personal administrativo (el que marca), en el periodo elegido.",
-    aTiempo: "A tiempo",
-    conAtraso: "Con atraso",
-    falta: "Falta",
-    centro: "a tiempo",
-  },
-  departamentos: {
-    titulo: "Puntualidad por departamento",
-    ayuda: "Porcentaje de días en que llegaron a tiempo. Debajo, atrasos y faltas.",
-    detalle: "{a} atrasos · {f} faltas · {s} salidas anticipadas",
-  },
-  meses: {
-    titulo: "Atrasos, faltas y salidas por mes",
-    ayuda: "Cuántas veces pasó cada cosa en cada mes del periodo.",
-  },
-  top: {
-    titulo: "Quiénes más se atrasaron",
-    ayuda: "Las 10 personas con más atrasos; debajo, los minutos en total.",
-    detalle: "{n} minutos en total",
-  },
-  tipos: {
-    titulo: "Solicitudes por tipo",
-    ayuda:
-      "Vacaciones y cada tipo de permiso (enfermedad, calamidad, cita médica…) que caen en el periodo.",
-    detalle: "{p} personas · {a} aprobadas · {t} en trámite · {r} rechazadas{extra}",
-    dias: " · {n} días",
-    horas: " · {n} horas",
-  },
-  estados: {
-    titulo: "En qué van las solicitudes",
+  solicitudes: {
+    titulo: "Solicitudes",
+    ayuda: "Vacaciones y permisos que caen dentro del periodo elegido.",
     tramite: "En trámite",
+    tramiteDetalle: "Esperan una aprobación",
     aprobadas: "Aprobadas",
     rechazadas: "Rechazadas",
+    tipos: {
+      titulo: "¿Qué se pide más?",
+      ayuda: "Cuántas solicitudes hay de cada tipo. Debajo, en qué van y cuánto tiempo suman.",
+      detalle: "{p} personas · {a} aprobadas · {t} en trámite · {r} rechazadas{extra}",
+      dias: " · {n} días",
+      horas: " · {n} horas",
+    },
   },
   vacaciones: {
-    titulo: "Vacaciones en el periodo",
+    titulo: "Vacaciones",
+    ayuda: "Solo vacaciones aprobadas dentro del periodo.",
     pidieron: "Personas que pidieron",
-    tomaron: "Personas que ya tomaron",
+    tomaron: "Personas que ya salieron",
     tomados: "Días ya tomados",
     programados: "Días programados",
+    programadosDetalle: "Aprobados, todavía no llegan",
   },
   saldos: {
-    titulo: "Días de vacaciones que le quedan a cada persona",
+    titulo: "¿Cuántos días le quedan a cada persona?",
     ayuda:
-      "Se ganan 2,5 días al terminar cada mes. «Días aprobados» incluye vacaciones aprobadas que aún no empiezan; «Disponible» descuenta además lo que está en trámite.",
+      "Se ganan 2,5 días al terminar cada mes. «Disponible» descuenta además lo que está en trámite.",
     personas: "Personas",
     total: "Días por tomar (todos)",
     promedio: "Promedio por persona",
@@ -71,7 +80,4 @@ export const tablero = {
     descargar: "Descargar en Excel",
     archivo: "Saldos de vacaciones",
   },
-  vacio: "No hay datos en este periodo.",
-  soloAdministrativos:
-    "Los atrasos, faltas y salidas se calculan solo para el personal administrativo.",
 } as const;

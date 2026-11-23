@@ -15,6 +15,7 @@ export const textos = {
   institucion: "Cuerpo de Bomberos del Cantón Latacunga",
   comun: {
     guardar: "Guardar cambios",
+    cambiarJefe: "Cambiar jefe",
     volver: "Volver",
     reintentar: "Reintentar",
     inicio: "Ir al inicio",
@@ -178,7 +179,6 @@ export const textos = {
     hora_inicio: "Hora de inicio",
     fecha_inicio_ciclo: "Fecha de inicio del ciclo",
     requiere_revision: "Por revisar",
-    jefe_id: "Jefe (opcional)",
     ambito: "Ámbito",
     maximo: "Máximo por solicitud",
     requiere_respaldo: "¿Pide documento de respaldo?",
