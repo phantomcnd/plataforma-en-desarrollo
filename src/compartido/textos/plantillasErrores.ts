@@ -12,6 +12,8 @@ export const plantillasErrores: Record<string, string> = {
   MAXIMO_EXCEDIDO:
     "Este tipo de permiso permite como máximo {max} {unidad} por solicitud. Reduzca las fechas o elija otro tipo.",
   CAMPO_REQUERIDO: "Falta completar «{campo}». Complételo para continuar.",
+  VINCULO_FICHA_OCUPADA:
+    "Esa ficha ya tiene la cuenta {correo}. Una ficha solo puede tener una cuenta: primero use «Quitar ficha» en esa otra cuenta.",
   REEMPLAZO_INVALIDO:
     "{nombre} no puede ser su reemplazo en esas fechas. Elija a otra persona de su departamento.",
   TIMBRE_DUPLICADO:

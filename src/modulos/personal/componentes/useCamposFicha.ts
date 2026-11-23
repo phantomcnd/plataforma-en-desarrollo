@@ -58,8 +58,13 @@ export function useCamposFicha(conAcceso: boolean, conCuenta = false): Campo[] {
           ? { ayuda: textos.panel.ayudaCorreo }
           : {}),
     },
-    { clave: "cargo", seccion: puesto, ...lista(car, true) },
-    { clave: "departamento_id", seccion: puesto, ...lista(dep) },
+    { clave: "cargo", seccion: puesto, ayuda: textos.panel.ayudaCargo, ...lista(car, true) },
+    {
+      clave: "departamento_id",
+      seccion: puesto,
+      ayuda: textos.panel.ayudaDepartamento,
+      ...lista(dep),
+    },
     { clave: "tipo_personal", seccion: puesto, opciones: tipos(["operativo", "administrativo"]) },
     { clave: "regimen_id", seccion: puesto, ...lista(reg) },
     { clave: "horario_id", seccion: puesto, ...lista(hor) },

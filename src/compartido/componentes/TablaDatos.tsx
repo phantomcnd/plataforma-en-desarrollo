@@ -23,6 +23,7 @@ export function TablaDatos({
   accion,
   alQuitarFiltros,
   vacio,
+  celda,
 }: {
   consulta: Consulta;
   columnas: string[];
@@ -32,6 +33,8 @@ export function TablaDatos({
   alQuitarFiltros?: (() => void) | undefined;
   /** Mensaje propio cuando la lista está vacía sin filtros (por ejemplo, «Por aprobar»). */
   vacio?: string | undefined;
+  /** Dibuja una celda a su manera; si devuelve `undefined`, se usa el valor de siempre. */
+  celda?: ((columna: string, fila: Fila) => React.ReactNode) | undefined;
 }) {
   const [agotado, setAgotado] = useState(false);
   useEffect(() => {
@@ -112,11 +115,12 @@ export function TablaDatos({
                   >
                     {columnas.map((c) => (
                       <td key={c} className="p-3">
-                        {c === "estado" ? (
-                          <Estado valor={String(f[c])} label={valor(f[c])} />
-                        ) : (
-                          valor(f[c])
-                        )}
+                        {celda?.(c, f) ??
+                          (c === "estado" ? (
+                            <Estado valor={String(f[c])} label={valor(f[c])} />
+                          ) : (
+                            valor(f[c])
+                          ))}
                       </td>
                     ))}
                     {accion && <td className="p-3">{accion(f)}</td>}
@@ -139,11 +143,12 @@ export function TablaDatos({
                     <div key={c} className="mt-2">
                       <dt className="text-muted-foreground">{etiqueta(c)}</dt>
                       <dd className="break-words">
-                        {c === "estado" ? (
-                          <Estado valor={String(f[c])} label={valor(f[c])} />
-                        ) : (
-                          valor(f[c])
-                        )}
+                        {celda?.(c, f) ??
+                          (c === "estado" ? (
+                            <Estado valor={String(f[c])} label={valor(f[c])} />
+                          ) : (
+                            valor(f[c])
+                          ))}
                       </dd>
                     </div>
                   ))}

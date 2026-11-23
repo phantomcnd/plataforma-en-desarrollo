@@ -5,7 +5,7 @@ export function Estado({ valor, label }: { valor: string; label: string }) {
     valor,
   );
   const rechazada = ["rechazada", "rechazado"].includes(valor);
-  const pendiente = ["pendiente", "incompleto", "atraso"].includes(valor);
+  const pendiente = ["pendiente", "incompleto", "atraso", "sin_ingresar"].includes(valor);
   const Icon = rechazada
     ? X
     : aprobada

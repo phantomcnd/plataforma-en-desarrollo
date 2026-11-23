@@ -24,7 +24,8 @@ export const catalogoUno: Record<keyof typeof catalogos, string> = {
 export const descripcionCatalogo: Record<keyof typeof catalogos, string> = {
   departamentos:
     "Aquí solo se escribe el nombre de cada departamento. Para poner o cambiar a su jefe, use «Cambiar jefe»: se hace en «Flujo de aprobación».",
-  cargos: "Los puestos que se eligen en la ficha de cada persona.",
+  cargos:
+    "Los puestos que se eligen en la ficha de cada persona. Solo describen el trabajo: no dan permisos (eso lo hace el rol).",
   horarios:
     "A qué hora entra, almuerza y sale cada grupo. Con el horario el sistema calcula atrasos y faltas, sin tolerancia.",
   feriados:

@@ -10,6 +10,10 @@ export const flujo = {
     tres: "Aprueba Talento Humano",
     tresAyuda: "Aprobación final. La da cualquiera de estas personas:",
     nadie: "Nadie tiene todavía el rol Talento Humano.",
+    comoCambiar:
+      "El rol Talento Humano lo da el Administrador en «Cuentas y roles» → «Cambiar rol». La persona debe haber ingresado al sistema y tener su ficha vinculada.",
+    soloAdmin: "El rol Talento Humano lo cambia el Administrador en «Cuentas y roles».",
+    irCuentas: "Ir a Cuentas y roles",
   },
   tablero: "Departamentos",
   tableroAyuda:

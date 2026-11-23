@@ -1,84 +1,86 @@
 import { useState } from "react";
+import { AlertTriangle, Link2, Unlink, UserCog } from "lucide-react";
 import { useConsulta } from "@/compartido/datos/consultas";
-import type { Lista, Fila, NombreRpc } from "@/compartido/datos/rpc";
-import { interpolar } from "@/compartido/utilidades/plantilla";
+import { TODAS, type Fila, type Lista } from "@/compartido/datos/rpc";
 import { Pagina } from "@/compartido/componentes/Pagina";
+import { Buscador } from "@/compartido/componentes/Buscador";
 import { TablaDatos } from "@/compartido/componentes/TablaDatos";
-import { Formulario, type Campo } from "@/compartido/componentes/Formulario";
 import { Button } from "@/components/ui/button";
-import { Link2, Unlink, UserCog } from "lucide-react";
 import { textos } from "@/compartido/textos/textos";
-import { POR_PAGINA, TODAS } from "@/compartido/datos/rpc";
+import { cuentas as t } from "@/compartido/textos/cuentas";
+import { POR_PAGINA } from "@/compartido/datos/rpc";
 import { rolesDe } from "@/compartido/utilidades/permisos";
+import {
+  aCuenta,
+  contarPorRol,
+  fichasParaVincular,
+  filtrar,
+  puedeCambiarRol,
+  puedeDesvincular,
+  puedeVincular,
+  sinFicha,
+  type Cuenta,
+  type Filtro,
+} from "../datos/cuentas";
+import { AvisoSinFicha, ResumenRoles } from "../componentes/ResumenRoles";
+import { CambiosCuenta, type Accion } from "../componentes/CambiosCuenta";
 
-type Accion = "rol" | "ficha" | "desvincular";
-type Definicion = {
-  titulo: string;
-  nombre: NombreRpc;
-  campos: Campo[];
-  convertir: (v: Record<string, string>, fila: Fila) => Record<string, unknown>;
-  exito?: (v: Record<string, string>) => string;
-};
+/** Lo que se pinta en cada celda de la lista: la persona (o por qué no puede usar el sistema) y de dónde viene la cuenta. */
+function celda(columna: string, f: Fila) {
+  const c = aCuenta(f);
+  if (columna === "persona")
+    return c.ficha ? (
+      <span className="block min-w-0">
+        <span className="block font-medium">{c.ficha}</span>
+        <span className="block text-sm text-muted-foreground">{c.fichaCodigo}</span>
+      </span>
+    ) : sinFicha(c) ? (
+      <span className="flex items-start gap-1.5 text-destructive">
+        <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+        <span>
+          <span className="block font-medium">{t.sinFicha}</span>
+          <span className="block text-sm">{t.sinFichaFila}</span>
+        </span>
+      </span>
+    ) : (
+      <span className="text-muted-foreground">{t.sinFicha}</span>
+    );
+  if (columna === "origen_cuenta")
+    return (
+      <span className={c.existente ? "text-muted-foreground" : undefined}>
+        {c.existente ? t.origen.antigua : t.origen.sistema}
+      </span>
+    );
+  return undefined;
+}
 
-const opcionesRol = Object.entries(textos.roles).map(([k, v]) => ({ valor: k, titulo: v }));
-const motivo: Campo = { clave: "motivo", tipo: "area" };
-
+/** «Cuentas y roles»: quién puede entrar, con qué rol y con qué ficha. Solo el Administrador. */
 export function Cuentas() {
   const [pagina, setPagina] = useState(1);
-  const [fila, setFila] = useState<Fila>();
-  const [accion, setAccion] = useState<Accion>();
-  const q = useConsulta<Lista>("listar_cuentas", { p_desplazamiento: (pagina - 1) * POR_PAGINA });
-  const personas = useConsulta<Lista>("listar_personal", { p_limite: TODAS });
-  const opcionesFicha =
-    personas.data?.filas.map((f) => ({ valor: String(f["id"]), titulo: String(f["nombres"]) })) ??
-    [];
-  const campoFicha: Campo = { clave: "empleado_id", opcional: true, opciones: opcionesFicha };
-  const abrir = (a: Accion, f: Fila = {}) => {
-    setFila(f);
-    setAccion(a);
+  const [filtro, setFiltro] = useState<Filtro>("todas");
+  const [buscar, setBuscar] = useState("");
+  const [cambio, setCambio] = useState<{ accion: Accion; cuenta: Cuenta }>();
+  const q = useConsulta<Lista>("listar_cuentas", { p_limite: TODAS });
+  const personas = useConsulta<Lista>(
+    "listar_personal",
+    { p_limite: TODAS },
+    cambio?.accion === "ficha",
+  );
+  const todas = (q.data?.filas ?? []).map(aCuenta);
+  const vistas = filtrar(todas, filtro, buscar);
+  const filas = vistas.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA).map((c) => {
+    const original = q.data?.filas.find((f) => String(f["id"]) === c.id) ?? {};
+    return {
+      ...original,
+      persona: c.ficha ?? "",
+      origen_cuenta: c.existente ? "antigua" : "sistema",
+    };
+  });
+  const cambiarFiltro = (f: Filtro) => {
+    setFiltro(f);
+    setPagina(1);
   };
-
-  const definiciones: Record<Accion, Definicion> = {
-    rol: {
-      titulo: textos.cuentas.cambiar,
-      nombre: "asignar_rol",
-      campos: [{ clave: "rol", opciones: opcionesRol }, motivo],
-      convertir: (v, f) => ({ p_user_id: f["user_id"], p_rol: v["rol"], p_motivo: v["motivo"] }),
-      exito: (v) =>
-        interpolar(textos.hecho.rol, {
-          nombre: String(fila?.["ficha"] || fila?.["correo"] || ""),
-          rol: textos.roles[v["rol"] as keyof typeof textos.roles] ?? v["rol"],
-        }),
-    },
-    ficha: {
-      titulo: textos.cuentas.vincular,
-      nombre: "vincular_cuenta_ficha",
-      campos: [campoFicha, motivo],
-      convertir: (v, f) => ({
-        p_user_id: f["user_id"],
-        p_empleado_id: v["empleado_id"] || null,
-        p_motivo: v["motivo"],
-      }),
-      exito: (v) =>
-        v["empleado_id"]
-          ? interpolar(textos.hecho.vinculo, {
-              correo: String(fila?.["correo"] ?? ""),
-              nombre: opcionesFicha.find((o) => o.valor === v["empleado_id"])?.titulo ?? "",
-            })
-          : textos.comun.correcto,
-    },
-    desvincular: {
-      titulo: textos.cuentas.desvincular,
-      nombre: "vincular_cuenta_ficha",
-      campos: [motivo],
-      convertir: (v, f) => ({
-        p_user_id: f["user_id"],
-        p_empleado_id: null,
-        p_motivo: v["motivo"],
-      }),
-    },
-  };
-  const definicion = accion ? definiciones[accion] : undefined;
+  const abrir = (accion: Accion, cuenta: Cuenta) => setCambio({ accion, cuenta });
 
   return (
     <Pagina
@@ -86,38 +88,79 @@ export function Cuentas() {
       subtitulo={textos.subtitulos.cuentas}
       roles={rolesDe("/cuentas")}
     >
+      {q.data && (
+        <>
+          <ResumenRoles
+            cantidades={contarPorRol(todas)}
+            filtro={filtro}
+            alFiltrar={cambiarFiltro}
+          />
+          <AvisoSinFicha
+            cantidad={todas.filter(sinFicha).length}
+            filtro={filtro}
+            alFiltrar={cambiarFiltro}
+          />
+          <div className="mb-4">
+            <Buscador
+              etiqueta={t.buscar}
+              ayuda={t.buscarAyuda}
+              valor={buscar}
+              alCambiar={(v) => {
+                setBuscar(v);
+                setPagina(1);
+              }}
+            />
+          </div>
+        </>
+      )}
       <TablaDatos
-        consulta={q}
-        columnas={["correo", "rol", "ficha", "estado"]}
+        consulta={{ ...q, data: q.data && { filas, total: vistas.length } }}
+        columnas={["persona", "correo", "origen_cuenta", "rol", "estado"]}
         pagina={pagina}
         alPagina={setPagina}
-        accion={(f) => (
-          <div className="flex flex-wrap gap-3">
-            <Button variant="outline" onClick={() => abrir("rol", f)}>
-              <UserCog aria-hidden="true" />
-              {textos.cuentas.cambiar}
-            </Button>
-            <Button variant="outline" onClick={() => abrir("ficha", f)}>
-              <Link2 aria-hidden="true" />
-              {textos.cuentas.vincular}
-            </Button>
-            {f["empleado_id"] && (
-              <Button variant="outline" onClick={() => abrir("desvincular", f)}>
-                <Unlink aria-hidden="true" />
-                {textos.cuentas.desvincular}
+        vacio={t.vacio}
+        celda={celda}
+        accion={(f) => {
+          const c = aCuenta(f);
+          if (c.estado === "fallida")
+            return <p className="max-w-xs text-sm text-muted-foreground">{t.fallida}</p>;
+          if (!puedeCambiarRol(c))
+            return <p className="max-w-xs text-sm text-muted-foreground">{t.sinIngreso}</p>;
+          return (
+            <div className="flex flex-wrap gap-3">
+              <Button variant="outline" onClick={() => abrir("rol", c)}>
+                <UserCog aria-hidden="true" />
+                {t.cambiar}
               </Button>
-            )}
-          </div>
-        )}
+              {puedeVincular(c) && (
+                <Button variant="suave" onClick={() => abrir("ficha", c)}>
+                  <Link2 aria-hidden="true" />
+                  {t.vincular}
+                </Button>
+              )}
+              {puedeDesvincular(c) && (
+                <Button variant="peligro" onClick={() => abrir("desvincular", c)}>
+                  <Unlink aria-hidden="true" />
+                  {t.desvincular}
+                </Button>
+              )}
+            </div>
+          );
+        }}
       />
-      {fila && definicion && (
-        <Formulario
-          titulo={definicion.titulo}
-          campos={definicion.campos}
-          nombre={definicion.nombre}
-          exito={definicion.exito}
-          convertir={(v) => definicion.convertir(v, fila)}
-          alCerrar={() => setFila(undefined)}
+      {cambio && (
+        <CambiosCuenta
+          key={`${cambio.cuenta.id}-${cambio.accion}`}
+          accion={cambio.accion}
+          cuenta={cambio.cuenta}
+          fichas={fichasParaVincular(personas.data?.filas ?? [], todas, t.yaTieneCuenta)}
+          alCerrar={() => setCambio(undefined)}
+          alVerCuenta={(correo) => {
+            setCambio(undefined);
+            setFiltro("todas");
+            setBuscar(correo);
+            setPagina(1);
+          }}
         />
       )}
     </Pagina>

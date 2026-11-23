@@ -59,6 +59,22 @@ export const errores = {
     "Todavía no se puede calcular el saldo de vacaciones: falta algún dato de «Vacaciones y asistencia». Avise a Talento Humano.",
   ALMUERZO_FUERA_DE_JORNADA:
     "El almuerzo debe quedar dentro de la jornada: la salida al almuerzo después del ingreso y el regreso antes de la salida.",
+  VINCULO_SIN_INGRESO:
+    "Esta cuenta todavía no ha ingresado al sistema por primera vez. Podrá vincularla con una ficha cuando ingrese.",
+  VINCULO_FICHA_INACTIVA:
+    "Esa ficha está dada de baja. Elija una ficha activa o reactive primero a la persona.",
+  VINCULO_FICHA_OCUPADA:
+    "Esa ficha ya tiene otra cuenta. Una ficha solo puede tener una cuenta: primero use «Quitar ficha» en la otra cuenta.",
+  ROL_SIN_INGRESO:
+    "Esta persona todavía no ha ingresado al sistema por primera vez. Podrá cambiarle el rol cuando ingrese.",
+  ROL_JEFE_EN_FLUJO:
+    "El rol Jefe no se da aquí. Para que alguien sea jefe, nómbrelo en «Flujo de aprobación».",
+  ROL_CUENTA_INACTIVA:
+    "La cuenta está desactivada, así que no se le puede dar este rol. Actívela primero.",
+  ROL_SIN_FICHA:
+    "Para ser Talento Humano la cuenta debe estar vinculada a una ficha activa; si no, la persona no puede usar el sistema ni recibe avisos. Primero pulse «Vincular con ficha».",
+  ULTIMO_TALENTO_HUMANO:
+    "Debe quedar al menos una cuenta de Talento Humano. Dé ese rol a otra persona antes de cambiar este.",
   JEFE_SIN_CUENTA:
     "Esta persona todavía no tiene cuenta para ingresar, así que no podría aprobar. Créele el acceso desde su ficha.",
   JEFE_SIN_INGRESO:

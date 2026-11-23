@@ -32,6 +32,16 @@ Las respuestas que la originaron están en `PREGUNTAS-REGLAS.md`. Los cambios de
 - Hay recuperación de contraseña por correo. Una cuenta sin confirmar no entra.
 - El Administrador **vincula cada cuenta con su ficha**; el correo de la ficha sirve para sugerir cuál es. Talento Humano y Administrador también pueden tener ficha y hacer sus propias solicitudes.
 - Solo el Administrador puede existir sin ficha. Cualquier otra cuenta sin ficha ve: «Su cuenta todavía no está vinculada a su ficha. Comuníquese con Talento Humano o con el Administrador del sistema.»
+- **Qué se cambia y dónde** (decisión del dueño, 23/11/2026; tres cosas distintas que no se mezclan):
+  - **Cargo:** el puesto escrito en la ficha. Solo describe el trabajo: **no da permisos**. Se elige de una lista que amplían Talento Humano y el Administrador («Ajustes del sistema»).
+  - **Departamento:** el área de la persona. Se cambia en «Flujo de aprobación» («Mover») o en «Editar ficha». «Talento Humano» puede ser el nombre de un departamento y también el de un rol: estar en el departamento **no** da el rol.
+  - **Rol:** lo que la cuenta puede hacer. **Jefe** se da solo al nombrar jefe de un departamento en «Flujo de aprobación» (y se quita solo cuando deja de serlo). **Talento Humano** y **Administrador** los da únicamente el Administrador en «Cuentas y roles» → «Cambiar rol», con motivo. **El rol Jefe no se asigna en «Cuentas y roles».**
+- **Reglas de «Cuentas y roles»** (el servidor las exige, no solo la pantalla):
+  - Solo se cambia el rol de una cuenta que **ya ingresó** al sistema por primera vez.
+  - Para dar **Talento Humano** la cuenta debe estar **activa y vinculada a una ficha activa**: una cuenta sin ficha no puede usar el sistema ni recibe avisos. Para dar Administrador basta con que esté activa.
+  - Siempre debe quedar **al menos una cuenta de Talento Humano y una de Administrador**.
+  - La lista muestra el **estado real** de cada cuenta: activa, aún no ingresa, inactiva o fallida; y si es una cuenta antigua (existía antes del sistema) o fue creada en el sistema. Las invitaciones **canceladas** (por ejemplo, por un correo corregido) no se muestran. Nada se borra.
+  - Se puede buscar por correo o por nombre, y filtrar por rol o por «sin ficha» (cuentas que ingresan pero no pueden usar el sistema).
 
 ### Qué ve cada rol
 

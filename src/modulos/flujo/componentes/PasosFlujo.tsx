@@ -1,4 +1,6 @@
+import { Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowRight, CheckCheck, UserCheck, UserRound } from "lucide-react";
+import { useResumen } from "@/compartido/datos/consultas";
 import { flujo } from "@/compartido/textos/flujo";
 import { textos } from "@/compartido/textos/textos";
 
@@ -7,6 +9,7 @@ type Aprobador = { id: string; nombres: string; rol: string };
 /** Los tres pasos de una solicitud, dibujados de izquierda a derecha (de arriba abajo en el teléfono). */
 export function PasosFlujo({ aprobadores }: { aprobadores: Aprobador[] }) {
   const p = flujo.pasos;
+  const esAdministrador = useResumen().data?.rol === "administrador";
   const pasos = [
     { n: 1, titulo: p.uno, ayuda: p.unoAyuda, Icono: UserRound },
     { n: 2, titulo: p.dos, ayuda: p.dosAyuda, Icono: UserCheck },
@@ -36,20 +39,33 @@ export function PasosFlujo({ aprobadores }: { aprobadores: Aprobador[] }) {
                 </p>
                 <p className="text-muted-foreground">{ayuda}</p>
                 {n === 3 && (
-                  <ul className="mt-2 flex flex-wrap gap-2">
-                    {aprobadores.length === 0 && (
-                      <li className="text-muted-foreground">{p.nadie}</li>
+                  <>
+                    <ul className="mt-2 flex flex-wrap gap-2">
+                      {aprobadores.length === 0 && (
+                        <li className="text-muted-foreground">{p.nadie}</li>
+                      )}
+                      {aprobadores.map((a) => (
+                        <li key={a.id} className="rounded bg-muted px-2 py-1 text-sm font-medium">
+                          {a.nombres}
+                          <span className="text-muted-foreground">
+                            {" · "}
+                            {textos.roles[a.rol as keyof typeof textos.roles] ?? a.rol}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-3 text-sm text-muted-foreground">
+                      {esAdministrador ? p.comoCambiar : p.soloAdmin}
+                    </p>
+                    {esAdministrador && (
+                      <Link
+                        to="/cuentas"
+                        className="mt-1 inline-block text-sm font-medium text-primary underline"
+                      >
+                        {p.irCuentas}
+                      </Link>
                     )}
-                    {aprobadores.map((a) => (
-                      <li key={a.id} className="rounded bg-muted px-2 py-1 text-sm font-medium">
-                        {a.nombres}
-                        <span className="text-muted-foreground">
-                          {" · "}
-                          {textos.roles[a.rol as keyof typeof textos.roles] ?? a.rol}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                  </>
                 )}
               </div>
             </div>

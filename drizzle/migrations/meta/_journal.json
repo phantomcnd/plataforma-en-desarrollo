@@ -449,6 +449,20 @@
       "when": 1795124301944,
       "tag": "0063_jefe_solo_en_flujo",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1795124302944,
+      "tag": "0064_cuentas_y_roles_claros",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1795124303944,
+      "tag": "0065_vinculo_cuenta_ficha_claro",
+      "breakpoints": true
     }
   ]
 }

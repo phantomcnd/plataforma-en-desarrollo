@@ -1,5 +1,6 @@
 import { errores } from "./errores";
 import { tandaFinal } from "./tandaFinal";
+import { cuentas } from "./cuentas";
 import { panel, hecho } from "./panel";
 import { acceso } from "./acceso";
 import { catalogos } from "./catalogos";
@@ -68,6 +69,7 @@ export const textos = {
     anulada: "Anulada",
     activa: "Activa",
     aceptada: "Activa",
+    sin_ingresar: "Aún no ingresa",
     inactiva: tandaFinal.inactiva,
     fallida: tandaFinal.fallida,
   },
@@ -163,6 +165,8 @@ export const textos = {
     nota: "Observación (opcional)",
     momento: "Fecha y hora",
     origen: "Origen",
+    persona: "Persona",
+    origen_cuenta: "Origen de la cuenta",
     anulado: "Anulado",
     dias: "Días",
     fecha_corte: "Fecha de corte",
@@ -276,12 +280,7 @@ export const textos = {
     documentos: "Documentos",
     vacaciones: "Vacaciones",
   },
-  cuentas: {
-    cambiar: "Cambiar rol",
-    vincular: "Vincular con ficha",
-    desvincular: "Desvincular ficha",
-    pendiente: "Invitación pendiente",
-  },
+  cuentas,
   importacion,
   asistencia,
 } as const;

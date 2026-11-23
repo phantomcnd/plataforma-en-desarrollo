@@ -55,6 +55,9 @@ export const panel = {
     "Use esta opción solo si la persona se creó por error. Se borran su ficha, sus datos y su acceso, y no se puede deshacer. Si ya tiene solicitudes, timbres u otros movimientos, o ya ingresó al sistema, use «Dar de baja».",
   eliminarSi: "Sí, eliminar",
   ayudaCorreo: "Con este correo ingresará al sistema.",
+  ayudaCargo: "Solo es el puesto de la persona. No da permisos: los permisos los da el rol.",
+  ayudaDepartamento:
+    "El área donde trabaja. El jefe de ese departamento da la primera aprobación de sus solicitudes.",
   saleDia: "Sale (día)",
   saleHora: "Sale (hora)",
   regresaDia: "Regresa (día)",
