@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useConsulta } from "@/compartido/datos/consultas";
 import type { Lista } from "@/compartido/datos/rpc";
 import { Pagina } from "@/compartido/componentes/Pagina";
+import { BarraFiltros } from "@/compartido/componentes/BarraFiltros";
 import { CampoSuelto } from "@/compartido/componentes/CampoSuelto";
 import { Input } from "@/components/ui/input";
 import { textos } from "@/compartido/textos/textos";
@@ -24,15 +25,11 @@ export function Agenda() {
   );
   return (
     <Pagina titulo={textos.titulos.agenda} subtitulo={textos.subtitulos.agenda}>
-      <label>
-        {textos.campos.mes}
-        <Input
-          type="month"
-          value={mes}
-          onChange={(e) => setMes(e.target.value)}
-          className="my-4 max-w-xs"
-        />
-      </label>
+      <BarraFiltros>
+        <CampoSuelto etiqueta={textos.campos.mes}>
+          <Input type="month" value={mes} onChange={(e) => setMes(e.target.value)} />
+        </CampoSuelto>
+      </BarraFiltros>
       {q.error ? (
         <p role="alert">{errorAmigable(q.error)}</p>
       ) : !mes ? null : q.isPending ? (

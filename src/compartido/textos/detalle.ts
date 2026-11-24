@@ -1,5 +1,6 @@
 export const detalle = {
   linea: "Decisiones de la solicitud",
+  datosSolicitud: "Datos de la solicitud",
   primera: "Primera aprobación",
   final: "Aprobación final",
   anulacion: "Anulación",

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BarraFiltros } from "@/compartido/componentes/BarraFiltros";
 import { Link } from "@tanstack/react-router";
 import { useConsulta, useResumen } from "@/compartido/datos/consultas";
 import type { Lista } from "@/compartido/datos/rpc";
@@ -73,7 +74,7 @@ export function Personal({ equipo = false }: { equipo?: boolean }) {
       roles={rolesDe(equipo ? "/mi-equipo" : "/personal")}
       accion={!equipo && <Button onClick={() => setNueva(true)}>{textos.comun.nueva}</Button>}
     >
-      <div className="mb-5 flex flex-wrap items-end gap-3">
+      <BarraFiltros>
         <Buscador
           etiqueta={textos.comun.buscar}
           ayuda={equipo ? textos.panel.buscarAyuda : textos.panel.buscarAyudaDocumento}
@@ -127,7 +128,7 @@ export function Personal({ equipo = false }: { equipo?: boolean }) {
             )}
           </>
         )}
-      </div>
+      </BarraFiltros>
       <TablaDatos
         consulta={q}
         columnas={[

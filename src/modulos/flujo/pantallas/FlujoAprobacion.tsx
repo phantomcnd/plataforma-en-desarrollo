@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BarraFiltros } from "@/compartido/componentes/BarraFiltros";
 import { toast } from "sonner";
 import { useConsulta } from "@/compartido/datos/consultas";
 import { Pagina } from "@/compartido/componentes/Pagina";
@@ -148,14 +149,14 @@ export function FlujoAprobacion() {
               {flujo.tablero}
             </h2>
             <p className="mb-4 max-w-3xl text-muted-foreground">{flujo.tableroAyuda}</p>
-            <div className="mb-5">
+            <BarraFiltros>
               <Buscador
                 etiqueta={flujo.buscar}
                 ayuda={flujo.buscarAyuda}
                 valor={buscar}
                 alCambiar={setBuscar}
               />
-            </div>
+            </BarraFiltros>
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {deps.map((d) => (
                 <TarjetaDepartamento

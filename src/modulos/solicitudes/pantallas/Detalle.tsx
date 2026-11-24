@@ -30,6 +30,23 @@ export function Detalle({ id }: { id: string }) {
     estado in textos.tandaFinal.ayudaEstado
       ? textos.tandaFinal.ayudaEstado[estado as keyof typeof textos.tandaFinal.ayudaEstado]
       : "";
+  const botones = (
+    <>
+      {acciones.includes("aprobar") && (
+        <Button onClick={() => setAccion("aprobar")}>
+          <Check aria-hidden="true" />
+          {textos.acciones.aprobar}
+        </Button>
+      )}
+      {acciones.includes("rechazar") && (
+        <Button variant="peligro" onClick={() => setAccion("rechazar")}>
+          <X aria-hidden="true" />
+          {textos.acciones.rechazar}
+        </Button>
+      )}
+    </>
+  );
+  const adjunto = typeof q.data?.["adjunto_path"] === "string" ? q.data["adjunto_path"] : "";
   return (
     <Pagina
       titulo={textos.titulos.detalle}
@@ -39,76 +56,79 @@ export function Detalle({ id }: { id: string }) {
         resumen.data &&
         listaSolicitudes(resumen.data.rol, q.data["empleado_id"] === resumen.data.funcionario_id)
       }
+      // Solo aprobar o rechazar, y solo a quien le toca decidir (lo dice el servidor). Nadie anula: la solicitud
+      // cumple su ciclo y cada decisión queda en «Decisiones de la solicitud».
+      accion={botones}
     >
       {q.error ? (
         <p role="alert">{errorAmigable(q.error)}</p>
       ) : (
-        <>
-          <dl className="grid gap-4 md:grid-cols-2">
-            {[
-              "numero",
-              "nombres",
-              "tipo",
-              "fecha_desde",
-              "fecha_hasta",
-              "duracion",
-              "estado",
-              "motivo",
-              "motivo_resolucion",
-              "destino",
-            ]
-              // Como en Latacunga, solo lo que aplica: sin «Destino» en vacaciones ni «Motivo de la decisión»
-              // mientras nadie decide. Lo esencial (número, persona, tipo, desde, estado) se muestra siempre.
-              .filter((k) => esencial.includes(k) || (datos?.[k] != null && datos[k] !== ""))
-              .map((k) => (
-                <div key={k}>
-                  <dt className="text-muted-foreground">{etiqueta(k)}</dt>
-                  <dd>
-                    {k === "estado" ? (
-                      <Estado valor={String(datos?.[k])} label={valor(datos?.[k])} />
-                    ) : (
-                      valor(datos?.[k])
-                    )}
-                  </dd>
-                </div>
-              ))}
-          </dl>
-          {ayuda && <p className="my-4 text-muted-foreground">{ayuda}</p>}
-          {q.data?.["sin_aprobador"] === true && (
-            <p role="status" className="my-4 font-semibold">
-              {textos.tandaFinal.sinAprobador}
-            </p>
-          )}
-          {typeof q.data?.["adjunto_path"] === "string" && (
-            <VisorAdjunto path={q.data["adjunto_path"]} bucket="adjuntos-solicitudes" />
-          )}
-          {q.data?.["planificacion_id"] && (
-            <Button asChild variant="suave">
-              <Link to="/mis-solicitudes/planificacion">
-                <CalendarRange aria-hidden="true" />
-                {textos.tandaFinal.planificacion}
-              </Link>
-            </Button>
-          )}
-          <h2 className="mt-8 mb-4 text-xl font-bold">{textos.detalle.linea}</h2>
-          {q.data && <LineaTiempo pasos={pasosDeLaSolicitud(q.data, pasos)} />}
-          {/* Solo aprobar o rechazar, y solo a quien le toca decidir (lo dice el servidor). Nadie anula: la solicitud
-              cumple su ciclo y cada decisión queda en «Decisiones de la solicitud». */}
-          <div className="mt-6 flex flex-wrap gap-3">
-            {acciones.includes("aprobar") && (
-              <Button onClick={() => setAccion("aprobar")}>
-                <Check aria-hidden="true" />
-                {textos.acciones.aprobar}
-              </Button>
+        // Dos paneles lado a lado (como la ficha): los datos y la ruta de la solicitud. Los botones están arriba,
+        // junto a «Volver», para que todo se vea sin bajar la pantalla.
+        <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <section className="min-w-0 rounded-lg border border-border bg-card p-5 shadow-panel">
+            <h2 className="mb-4 text-lg font-bold">{textos.detalle.datosSolicitud}</h2>
+            <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
+              {[
+                "numero",
+                "nombres",
+                "estado",
+                "tipo",
+                "fecha_desde",
+                "fecha_hasta",
+                "duracion",
+                "destino",
+                "motivo",
+                "motivo_resolucion",
+              ]
+                // Como en Latacunga, solo lo que aplica: sin «Destino» en vacaciones ni «Motivo de la decisión»
+                // mientras nadie decide. Lo esencial (número, persona, tipo, desde, estado) se muestra siempre.
+                .filter((k) => esencial.includes(k) || (datos?.[k] != null && datos[k] !== ""))
+                .map((k) => (
+                  <div
+                    key={k}
+                    className={`min-w-0 ${k === "motivo" || k === "motivo_resolucion" ? "sm:col-span-full" : ""}`}
+                  >
+                    <dt className="text-muted-foreground">{etiqueta(k)}</dt>
+                    <dd className="font-semibold break-words">
+                      {k === "estado" ? (
+                        <Estado valor={String(datos?.[k])} label={valor(datos?.[k])} />
+                      ) : (
+                        valor(datos?.[k])
+                      )}
+                    </dd>
+                  </div>
+                ))}
+            </dl>
+            {(adjunto || q.data?.["planificacion_id"]) && (
+              <div className="mt-4 flex flex-wrap gap-3 border-t border-border pt-4">
+                {adjunto && <VisorAdjunto path={adjunto} bucket="adjuntos-solicitudes" />}
+                {q.data?.["planificacion_id"] && (
+                  <Button asChild variant="suave">
+                    <Link to="/mis-solicitudes/planificacion">
+                      <CalendarRange aria-hidden="true" />
+                      {textos.tandaFinal.planificacion}
+                    </Link>
+                  </Button>
+                )}
+              </div>
             )}
-            {acciones.includes("rechazar") && (
-              <Button variant="peligro" onClick={() => setAccion("rechazar")}>
-                <X aria-hidden="true" />
-                {textos.acciones.rechazar}
-              </Button>
+          </section>
+          <section className="min-w-0 rounded-lg border border-border bg-card p-5 shadow-panel">
+            <h2 className="mb-4 text-lg font-bold">{textos.detalle.linea}</h2>
+            {q.data && <LineaTiempo pasos={pasosDeLaSolicitud(q.data, pasos)} />}
+            {(ayuda || q.data?.["sin_aprobador"] === true) && (
+              <div className="mt-4 space-y-2 border-t border-border pt-4">
+                {ayuda && <p className="text-muted-foreground">{ayuda}</p>}
+                {q.data?.["sin_aprobador"] === true && (
+                  <p role="status" className="font-semibold">
+                    {textos.tandaFinal.sinAprobador}
+                  </p>
+                )}
+              </div>
             )}
-          </div>
-        </>
+          </section>
+        </div>
       )}
       {accion && (
         <Formulario

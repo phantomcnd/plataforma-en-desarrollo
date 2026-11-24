@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BarraFiltros } from "@/compartido/componentes/BarraFiltros";
 import { useSearch } from "@tanstack/react-router";
 import { Pagina } from "@/compartido/componentes/Pagina";
 import { CampoSuelto } from "@/compartido/componentes/CampoSuelto";
@@ -43,7 +44,7 @@ export function Indicadores() {
       subtitulo={textos.subtitulos.indicadores}
       roles={rolesDe("/indicadores-reportes")}
     >
-      <div className="mb-5 flex flex-wrap items-end gap-3">
+      <BarraFiltros>
         <CampoSuelto etiqueta={textos.campos.fecha_desde}>
           <Input type="date" value={desde} max={hasta} onChange={(e) => setDesde(e.target.value)} />
         </CampoSuelto>
@@ -64,7 +65,7 @@ export function Indicadores() {
             </SelectNativo>
           </CampoSuelto>
         )}
-      </div>
+      </BarraFiltros>
       <Pestanas
         opciones={Object.entries(tablero.vistas).map(([k, v]) => ({
           valor: k as Vista,

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BarraFiltros } from "@/compartido/componentes/BarraFiltros";
 import { Link } from "@tanstack/react-router";
 import { useConsulta, useResumen } from "@/compartido/datos/consultas";
 import type { Fila, Lista } from "@/compartido/datos/rpc";
@@ -102,67 +103,69 @@ export function Solicitudes({
         )
       }
     >
-      <div className="mb-5 flex flex-wrap items-end gap-3">
-        {!bandeja ? (
-          <>
-            <CampoSuelto etiqueta={textos.campos.estado}>
-              <SelectNativo
-                value={estado}
-                onChange={(e) => {
-                  setEstado(e.target.value);
-                  setPagina(1);
-                }}
-              >
-                <option value="">{textos.panel.filtroEstado}</option>
-                {Object.entries(textos.estados)
-                  .slice(0, 5)
-                  .map(([k, v]) => (
+      {(!bandeja || esTH) && (
+        <BarraFiltros>
+          {!bandeja ? (
+            <>
+              <CampoSuelto etiqueta={textos.campos.estado}>
+                <SelectNativo
+                  value={estado}
+                  onChange={(e) => {
+                    setEstado(e.target.value);
+                    setPagina(1);
+                  }}
+                >
+                  <option value="">{textos.panel.filtroEstado}</option>
+                  {Object.entries(textos.estados)
+                    .slice(0, 5)
+                    .map(([k, v]) => (
+                      <option key={k} value={k}>
+                        {v}
+                      </option>
+                    ))}
+                </SelectNativo>
+              </CampoSuelto>
+              <CampoSuelto etiqueta={textos.campos.tipo}>
+                <SelectNativo
+                  value={tipo}
+                  onChange={(e) => {
+                    setTipo(e.target.value);
+                    setPagina(1);
+                  }}
+                >
+                  <option value="">{textos.panel.filtroTipo}</option>
+                  {tiposSolicitud.map((k) => (
                     <option key={k} value={k}>
-                      {v}
+                      {textos.tipos[k as keyof typeof textos.tipos]}
                     </option>
                   ))}
-              </SelectNativo>
-            </CampoSuelto>
-            <CampoSuelto etiqueta={textos.campos.tipo}>
-              <SelectNativo
-                value={tipo}
-                onChange={(e) => {
-                  setTipo(e.target.value);
-                  setPagina(1);
-                }}
-              >
-                <option value="">{textos.panel.filtroTipo}</option>
-                {tiposSolicitud.map((k) => (
-                  <option key={k} value={k}>
-                    {textos.tipos[k as keyof typeof textos.tipos]}
-                  </option>
-                ))}
-              </SelectNativo>
-            </CampoSuelto>
-            {!propias && esAdmin && (
+                </SelectNativo>
+              </CampoSuelto>
+              {!propias && esAdmin && (
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={ejemplo}
+                    onChange={(e) => setEjemplo(e.target.checked)}
+                  />
+                  {textos.comun.ejemplo}
+                </label>
+              )}
+            </>
+          ) : (
+            esTH && (
               <label>
                 <input
                   type="checkbox"
-                  checked={ejemplo}
-                  onChange={(e) => setEjemplo(e.target.checked)}
+                  checked={suplencia}
+                  onChange={(e) => setSuplencia(e.target.checked)}
                 />
-                {textos.comun.ejemplo}
+                {textos.tandaFinal.incluirPrimera}
               </label>
-            )}
-          </>
-        ) : (
-          esTH && (
-            <label>
-              <input
-                type="checkbox"
-                checked={suplencia}
-                onChange={(e) => setSuplencia(e.target.checked)}
-              />
-              {textos.tandaFinal.incluirPrimera}
-            </label>
-          )
-        )}
-      </div>
+            )
+          )}
+        </BarraFiltros>
+      )}
       <TablaDatos
         consulta={lista}
         columnas={[

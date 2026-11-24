@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BarraFiltros } from "@/compartido/componentes/BarraFiltros";
 import { Link } from "@tanstack/react-router";
 import { useConsulta, useResumen } from "@/compartido/datos/consultas";
 import type { Lista } from "@/compartido/datos/rpc";
@@ -73,7 +74,7 @@ export function AsistenciaDias({ propia }: { propia: boolean }) {
   return (
     <div>
       <p className="mb-4 text-muted-foreground">{t.soloAdministrativos}</p>
-      <div className="mb-5 flex flex-wrap items-end gap-3">
+      <BarraFiltros>
         <CampoSuelto etiqueta={t.desde} ancho="sm:w-48">
           <Input type="date" value={desde} onChange={(e) => cambiar(setDesde)(e.target.value)} />
         </CampoSuelto>
@@ -108,7 +109,7 @@ export function AsistenciaDias({ propia }: { propia: boolean }) {
           />
           {t.soloNovedades}
         </label>
-      </div>
+      </BarraFiltros>
       {!rangoValido ? (
         <p role="alert">{t.rangoInvalido}</p>
       ) : (

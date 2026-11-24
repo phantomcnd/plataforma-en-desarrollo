@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BarraFiltros } from "@/compartido/componentes/BarraFiltros";
 import { AlertTriangle, Link2, Unlink, UserCog } from "lucide-react";
 import { useConsulta } from "@/compartido/datos/consultas";
 import { TODAS, type Fila, type Lista } from "@/compartido/datos/rpc";
@@ -100,7 +101,7 @@ export function Cuentas() {
             filtro={filtro}
             alFiltrar={cambiarFiltro}
           />
-          <div className="mb-4">
+          <BarraFiltros>
             <Buscador
               etiqueta={t.buscar}
               ayuda={t.buscarAyuda}
@@ -110,7 +111,7 @@ export function Cuentas() {
                 setPagina(1);
               }}
             />
-          </div>
+          </BarraFiltros>
         </>
       )}
       <TablaDatos
