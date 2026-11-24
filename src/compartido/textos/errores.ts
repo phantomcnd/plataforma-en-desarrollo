@@ -17,8 +17,7 @@ export const errores = {
   RESPALDO_REQUERIDO:
     "Este tipo de permiso necesita un documento de respaldo. Adjunte un PDF, JPG o PNG de hasta 10 MB y vuelva a enviar.",
   DOCUMENTO_DUPLICADO: "Ya existe una persona con ese documento. Revise el número o abra su ficha.",
-  CEDULA_INVALIDA:
-    "La cédula no es válida. Revise que tenga 10 números. Si la persona es extranjera, elija Pasaporte.",
+  CEDULA_INVALIDA: "La cédula debe tener 10 números. Revise que no falte ni sobre ninguno.",
   FUERA_DE_CATALOGO:
     "La opción no existe en la lista. Elija una opción de la lista o agréguela en «Ajustes del sistema».",
   SIN_APROBADOR:

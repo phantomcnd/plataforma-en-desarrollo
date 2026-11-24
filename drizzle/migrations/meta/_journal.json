@@ -512,6 +512,13 @@
       "when": 1795124310944,
       "tag": "0072_timbres_solo_en_horario",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1795124311944,
+      "tag": "0073_cedula_solo_diez_digitos",
+      "breakpoints": true
     }
   ]
 }

@@ -8,7 +8,7 @@ export const validacion = {
   correo:
     "Escriba un correo válido, sin tildes, sin la letra ñ y sin espacios. Por ejemplo: nombre@dominio.com.",
   nombres: "Escriba el nombre completo, solo con letras.",
-  cedula: "La cédula debe tener 10 números y ser válida. Revise que no falte ni sobre ninguno.",
+  cedula: "La cédula debe tener 10 números. Revise que no falte ni sobre ninguno.",
   pasaporte: "El pasaporte debe tener entre 8 y 13 letras o números, sin espacios.",
   fecha: "Escriba una fecha válida.",
   fechaRango: "Esta fecha no puede ser anterior a la fecha de inicio.",

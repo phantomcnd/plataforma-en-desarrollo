@@ -2,16 +2,14 @@ import { describe, expect, it } from "vitest";
 import { cedulaValida, filtrar, filtroCedula, filtroPasaporte, validarCampos } from "./validacion";
 import type { Campo } from "../componentes/CampoFormulario";
 describe("cedulaValida", () => {
-  it("acepta una cédula con dígito verificador correcto", () =>
-    expect(cedulaValida("1723456784")).toBe(true));
-  it("rechaza un dígito verificador incorrecto, letras y largo distinto", () => {
-    expect(cedulaValida("1723456785")).toBe(false);
+  it("acepta cualquier secuencia de 10 dígitos", () => {
+    expect(cedulaValida("1234567890")).toBe(true);
+    expect(cedulaValida("9923456784")).toBe(true);
+  });
+  it("rechaza letras y largo distinto", () => {
     expect(cedulaValida("17234567a4")).toBe(false);
     expect(cedulaValida("172345678")).toBe(false);
-  });
-  it("rechaza provincia inexistente y tercer dígito mayor a 5", () => {
-    expect(cedulaValida("9923456784")).toBe(false);
-    expect(cedulaValida("1763456784")).toBe(false);
+    expect(cedulaValida("17234567845")).toBe(false);
   });
 });
 describe("validarCampos", () => {
@@ -49,7 +47,7 @@ describe("validarCampos", () => {
   it("marca cédula, correo, nombre y motivo mal escritos", () => {
     const e = validarCampos(campos, {
       ...bien,
-      documento: "1723456785",
+      documento: "17234567a5",
       correo: "maria@",
       nombres: "M4ria",
       motivo: "corto",

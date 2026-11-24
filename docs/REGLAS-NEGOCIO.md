@@ -84,7 +84,7 @@ Las respuestas que la originaron están en `PREGUNTAS-REGLAS.md`. Los cambios de
 
 - Datos de la ficha: código, **apellidos y nombres (un solo campo: solo letras, espacios y ' . -)**, tipo y número de documento, correo (único por persona; es de solo lectura cuando la persona ya tiene cuenta), cargo (**catálogo** que amplían Talento Humano y el Administrador), departamento, tipo de personal (operativo / administrativo), régimen laboral (catálogo), horario, fecha de ingreso y estado (activo / inactivo).
 - **Código:** lo genera el sistema (formato BCL-###), es consecutivo y no se edita. Los códigos actuales se conservan.
-- **Documento:** cédula o pasaporte, y **único**. La cédula se valida con sus 10 dígitos y el dígito verificador; el pasaporte lleva de **8 a 13** letras o números. Al escribir el documento de una persona nueva, el sistema avisa si **ya existe** y lleva a su ficha. La lista de personal se busca por nombre, código o documento (el documento solo lo buscan Talento Humano y el Administrador).
+- **Documento:** cédula o pasaporte, y **único**. Por ahora, la cédula solo debe tener **10 dígitos** (sin validar provincia ni dígito verificador); el pasaporte lleva de **8 a 13** letras o números. Al escribir el documento de una persona nueva, el sistema avisa si **ya existe** y lleva a su ficha. La lista de personal se busca por nombre, código o documento (el documento solo lo buscan Talento Humano y el Administrador).
 - El jefe **no** es un campo de la ficha: sale del departamento.
 - El saldo de vacaciones **no** es un campo editable: se calcula (§3).
 - Solo Talento Humano y el Administrador crean y editan fichas.

@@ -3,18 +3,9 @@ import type { Campo } from "../componentes/CampoFormulario";
 import { fechaCorta } from "./fecha";
 import { interpolar } from "./plantilla";
 type Valores = Record<string, string>;
-/** Misma regla que `sitap_cedula_valida` de la base: 10 dígitos, provincia, tercer dígito y módulo 10. */
+/** Por ahora, para cédula solo se exige que sean exactamente 10 dígitos. */
 export function cedulaValida(texto: string): boolean {
-  if (!/^[0-9]{10}$/.test(texto)) return false;
-  const provincia = Number(texto.slice(0, 2));
-  if (!((provincia >= 1 && provincia <= 24) || provincia === 30) || Number(texto[2]) >= 6)
-    return false;
-  let suma = 0;
-  for (let i = 0; i < 9; i++) {
-    const v = Number(texto[i]) * (i % 2 === 0 ? 2 : 1);
-    suma += v > 9 ? v - 9 : v;
-  }
-  return (10 - (suma % 10)) % 10 === Number(texto[9]);
+  return /^[0-9]{10}$/.test(texto);
 }
 /** Al escribir la cédula solo quedan números, hasta 10. */
 export const filtroCedula = (v: string) => v.replace(/\D/g, "").slice(0, 10);

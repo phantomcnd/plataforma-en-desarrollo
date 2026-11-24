@@ -173,8 +173,7 @@ export function AsistenciaDias({ propia }: { propia: boolean }) {
                                     : "text-muted-foreground"
                               }
                             >
-                              {m.hora ??
-                                (actual?.vencida ? t.marcaVencida : t.marcaNoRegistrada)}
+                              {m.hora ?? (actual?.vencida ? t.marcaVencida : t.marcaNoRegistrada)}
                             </span>
                             {!m.hora && actual?.programada && (
                               <span className="ml-1 text-muted-foreground">
