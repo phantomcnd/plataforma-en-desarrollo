@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BarraFiltros } from "@/compartido/componentes/BarraFiltros";
 import { Link } from "@tanstack/react-router";
+import { AvisoCobertura } from "@/compartido/componentes/AvisoCobertura";
 import { useConsulta, useResumen } from "@/compartido/datos/consultas";
 import type { Lista } from "@/compartido/datos/rpc";
 import { CampoSuelto } from "@/compartido/componentes/CampoSuelto";
@@ -74,6 +75,7 @@ export function AsistenciaDias({ propia }: { propia: boolean }) {
   return (
     <div>
       <p className="mb-4 text-muted-foreground">{t.soloAdministrativos}</p>
+      <AvisoCobertura departamento={departamento || undefined} />
       <BarraFiltros>
         <CampoSuelto etiqueta={t.desde} ancho="sm:w-48">
           <Input type="date" value={desde} onChange={(e) => cambiar(setDesde)(e.target.value)} />

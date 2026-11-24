@@ -1,4 +1,5 @@
 import { useConsulta } from "@/compartido/datos/consultas";
+import { AvisoCobertura } from "@/compartido/componentes/AvisoCobertura";
 import { Skeleton } from "@/components/ui/skeleton";
 import { tablero as t } from "@/compartido/textos/tablero";
 import { errorAmigable } from "@/compartido/utilidades/errores";
@@ -56,6 +57,8 @@ export function Tablero({
           n: cifra(q.data.personal_activo),
         })}
       </p>
+
+      <AvisoCobertura departamento={departamento || undefined} />
 
       <SeccionAsistencia datos={q.data.asistencia} porDepartamento={!departamento} />
 

@@ -79,7 +79,7 @@ Abreviaturas: **B** = `01-BACKEND.md` §11, **F** = `02-FRONTEND.md` §11.A, **U
 **★** = valor inicial que el dueño o Talento Humano debe confirmar. Se puede cambiar después en Catálogos, sin tocar código.
 
 **Saldo y vacaciones**
-- **B1★:** días por año = 30; máximo acumulable = 60; alerta de planificación = 15 días antes; «cerca del máximo» = a 10 días o menos; holgura de turno = 2 h.
+- **B1★:** días por año = 30; máximo acumulable = 60; alerta de planificación = 15 días antes; «cerca del máximo» = a 10 días o menos. (No hay margen de horas en los timbres: decisión del dueño, 23/11/2026.)
 - **F14 / reserva:** **disponible = saldo − días de solicitudes pendientes o aprobadas por el jefe**. El descuento definitivo se hace al aprobar. Si se rechaza o se anula, lo reservado se libera. «Le quedarán M» usa el disponible.
 - **B6:** las solicitudes aprobadas, o que empiezan, antes de la fecha de corte del ajuste inicial **no descuentan**: ya están en el saldo real.
 - **U4:** un ajuste de saldo es **días a sumar o restar** (+/−), con motivo. Para devolver solo una parte al anular, se hace un ajuste.

@@ -22,7 +22,7 @@ Supabase (PostgreSQL 15+). Fuentes: `REGLAS-NEGOCIO.md` v2, `GUIA-DISENO.md`, `A
 | `tipos_permiso` | ambito (`personal`/`institucional`) · nombre · descripcion · unidad (`horas`/`dias`) · maximo numeric null · requiere_respaldo · descuenta_vacaciones · activo · único(ambito,nombre) · **CHECK (ambito='personal' OR NOT descuenta_vacaciones)** |
 | `feriados` | fecha único · nombre · activo |
 | `horarios` | nombre único · clase (`semanal`/`rotativo`) · tolerancia_min · activo · requiere_revision. Semanal: dias_semana int[] (1=lun…7), hora_entrada, hora_salida, almuerzo_min. Rotativo: horas_turno, horas_descanso, hora_inicio, fecha_inicio_ciclo. CHECK de completitud por clase (salvo `requiere_revision`) |
-| `parametros` | clave PK · valor numeric. Claves: `dias_vacaciones_anio`, `maximo_acumulable_dias`, `horas_por_dia` (8), `dias_alerta_planificacion`, `margen_alerta_maximo_dias`, `holgura_turno_horas` (las demás nacen NULL: [POR DEFINIR] 1) |
+| `parametros` | clave PK · valor numeric. Claves: `dias_vacaciones_anio`, `maximo_acumulable_dias`, `horas_por_dia` (8), `dias_alerta_planificacion`, `margen_alerta_maximo_dias` (las demás nacen NULL: [POR DEFINIR] 1). `holgura_turno_horas` ya no se usa: no hay margen de horas (23/11/2026) |
 
 **Personas y cuentas**
 
@@ -135,7 +135,7 @@ La propia persona (Jefe incluido) y TH/Admin; el Jefe sobre su equipo ⇒ `SIN_P
 ### 5.2 Asistencia — `privado.asistencia_dia(desde, hasta)` (invoker; 93 días máx. en `asistencia_periodo`, 366 en indicadores)
 Una fila por persona y día laborable programado, desde `max(fecha_ingreso, fecha_reactivacion)` y, si está inactiva, antes de `fecha_baja`. Horario `requiere_revision` ⇒ `horario_incompleto`, sin cálculo. Solo timbres no anulados.
 - **Semanal:** laborable = día de `dias_semana` y no feriado activo. Atraso = primera `entrada` > `hora_entrada + tolerancia`. Salida anticipada = última `salida` < `hora_salida`. Exceso de almuerzo = (`regreso` − `salida_almuerzo`) − `almuerzo_min` si es positivo. Falta = laborable sin ninguna `entrada` y sin cobertura. No trabajados = atraso + salida anticipada + exceso.
-- **Rotativo:** turno `k` inicia en `fecha_inicio_ciclo + hora_inicio + k·(horas_turno+horas_descanso)`, dura `horas_turno` y **pertenece al día en que inicia**. Los timbres se asignan por ventana `[inicio − holgura, fin + holgura)`. Atraso = primera entrada > inicio + tolerancia; salida anticipada = última salida < fin; falta = turno sin entrada ni cobertura. **El feriado no cambia nada.** Sin exceso de almuerzo.
+- **Rotativo:** turno `k` inicia en `fecha_inicio_ciclo + hora_inicio + k·(horas_turno+horas_descanso)`, dura `horas_turno` y **pertenece al día en que inicia**. Los timbres se asignan por la ventana `[inicio, fin)` del turno, sin márgenes. Atraso = primera entrada > inicio + tolerancia; salida anticipada = última salida < fin; falta = turno sin entrada ni cobertura. **El feriado no cambia nada.** Sin exceso de almuerzo.
 - Los minutos de atraso salen de una sola función (`minutos_atraso`) para cambiar el criterio sin tocar el resto ([POR DEFINIR] 2).
 - **Cobertura (justificación automática):** solicitud `aprobada` de vacaciones o permiso cuyo `rango` contiene el intervalo del evento (atraso: [hora programada, llegada]; salida anticipada: [salida real, fin programado]; falta: jornada o turno completo). Con cobertura de falta no hay falta; con cobertura de atraso o salida anticipada el evento existe y queda `justificado`.
 - **Justificación manual:** `justificacion` aprobada de (persona, fecha del evento, tipo) ⇒ `justificado=true`; el evento sigue contando. El exceso de almuerzo no se justifica.
@@ -233,7 +233,7 @@ Nombres «hoy» tomados de AUDITORIA; **M0 los confirma contra `information_sche
 
 ## 11. [POR DEFINIR]
 
-1. Valores iniciales de `dias_vacaciones_anio`, `maximo_acumulable_dias`, `dias_alerta_planificacion`, `margen_alerta_maximo_dias` (qué es «cerca») y `holgura_turno_horas`.
+1. Valores iniciales de `dias_vacaciones_anio`, `maximo_acumulable_dias`, `dias_alerta_planificacion`, `margen_alerta_maximo_dias` (qué es «cerca»).
 2. Atraso: ¿minutos desde la hora de entrada o solo lo que pasa de la tolerancia?
 3. Día con entrada sin salida (o al revés, o dos entradas seguidas): ¿incompleto, salida anticipada o nada? ¿Se valida la secuencia de timbres?
 4. Vigencia: cambiar los días por año ¿recalcula el pasado? Igual con un cambio de horario de una persona (¿horario por fecha?).

@@ -470,6 +470,20 @@
       "when": 1795124304944,
       "tag": "0066_detalle_solicitud_ruta",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1795124305944,
+      "tag": "0067_marcar_segun_la_hora",
+      "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1795124306944,
+      "tag": "0068_cobertura_asistencia",
+      "breakpoints": true
     }
   ]
 }

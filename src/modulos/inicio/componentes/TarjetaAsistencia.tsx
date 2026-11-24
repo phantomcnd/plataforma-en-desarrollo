@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, Check, Clock } from "lucide-react";
+import { AlertTriangle, Check, Clock, X } from "lucide-react";
 import { useConsulta } from "@/compartido/datos/consultas";
 import { Formulario } from "@/compartido/componentes/Formulario";
 import { Button } from "@/components/ui/button";
@@ -13,9 +13,13 @@ type Marca = {
   hora: string | null;
   programada: string | null;
   minutos: number | null;
-  estado: "a_tiempo" | "tarde" | "temprano" | "registrada" | null;
+  estado: "a_tiempo" | "tarde" | "temprano" | "registrada" | "sin_marca" | null;
 };
-type Hoy = { marcas: Marca[]; siguiente: string | null; desde: string | null };
+type Hoy = {
+  marcas: Marca[];
+  siguiente: string | null;
+  desde: string | null;
+};
 
 const t = textos.asistencia.marcar;
 // Las cuatro marcas del día, como en el panel de Latacunga: mañana ingreso; tarde salida e ingreso; final salida.
@@ -82,6 +86,7 @@ export function TarjetaAsistencia() {
           const info = momentos[m.tipo];
           if (!info) return null;
           const mal = m.estado === "tarde" || m.estado === "temprano";
+          const sinMarca = m.estado === "sin_marca";
           return (
             <li key={m.tipo} className="flex items-start gap-3">
               <span
@@ -89,15 +94,19 @@ export function TarjetaAsistencia() {
                 className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border ${
                   mal
                     ? "border-destructive bg-destructive/10 text-destructive"
-                    : m.estado === "a_tiempo"
-                      ? "border-turquoise bg-turquoise/15 text-turquoise"
-                      : m.hora
-                        ? "border-muted-foreground text-muted-foreground"
-                        : "border-border"
+                    : sinMarca
+                      ? "border-destructive/50 text-destructive"
+                      : m.estado === "a_tiempo"
+                        ? "border-turquoise bg-turquoise/15 text-turquoise"
+                        : m.hora
+                          ? "border-muted-foreground text-muted-foreground"
+                          : "border-border"
                 }`}
               >
                 {mal ? (
                   <AlertTriangle className="size-3.5" />
+                ) : sinMarca ? (
+                  <X className="size-3.5" />
                 ) : m.estado === "a_tiempo" ? (
                   <Check className="size-4" />
                 ) : m.hora ? (
@@ -120,14 +129,14 @@ export function TarjetaAsistencia() {
               </span>
               <span
                 className={
-                  mal
+                  mal || sinMarca
                     ? "font-semibold text-destructive"
                     : m.tipo === siguiente
                       ? "font-semibold text-electric"
                       : ""
                 }
               >
-                {m.hora ?? (m.tipo === siguiente ? t.leToca : t.sinHora)}
+                {m.hora ?? (m.tipo === siguiente ? t.leToca : sinMarca ? t.sinMarca : t.sinHora)}
               </span>
             </li>
           );

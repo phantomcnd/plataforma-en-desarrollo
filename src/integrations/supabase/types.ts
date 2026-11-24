@@ -1189,6 +1189,10 @@ export type Database = {
         }
         Returns: Json
       }
+      cobertura_asistencia: {
+        Args: { p_departamento_id?: string }
+        Returns: Json
+      }
       confirmar_importacion_personal: {
         Args: {
           p_archivo?: string

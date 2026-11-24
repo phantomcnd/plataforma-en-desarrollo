@@ -37,6 +37,17 @@ export const asistencia = {
   todosDepartamentos: "Todos los departamentos",
   soloNovedades: "Solo con atraso, salida anticipada o falta",
   soloAdministrativos: "Los atrasos y las faltas se calculan solo para el personal administrativo.",
+  cobertura: {
+    una: "{n} persona administrativa no se evalúa porque no tiene un horario completo, así que no aparece en atrasos ni en faltas.",
+    varias:
+      "{n} personas administrativas no se evalúan porque no tienen un horario completo, así que no aparecen en atrasos ni en faltas.",
+    ir: "Asigne los horarios en «Ajustes del sistema».",
+    sinIngresoUna: "1 persona sin ingreso todavía",
+    sinIngresoVarias: "{n} personas sin ingreso todavía",
+    ahoraUna: "Ahora mismo, 1 persona con la jornada en curso no ha marcado su ingreso:",
+    ahoraVarias: "Ahora mismo, {n} personas con la jornada en curso no han marcado su ingreso:",
+    masNombres: " y {n} más",
+  },
   marcar: {
     titulo: "Asistencia",
     hora: "Hora actual de su equipo",
@@ -64,6 +75,7 @@ export const asistencia = {
     temprano: "{n} min antes de la hora",
     registrada: "Registrada",
     desde: "Disponible desde las {hora}",
+    sinMarca: "Sin marca",
   },
   sinNovedad: "Sin novedad",
   verAsistencia: "Asistencia por día",

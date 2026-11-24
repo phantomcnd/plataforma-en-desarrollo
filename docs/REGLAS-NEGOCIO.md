@@ -115,6 +115,7 @@ Cada horario es de una de dos clases:
 ### Timbres
 
 - **Marcar en el sistema** (decisión del dueño, 21/11/2026; igual que el panel de Latacunga, pero simple): cada persona con ficha, **administrativa u operativa**, marca su propio ingreso y salida desde la tarjeta «Asistencia» de Inicio. Hay cuatro marcas al día: mañana ingreso, tarde salida (almuerzo), tarde ingreso (regreso del almuerzo) y final salida. **El servidor pone la hora y decide cuál toca** (la persona no elige); una sola de cada tipo por día; un segundo clic en menos de 1 minuto se rechaza. **Sin lista de IP y sin foto.** La marca es un timbre normal que Talento Humano puede anular con motivo.
+- **Sin márgenes de ninguna hora** (decisión del dueño, 23/11/2026): las horas de timbre ya están definidas (administrativo: 08:00 · 13:00 · 14:00 · 17:00) y **no existe ningún margen** antes ni después. **Cada marca vale en su tramo del día** (personal administrativo con horario completo, en un día de trabajo): el **ingreso**, hasta la salida al almuerzo (se puede marcar desde el inicio del día, con atraso si pasa de la hora de entrada); la **salida al almuerzo**, desde su hora hasta el regreso; el **regreso**, hasta la salida final; y la **salida final**, desde su hora hasta el fin del día (de noche solo se puede marcar la salida). La marca que no se hizo en su tramo se salta: queda **«Sin marca»** y la tarjeta ofrece la que corresponde a la hora actual (por ejemplo, a las 15:00 sin haber marcado nada, el regreso del almuerzo); nunca se ofrece una marca anterior a una ya registrada. Lo que falte lo regulariza Talento Humano con «Timbre manual» o una justificación. El atraso se calcula con la hora real de la marca contra la programada, por eso una marca tarde **nunca** sale con visto verde. El personal operativo y quien no tiene horario completo marcan sin tramos ni evaluación.
 - Los atrasos, salidas anticipadas, excesos de almuerzo y faltas se calculan **solo** para el personal administrativo (decisión del dueño, 21/11/2026); para el personal operativo los reportes dicen «No aplica», aunque también marque.
 - Cada timbre registra persona, fecha, hora y tipo: **entrada, salida al almuerzo, regreso del almuerzo o salida**.
 - Entran por:
@@ -129,9 +130,8 @@ Cada horario es de una de dos clases:
 - **Marcar en el sistema (decisión del dueño, 23/11/2026):** el ingreso y el regreso del almuerzo se pueden marcar tarde, pero quedan como atraso (en rojo, con los minutos). La salida al almuerzo y la salida no se pueden marcar antes de su hora, salvo que un permiso o vacación aprobada cubra el resto de la jornada.
 - **Exceso de almuerzo:** lo que pasa de la duración del almuerzo o, si el horario dice a qué hora se sale, lo que pasa de la hora de regreso (lo mayor).
 - **Salida anticipada:** la última salida es anterior a la hora de salida.
-- **Exceso de almuerzo:** el almuerzo dura más que lo que permite el horario.
 - **Falta:** día laborable sin ninguna entrada y sin un permiso o una vacación aprobada que lo cubra. **Solo se cuenta cuando la jornada del día ya terminó** (decisión del dueño, 21/11/2026); mientras la jornada sigue, el día no tiene falta.
-- **Ventana de búsqueda de timbres:** se consideran los timbres desde algunas horas antes del inicio hasta algunas horas después del fin de la jornada; esas horas son el parámetro `holgura_turno_horas` de Catálogos (2 si no está configurado).
+- **Qué timbres se leen:** todos los del día de trabajo, sin márgenes (en un horario semanal que pasa de medianoche, hasta el fin de la jornada; en un turno rotativo, desde que empieza hasta que termina). «No marcó la salida» solo sale cuando el día ya pasó, porque la salida se puede marcar hasta el final del día.
 - **Minutos no trabajados** = atraso + salida anticipada + exceso de almuerzo.
 - Un permiso o una vacación **aprobada** que cubre el horario **justifica automáticamente** los atrasos y faltas de ese horario. Para lo demás se usa una Justificación (§7).
 
@@ -150,8 +150,8 @@ Cada horario es de una de dos clases:
 - **Personal administrativo:** se indica fecha de inicio y de fin; el sistema cuenta los días **calendario**, incluidos el primero y el último. Solo días enteros; para fracciones se usa un permiso en horas que descuenta de vacaciones (§4).
 - **Personal operativo** (decisión del dueño, 21/11/2026; igual que Latacunga): toda solicitud se pide con **«Sale (día y hora)» y «Regresa (día y hora)»**. La duración es el **tiempo transcurrido**; por días = horas ÷ 24 (una guardia de 24 h es 1 día). Una solicitud puede cruzar medianoche. Salir justo cuando regresa la anterior no es cruce.
 - **No se puede pedir más días que el saldo.** No existe el anticipo de vacaciones.
-- Los días se descuentan **solo cuando la solicitud queda aprobada** y se devuelven si se anula.
-- **Disponible para pedir** = saldo − días de solicitudes en trámite (Pendiente o Aprobada por jefe). Así dos solicitudes en trámite no pueden pasar del saldo. Lo reservado se libera si se rechaza o se anula.
+- Los días se descuentan **solo cuando la solicitud queda aprobada** y se devuelven si la solicitud queda anulada por la baja de la persona.
+- **Disponible para pedir** = saldo − días de solicitudes en trámite (Pendiente o Aprobada por jefe). Así dos solicitudes en trámite no pueden pasar del saldo. Lo reservado se libera si se rechaza o si la solicitud queda anulada por la baja de la persona.
 - Una vacación aprobada cuyas fechas ya pasaron muestra la etiqueta «Ya gozada» (el estado sigue siendo «Aprobada»).
 - Sigue el flujo de aprobación (§7).
 
@@ -202,21 +202,19 @@ Pendiente ──(Jefe aprueba)──> Aprobada por jefe ──(TH aprueba)──
     │                               │
     └──(Jefe rechaza)──> Rechazada  └──(TH rechaza)──> Rechazada
 
-Pendiente ──(Funcionario anula)──> Anulada
-Aprobada  ──(TH anula, con motivo)──> Anulada
+Pendiente / Aprobada por jefe / Aprobada ──(«Dar de baja» a la persona, por sistema)──> Anulada
 ```
 
-- Solo existen estos **5 estados**: Pendiente, Aprobada por jefe, Aprobada, Rechazada y Anulada. Desaparecen «Cumplido» y «Requiere corrección»: los registros en «Cumplido» pasan a «Aprobada», y lo que hoy sería «Requiere corrección» se rechaza con motivo y la persona crea una solicitud nueva.
+- Solo existen estos **5 estados**: Pendiente, Aprobada por jefe, Aprobada, Rechazada y Anulada (esta última solo por la baja de la persona). Desaparecen «Cumplido» y «Requiere corrección»: los registros en «Cumplido» pasan a «Aprobada», y lo que hoy sería «Requiere corrección» se rechaza con motivo y la persona crea una solicitud nueva.
 - Para rechazar, el **motivo es obligatorio** y la persona lo ve.
-- El funcionario solo anula mientras la solicitud está **Pendiente**.
-- Una solicitud **aprobada** solo la anulan Talento Humano o el Administrador, con motivo, aunque las fechas ya hayan pasado. Se devuelven todos los días; si correspondía devolver solo una parte, se registra un ajuste de saldo con motivo.
+- **Nadie anula a mano** (decisión del dueño, 22/11/2026): la solicitud cumple su ciclo. La que se pidió por error la **rechaza** quien la revisa, con motivo, y la persona crea otra. Si ya estaba aprobada y los días no se tomaron, se devuelven con una **«Corrección» de saldo**, con motivo. Solo «Dar de baja» a una persona anula por sistema lo pendiente y lo que aún no empieza.
 - **Nadie aprueba sus propias solicitudes.** La primera aprobación de una persona de Talento Humano la da su jefe de departamento, y la final la da **otra** cuenta de Talento Humano o el Administrador. Si el único aprobador posible es la propia persona, la solicitud pasa al Administrador. Las solicitudes de un Administrador las aprueba Talento Humano o **otro** Administrador. **Nunca hay autoaprobación:** si no queda ningún aprobador distinto del solicitante, la solicitud se queda en «Pendiente» con la etiqueta «Sin aprobador disponible», visible para Talento Humano y los Administradores.
 - **Solicitud a nombre de otra persona:** solo Talento Humano y el Administrador pueden hacerlo. Queda registrado «Registrado por: …» y sigue el mismo flujo.
 - **Sin cruces:** no se puede crear una solicitud cuyas fechas u horas se crucen con otra **pendiente o aprobada** de la misma persona. El aviso dice con cuál se cruza.
 - **Justificación:** sus datos son fecha (un día), qué justifica (atraso, falta o salida anticipada), motivo obligatorio y adjunto opcional. Al aprobarse, el evento queda **justificado**: sigue contando, pero los indicadores lo muestran como justificado.
 - Cada paso queda registrado: quién, cuándo y qué decidió.
 - **Número de solicitud:** cada solicitud recibe un número consecutivo (SOL-00001…) que aparece en las listas, la bandeja, el detalle, la agenda, los reportes y los avisos de cruce.
-- **Sin edición:** una solicitud no se edita; si hay un error se anula y se crea otra.
+- **Sin edición:** una solicitud no se edita; si hay un error, quien la revisa la rechaza con motivo y la persona crea otra.
 - La **bandeja** muestra a cada aprobador solo lo que le toca decidir. La **campana de avisos** muestra cuántos pendientes tiene.
 
 ### 7.1 Agenda mensual
@@ -229,6 +227,8 @@ Aprobada  ──(TH anula, con motivo)──> Anulada
 Son conteos simples, filtrables por departamento y por rango de fechas:
 - personal activo;
 - atrasos (cantidad y minutos), salidas anticipadas y faltas, separados en **justificados** y **sin justificar**;
+- **quién no ha marcado su ingreso ahora** (en vivo, decisión del dueño, 23/11/2026): personas con la jornada de hoy ya empezada y sin terminar, sin ingreso marcado y sin un permiso o vacación aprobada que la cubra. Es solo informativo: **no cambia la regla de la falta**, que se cuenta cuando la jornada termina (entonces dejan de salir aquí y pasan a «faltas»). Se lee al abrir la pantalla y al volver a la ventana (el sondeo en segundo plano es solo de los avisos);
+- **a quién no se evalúa:** las personas administrativas sin un horario completo no tienen atrasos ni faltas; un aviso dice cuántas son y lleva a «Ajustes del sistema» para asignarles el horario, para que un «0» no engañe;
 - solicitudes pendientes, aprobadas y rechazadas;
 - días de vacaciones: cuentan los días de solicitudes aprobadas que caen **dentro del rango**, y los posteriores a hoy se muestran aparte como «programados».
 

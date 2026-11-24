@@ -4,6 +4,7 @@ import { useResumen, useConsulta } from "@/compartido/datos/consultas";
 import { useAvisos, useGenerarAlertas } from "@/compartido/datos/avisos";
 import type { Fila, Lista } from "@/compartido/datos/rpc";
 import { Pagina } from "@/compartido/componentes/Pagina";
+import { AvisoCobertura } from "@/compartido/componentes/AvisoCobertura";
 import { Estado } from "@/compartido/componentes/Estado";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -133,6 +134,7 @@ export function Inicio() {
         ) : (
           cargando
         )}
+        <AvisoCobertura compacto />
       </Tarjeta>
       <Tarjeta titulo={textos.panel.alertas} icono={Bell} tono="violet">
         {avisos.data ? avisos.data.no_leidos : avisos.error ? "–" : cargando}

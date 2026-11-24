@@ -137,12 +137,6 @@ export const parametros: Record<string, Parametro> = {
     grupo: "asistencia",
     ayuda: "Hasta cuántos días después de un atraso o una falta la persona puede justificarlo.",
   },
-  holgura_turno_horas: {
-    nombre: "Margen de los turnos rotativos",
-    unidad: "horas",
-    grupo: "asistencia",
-    ayuda: "Cuánto antes y después de un turno rotativo se aceptan sus marcas.",
-  },
 };
 export const textosParametros = {
   explicacion:
