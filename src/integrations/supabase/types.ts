@@ -1466,13 +1466,20 @@ export type Database = {
         Returns: string
       }
       reporte_general: {
-        Args: { p_departamento_id?: string; p_desde: string; p_hasta: string }
+        Args: {
+          p_departamento_id?: string | null
+          p_desde: string
+          p_empleado_id?: string | null
+          p_hasta: string
+        }
         Returns: Json
       }
       reporte_indicadores: {
         Args: {
+          p_departamento_id?: string | null
           p_desde: string
           p_desplazamiento?: number
+          p_empleado_id?: string | null
           p_hasta: string
           p_limite?: number
         }
@@ -1480,23 +1487,58 @@ export type Database = {
       }
       reporte_asistencia: {
         Args: {
+          p_departamento_id?: string | null
           p_desde: string
           p_desplazamiento?: number
+          p_empleado_id?: string | null
           p_hasta: string
+          p_justificado?: string | null
           p_limite?: number
+          p_solo_novedades?: boolean
         }
         Returns: Json
       }
       reporte_nomina: {
-        Args: { p_desplazamiento?: number; p_limite?: number }
+        Args: {
+          p_cargo?: string | null
+          p_departamento_id?: string | null
+          p_desplazamiento?: number
+          p_empleado_id?: string | null
+          p_estado?: string | null
+          p_horario_id?: string | null
+          p_ingreso_desde?: string | null
+          p_ingreso_hasta?: string | null
+          p_limite?: number
+          p_regimen_id?: string | null
+          p_tipo_personal?: string | null
+        }
         Returns: Json
       }
       reporte_novedades: {
-        Args: { p_desplazamiento?: number; p_limite?: number }
+        Args: {
+          p_desde?: string | null
+          p_departamento_id?: string | null
+          p_desplazamiento?: number
+          p_empleado_id?: string | null
+          p_estado?: string | null
+          p_hasta?: string | null
+          p_limite?: number
+          p_tipo_novedad_id?: string | null
+        }
         Returns: Json
       }
       reporte_solicitudes: {
-        Args: { p_desplazamiento?: number; p_limite?: number }
+        Args: {
+          p_desde?: string | null
+          p_departamento_id?: string | null
+          p_desplazamiento?: number
+          p_empleado_id?: string | null
+          p_estado?: string | null
+          p_hasta?: string | null
+          p_limite?: number
+          p_tipo?: string | null
+          p_tipo_permiso_id?: string | null
+        }
         Returns: Json
       }
       saldo_vacaciones: { Args: { p_funcionario_id?: string }; Returns: Json }

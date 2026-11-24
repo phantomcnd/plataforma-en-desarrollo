@@ -519,6 +519,13 @@
       "when": 1795124311944,
       "tag": "0073_cedula_solo_diez_digitos",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1795124312944,
+      "tag": "0074_filtros_personalizados_reportes",
+      "breakpoints": true
     }
   ]
 }

@@ -29,7 +29,7 @@ export function SeccionAsistencia({
   porDepartamento,
 }: {
   datos: DatosAsistencia;
-  /** Falso cuando ya se filtró un departamento: comparar uno solo no dice nada. */
+  /** Falso cuando se filtra una persona o un departamento: comparar un solo grupo no aporta. */
   porDepartamento: boolean;
 }) {
   const r = a.resumen;

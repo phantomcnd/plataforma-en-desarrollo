@@ -2,8 +2,9 @@
 // cómo leerlo, para que se entienda sin explicación aparte.
 export const tablero = {
   vistas: { resumen: "Resumen con gráficos", listados: "Listados para descargar" },
-  encabezado: "Del {desde} al {hasta} · {departamento} · {n} personas activas",
+  encabezado: "Del {desde} al {hasta} · {departamento} · {persona} · {n} personas activas",
   todos: "Todos los departamentos",
+  todoPersonal: "Todo el personal",
   vacio: "No hay datos en este periodo.",
   asistencia: {
     titulo: "Asistencia",

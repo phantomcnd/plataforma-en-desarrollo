@@ -31,16 +31,21 @@ export function Tablero({
   hasta,
   departamento,
   nombreDepartamento,
+  empleado,
+  nombreEmpleado,
 }: {
   desde: string;
   hasta: string;
   departamento: string;
   nombreDepartamento?: string | undefined;
+  empleado: string;
+  nombreEmpleado?: string | undefined;
 }) {
   const q = useConsulta<General>("reporte_general", {
     p_desde: desde,
     p_hasta: hasta,
-    ...(departamento ? { p_departamento_id: departamento } : {}),
+    p_departamento_id: departamento || null,
+    p_empleado_id: empleado || null,
   });
   if (q.error) return <p role="alert">{errorAmigable(q.error)}</p>;
   if (!q.data) return <Skeleton className="h-96 w-full" />;
@@ -54,13 +59,14 @@ export function Tablero({
           desde: verFecha(desde),
           hasta: verFecha(hasta),
           departamento: nombreDepartamento ?? t.todos,
+          persona: nombreEmpleado ?? t.todoPersonal,
           n: cifra(q.data.personal_activo),
         })}
       </p>
 
-      <AvisoCobertura departamento={departamento || undefined} />
+      {!empleado && <AvisoCobertura departamento={departamento || undefined} />}
 
-      <SeccionAsistencia datos={q.data.asistencia} porDepartamento={!departamento} />
+      <SeccionAsistencia datos={q.data.asistencia} porDepartamento={!departamento && !empleado} />
 
       <Seccion numero={2} titulo={s.titulo} ayuda={s.ayuda}>
         <Cifras>

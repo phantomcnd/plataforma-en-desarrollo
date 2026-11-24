@@ -1,5 +1,6 @@
 // Rótulos de columnas de asistencia, indicadores y reportes (los usa `etiqueta()` y los encabezados al descargar).
 export const camposReportes = {
+  justificada: "Justificada",
   numero: "Número",
   tipo_permiso: "Tipo de permiso",
   duracion: "Duración",
@@ -29,6 +30,29 @@ export const camposReportes = {
   mes: "Mes",
   ganados: "Días ganados",
   tomados: "Días aprobados",
+} as const;
+export const filtrosReportes = {
+  personal: "Personal",
+  todos: "Todos",
+  ingresoDesde: "Ingreso desde",
+  ingresoHasta: "Ingreso hasta",
+  todosTipos: "Todos los tipos",
+  todosCargos: "Todos los cargos",
+  todosRegimenes: "Todos los regímenes",
+  todosHorarios: "Todos los horarios",
+  tipoPersonal: "Tipo de personal",
+  regimen: "Régimen laboral",
+  horario: "Horario",
+  soloNovedades: "Solo con atraso, salida anticipada, almuerzo excedido, falta o salida sin marcar",
+  justificacion: "Estado de justificación",
+  todasJustificaciones: "Con y sin justificar",
+  justificadas: "Solo justificadas",
+  sinJustificar: "Solo sin justificar",
+  solicitud: "Solicitud",
+  todasSolicitudes: "Todas las solicitudes",
+  todosPermisos: "Todos los permisos",
+  tipoNovedad: "Tipo de novedad",
+  todasNovedades: "Todas las novedades",
 } as const;
 export const asistencia = {
   dias: "Asistencia por día",

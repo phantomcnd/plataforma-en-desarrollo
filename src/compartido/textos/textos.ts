@@ -5,7 +5,7 @@ import { panel, hecho } from "./panel";
 import { acceso } from "./acceso";
 import { catalogos } from "./catalogos";
 import { importacion } from "./importacion";
-import { camposReportes, asistencia } from "./reportes";
+import { camposReportes, filtrosReportes, asistencia } from "./reportes";
 import { historial } from "./historial";
 import { detalle } from "./detalle";
 export const textos = {
@@ -67,7 +67,9 @@ export const textos = {
     pendiente: "Pendiente",
     aprobada_jefe: "Aprobada por jefe",
     aprobada: "Aprobada",
+    aprobado: "Aprobado",
     rechazada: "Rechazada",
+    rechazado: "Rechazado",
     anulada: "Anulada",
     activa: "Activa",
     aceptada: "Activa",
@@ -126,7 +128,8 @@ export const textos = {
     aprobaciones: "Solicitudes que esperan su decisión.",
     novedades: "Las novedades son solo informativas: no cambian atrasos, faltas ni saldos.",
     agenda: "Vacaciones y permisos del mes.",
-    indicadores: "Cifras de asistencia y solicitudes, y listados para descargar.",
+    indicadores:
+      "Filtra por fechas, departamento o persona, y crea listados por estado, tipo, cargo, régimen y horario.",
     ajustes:
       "Departamentos, cargos, horarios, feriados, permisos y vacaciones: lo que el sistema usa para funcionar.",
     flujo:
@@ -271,6 +274,7 @@ export const textos = {
   detalle,
   cuentas,
   importacion,
+  filtrosReportes,
   asistencia,
 } as const;
 export function etiqueta(clave: string): string {
