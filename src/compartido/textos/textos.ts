@@ -7,6 +7,7 @@ import { catalogos } from "./catalogos";
 import { importacion } from "./importacion";
 import { camposReportes, asistencia } from "./reportes";
 import { historial } from "./historial";
+import { detalle } from "./detalle";
 export const textos = {
   historial,
   tandaFinal,
@@ -266,20 +267,7 @@ export const textos = {
     justificar: "Justificar",
     revisar: "Revisar solicitudes",
   },
-  detalle: {
-    linea: "Decisiones de la solicitud",
-    primera: "Primera aprobación",
-    final: "Aprobación final",
-    anulacion: "Anulación",
-    noAutor: "No registrado",
-    enviada: "Su solicitud fue enviada. Quedó pendiente de revisión.",
-    saldo: "Se descontarán días cuando se apruebe.",
-    adjunto: "Abrir respaldo",
-    historial: "Historial",
-    datos: "Datos",
-    documentos: "Documentos",
-    vacaciones: "Vacaciones",
-  },
+  detalle,
   cuentas,
   importacion,
   asistencia,

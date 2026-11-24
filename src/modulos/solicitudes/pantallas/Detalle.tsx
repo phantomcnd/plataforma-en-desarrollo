@@ -14,6 +14,8 @@ import { interpolar } from "@/compartido/utilidades/plantilla";
 import { Estado } from "@/compartido/componentes/Estado";
 import { VisorAdjunto } from "@/compartido/componentes/VisorAdjunto";
 import { presentarSolicitud } from "@/compartido/utilidades/solicitud";
+import { LineaTiempo } from "../componentes/LineaTiempo";
+import { pasosDeLaSolicitud } from "@/compartido/utilidades/pasosSolicitud";
 const esencial = ["numero", "nombres", "tipo", "fecha_desde", "estado"];
 
 export function Detalle({ id }: { id: string }) {
@@ -89,26 +91,7 @@ export function Detalle({ id }: { id: string }) {
             </Button>
           )}
           <h2 className="mt-8 mb-4 text-xl font-bold">{textos.detalle.linea}</h2>
-          <ol className="space-y-4 border-l-2 border-turquoise pl-5">
-            {pasos.map((p, i) => {
-              const f = typeof p === "object" && p !== null && !Array.isArray(p) ? p : {};
-              return (
-                <li key={i}>
-                  <strong>
-                    {f["etapa"] === "primera"
-                      ? textos.detalle.primera
-                      : f["etapa"] === "final"
-                        ? textos.detalle.final
-                        : textos.detalle.anulacion}
-                  </strong>
-                  <p>
-                    {valor(f["nombre"])} · {valor(f["fecha"])}
-                  </p>
-                  <p>{valor(f["motivo"])}</p>
-                </li>
-              );
-            })}
-          </ol>
+          {q.data && <LineaTiempo pasos={pasosDeLaSolicitud(q.data, pasos)} />}
           {/* Solo aprobar o rechazar, y solo a quien le toca decidir (lo dice el servidor). Nadie anula: la solicitud
               cumple su ciclo y cada decisión queda en «Decisiones de la solicitud». */}
           <div className="mt-6 flex flex-wrap gap-3">

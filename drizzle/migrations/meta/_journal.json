@@ -463,6 +463,13 @@
       "when": 1795124303944,
       "tag": "0065_vinculo_cuenta_ficha_claro",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1795124304944,
+      "tag": "0066_detalle_solicitud_ruta",
+      "breakpoints": true
     }
   ]
 }
