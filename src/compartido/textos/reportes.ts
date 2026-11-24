@@ -10,6 +10,7 @@ export const camposReportes = {
   fila: "Fila",
   entrada: "Entrada",
   salida_marcada: "Salida",
+  detalle_marcaciones: "Marcaciones del día",
   minutos_salida_anticipada: "Minutos de salida anticipada",
   exceso_almuerzo: "Minutos de exceso de almuerzo",
   falta: "Falta",
@@ -37,6 +38,19 @@ export const asistencia = {
   todosDepartamentos: "Todos los departamentos",
   soloNovedades: "Solo con atraso, salida anticipada o falta",
   soloAdministrativos: "Los atrasos y las faltas se calculan solo para el personal administrativo.",
+  guiaPropiaTitulo: "Cómo leer su asistencia",
+  guiaCuatroMarcas:
+    "Cada jornada tiene cuatro marcas: entrada, salida al almuerzo, regreso del almuerzo y salida final. Aquí se muestran las cuatro.",
+  guiaMarcaAusente:
+    "«No registrada» significa que no hay un timbre guardado. La tarjeta de Inicio solo permite marcar dentro del horario; después, Talento Humano o el Administrador pueden corregirlo con un timbre manual.",
+  guiaFalta:
+    "Si falta la entrada y ningún permiso o vacación aprobados cubre la jornada, SITAP confirma la falta al terminar el día. Entonces aparece «Justificar falta»; antes todavía no se habilita.",
+  guiaAlmuerzo:
+    "«Almuerzo excedido» compara la salida y el regreso del almuerzo con el horario. Esa novedad no se justifica con «Justificar falta».",
+  marcaNoRegistrada: "No registrada",
+  marcaVencida: "Horario cerrado",
+  marcaVencidaAyuda:
+    "Ya pasó el horario para registrar esta marca desde Inicio. Si falta un timbre, comuníquese con Talento Humano o el Administrador para que lo corrijan.",
   cobertura: {
     una: "{n} persona administrativa no se evalúa porque no tiene un horario completo, así que no aparece en atrasos ni en faltas.",
     varias:
@@ -81,7 +95,7 @@ export const asistencia = {
     temprano: "{n} min antes de la hora",
     registrada: "Registrada",
     desde: "Se habilita a las {hora}",
-    sinMarca: "Sin marca",
+    sinMarca: "No marcada · pasó su horario",
   },
   sinNovedad: "Sin novedad",
   verAsistencia: "Asistencia por día",

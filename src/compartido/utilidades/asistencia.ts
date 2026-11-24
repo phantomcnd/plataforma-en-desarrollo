@@ -22,7 +22,7 @@ export function eventosSinJustificar(f: Fila): EventoJustificable[] {
   return e;
 }
 
-/** Una fila de `asistencia_detalle` lista para mostrar: entrada, salida y qué pasó ese día en palabras. */
+/** Una fila de `asistencia_detalle` lista para mostrar: sus cuatro marcas y qué pasó ese día en palabras. */
 export function presentarDia(f: Fila): Fila {
   const t = textos.asistencia;
   const timbres = (Array.isArray(f["timbres"]) ? f["timbres"] : []).filter(
@@ -34,6 +34,14 @@ export function presentarDia(f: Fila): Fila {
     const x = ultimo ? de[de.length - 1] : de[0];
     return x ? hora.format(new Date(x.momento)) : null;
   };
+  const entrada = marca("entrada", false);
+  const salida = marca("salida", true);
+  const detalleMarcas = [
+    { tipo: "entrada", hora: entrada },
+    { tipo: "salida_almuerzo", hora: marca("salida_almuerzo", false) },
+    { tipo: "regreso_almuerzo", hora: marca("regreso_almuerzo", true) },
+    { tipo: "salida", hora: salida },
+  ];
   const novedades: string[] = [];
   if (f["falta"]) novedades.push(f["justificado_falta"] ? t.faltaJustificada : t.falta);
   if (Number(f["atraso"]) > 0)
@@ -55,8 +63,9 @@ export function presentarDia(f: Fila): Fila {
   return {
     ...f,
     id: `${String(f["empleado_id"])}-${String(f["fecha"])}`,
-    entrada: marca("entrada", false),
-    salida_marcada: marca("salida", true),
+    entrada,
+    salida_marcada: salida,
+    detalle_marcaciones: detalleMarcas,
     novedad: novedades.length ? novedades.join("; ") : t.sinNovedad,
   };
 }

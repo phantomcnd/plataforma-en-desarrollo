@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { FilePenLine } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { SelectNativo } from "@/components/ui/select-nativo";
-import { textos } from "@/compartido/textos/textos";
+import { textos, etiqueta } from "@/compartido/textos/textos";
+import { interpolar } from "@/compartido/utilidades/plantilla";
 import {
   eventosSinJustificar,
   presentarDia,
@@ -28,10 +29,13 @@ const botonDe: Record<EventoJustificable, string> = {
   falta: t.justificarFalta,
   salida_anticipada: t.justificarSalida,
 };
+type MarcaHoy = { tipo: string; programada: string | null; vencida?: boolean };
+type EstadoMarcasHoy = { marcas?: MarcaHoy[] };
+type DetalleMarca = { tipo: string; hora: string | null };
 
 /**
- * «Asistencia por día»: una fila por persona y día con su entrada, su salida y lo que pasó. La calcula
- * el servidor (solo para el personal administrativo). Quien mira lo propio puede justificar desde aquí.
+ * «Asistencia por día»: una fila por persona y día con sus marcas y lo que pasó. La calcula el servidor
+ * (solo para el personal administrativo). Quien mira lo propio puede justificar desde aquí.
  */
 export function AsistenciaDias({ propia }: { propia: boolean }) {
   const [desde, setDesde] = useState(hoy().slice(0, 7) + "-01");
@@ -50,6 +54,12 @@ export function AsistenciaDias({ propia }: { propia: boolean }) {
   );
   const rangoValido =
     Boolean(desde && hasta) && dias(desde, hasta) >= 0 && dias(desde, hasta) <= 366;
+  const fechaHoy = hoy();
+  const estadoHoy = useConsulta<EstadoMarcasHoy>(
+    "marcaciones_hoy",
+    {},
+    propia && rangoValido && desde <= fechaHoy && fechaHoy <= hasta,
+  );
   const q = useConsulta<Lista>(
     "asistencia_detalle",
     {
@@ -75,6 +85,17 @@ export function AsistenciaDias({ propia }: { propia: boolean }) {
   return (
     <div>
       <p className="mb-4 text-muted-foreground">{t.soloAdministrativos}</p>
+      {propia && (
+        <aside className="mb-4 rounded-md border border-border bg-muted/40 p-4">
+          <h2 className="mb-2 font-semibold">{t.guiaPropiaTitulo}</h2>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+            <li>{t.guiaCuatroMarcas}</li>
+            <li>{t.guiaMarcaAusente}</li>
+            <li>{t.guiaFalta}</li>
+            <li>{t.guiaAlmuerzo}</li>
+          </ul>
+        </aside>
+      )}
       <AvisoCobertura departamento={departamento || undefined} />
       <BarraFiltros>
         <CampoSuelto etiqueta={t.desde} ancho="sm:w-48">
@@ -121,10 +142,56 @@ export function AsistenciaDias({ propia }: { propia: boolean }) {
             "fecha",
             ...(propia ? [] : ["nombres"]),
             "horario",
-            "entrada",
-            "salida_marcada",
+            ...(propia ? ["detalle_marcaciones"] : ["entrada", "salida_marcada"]),
             "novedad",
           ]}
+          celda={
+            propia
+              ? (columna, f) => {
+                  if (columna !== "detalle_marcaciones") return undefined;
+                  const marcas = Array.isArray(f["detalle_marcaciones"])
+                    ? (f["detalle_marcaciones"] as DetalleMarca[])
+                    : [];
+                  const esHoy = String(f["fecha"]) === fechaHoy;
+                  const actuales = esHoy ? (estadoHoy.data?.marcas ?? []) : [];
+                  const hayVencida = marcas.some(
+                    (m) => !m.hora && actuales.some((a) => a.tipo === m.tipo && a.vencida),
+                  );
+                  return (
+                    <div className="min-w-52 space-y-1.5 text-sm">
+                      {marcas.map((m) => {
+                        const actual = actuales.find((a) => a.tipo === m.tipo);
+                        return (
+                          <div key={m.tipo}>
+                            <span className="font-medium">{etiqueta(m.tipo)}: </span>
+                            <span
+                              className={
+                                !m.hora && actual?.vencida
+                                  ? "font-semibold text-destructive"
+                                  : m.hora
+                                    ? ""
+                                    : "text-muted-foreground"
+                              }
+                            >
+                              {m.hora ??
+                                (actual?.vencida ? t.marcaVencida : t.marcaNoRegistrada)}
+                            </span>
+                            {!m.hora && actual?.programada && (
+                              <span className="ml-1 text-muted-foreground">
+                                ({interpolar(t.marcar.programada, { hora: actual.programada })})
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
+                      {hayVencida && (
+                        <p className="pt-1 text-sm text-destructive">{t.marcaVencidaAyuda}</p>
+                      )}
+                    </div>
+                  );
+                }
+              : undefined
+          }
           pagina={pagina}
           alPagina={setPagina}
           accion={
