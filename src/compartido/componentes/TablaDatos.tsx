@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
 import { Inbox } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useTiempoAgotado } from "../utilidades/useTiempoAgotado";
+import { ErrorReintento } from "./ErrorReintento";
 import { textos, etiqueta } from "../textos/textos";
 import { errorAmigable } from "../utilidades/errores";
 import { interpolar } from "../utilidades/plantilla";
@@ -24,6 +25,7 @@ export function TablaDatos({
   alQuitarFiltros,
   vacio,
   celda,
+  columnasMovil,
 }: {
   consulta: Consulta;
   columnas: string[];
@@ -35,24 +37,19 @@ export function TablaDatos({
   vacio?: string | undefined;
   /** Dibuja una celda a su manera; si devuelve `undefined`, se usa el valor de siempre. */
   celda?: ((columna: string, fila: Fila) => React.ReactNode) | undefined;
+  /** En pantallas angostas solo se muestran estas columnas; el resto se ve en el detalle. */
+  columnasMovil?: string[] | undefined;
 }) {
-  const [agotado, setAgotado] = useState(false);
-  useEffect(() => {
-    setAgotado(false);
-    const id = setTimeout(() => setAgotado(true), 15000);
-    return () => clearTimeout(id);
-  }, [consulta.isPending]);
-  if (consulta.error || (consulta.isPending && agotado))
+  const { agotado, reiniciar } = useTiempoAgotado(consulta.isPending);
+  if (consulta.error || agotado)
     return (
-      <div
-        role="alert"
-        className="space-y-4 rounded-md border border-border bg-card p-5 shadow-panel"
-      >
-        <p>{consulta.error ? errorAmigable(consulta.error) : textos.errores.ERROR_CONEXION}</p>
-        <Button variant="outline" onClick={() => consulta.refetch()}>
-          {textos.comun.reintentar}
-        </Button>
-      </div>
+      <ErrorReintento
+        mensaje={consulta.error ? errorAmigable(consulta.error) : textos.errores.ERROR_CONEXION}
+        alReintentar={() => {
+          reiniciar();
+          void consulta.refetch();
+        }}
+      />
     );
   if (consulta.isPending)
     return (
@@ -139,7 +136,7 @@ export function TablaDatos({
                   {valor(f["nombres"] ?? f["nombre"] ?? f["correo"] ?? f["tipo"])}
                 </h2>
                 <dl>
-                  {columnas.map((c) => (
+                  {(columnasMovil ?? columnas).map((c) => (
                     <div key={c} className="mt-2">
                       <dt className="text-muted-foreground">{etiqueta(c)}</dt>
                       <dd className="break-words">

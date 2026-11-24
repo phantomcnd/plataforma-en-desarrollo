@@ -11,6 +11,8 @@ import {
 } from "@/compartido/datos/plantillas";
 import { ErrorPlantilla } from "@/compartido/utilidades/archivoTabular";
 import { errorAmigable } from "@/compartido/utilidades/errores";
+import { textos } from "@/compartido/textos/textos";
+import { argumentosConfirmar, cabeAlConfirmar, excedeLimite } from "./argumentosImportacion";
 
 export type FilaVista = {
   fila: number;
@@ -25,6 +27,8 @@ export type Vista = {
   existentes?: number;
   con_error: number;
   filas: FilaVista[];
+  /** Huella de lo que se muestra (la trae la carga de personal): al guardar se manda para comprobar que nada cambió. */
+  huella?: string;
 };
 export type Resultado = { aplicadas: number; omitidas: number };
 
@@ -75,6 +79,15 @@ export function useImportacion(tipo: TipoPlantilla) {
     setVista(undefined);
     try {
       const leidas = await leerPlantilla(file, tipo);
+      // Se avisa ahora: si no, la revisión pasaría y el guardado fallaría con un error genérico.
+      if (
+        !cabeAlConfirmar(
+          tipo,
+          leidas.map((f) => f.valores),
+          file.name,
+        )
+      )
+        throw new ErrorPlantilla(textos.importacion.demasiadoGrande);
       const revisada = await revisar(leidas);
       setArchivo(file.name);
       setFilas(leidas);
@@ -88,17 +101,30 @@ export function useImportacion(tipo: TipoPlantilla) {
 
   const guardar = async (sobrescribir: boolean) => {
     setError("");
+    const args = argumentosConfirmar(
+      tipo,
+      filas.map((f) => f.valores),
+      archivo,
+      sobrescribir,
+      vista?.huella,
+    );
+    // El mismo objeto que se va a enviar: si no cabe, se dice aquí y no con un error genérico del servidor.
+    if (excedeLimite(args)) return setError(textos.importacion.demasiadoGrande);
     try {
-      const r = (await confirmar.mutateAsync({
-        p_filas: filas.map((f) => f.valores),
-        p_archivo: archivo,
-        ...(tipo === "personal" ? { p_sobrescribir_existentes: sobrescribir } : {}),
-      })) as Resultado;
+      const r = (await confirmar.mutateAsync(args)) as Resultado;
       setResultado(r);
       setVista(undefined);
       setFilas([]);
     } catch (e) {
       reportar(e);
+      // Algo cambió desde la revisión: no se guardó nada. Se vuelve a revisar para mostrar lo que hay ahora.
+      if (e instanceof ErrorServidor && e.codigo === "VISTA_OBSOLETA") {
+        try {
+          setVista(await revisar(filas));
+        } catch (otro) {
+          reportar(otro);
+        }
+      }
     }
   };
 

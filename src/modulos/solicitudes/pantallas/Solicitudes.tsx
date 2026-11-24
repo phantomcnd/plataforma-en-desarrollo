@@ -10,10 +10,15 @@ import { TablaDatos } from "@/compartido/componentes/TablaDatos";
 import { Formulario } from "@/compartido/componentes/Formulario";
 import { Button } from "@/components/ui/button";
 import { Building2, CalendarRange, Check, Eye, FileText, X } from "lucide-react";
-import { textos } from "@/compartido/textos/textos";
+import { textos, etiqueta } from "@/compartido/textos/textos";
+import { Estado } from "@/compartido/componentes/Estado";
 import { interpolar } from "@/compartido/utilidades/plantilla";
 import { valor } from "@/compartido/utilidades/valor";
-import { presentarSolicitud } from "@/compartido/utilidades/solicitud";
+import {
+  mensajeAprobacion,
+  consecuenciaAprobar,
+  presentarSolicitud,
+} from "@/compartido/utilidades/solicitud";
 import { POR_PAGINA } from "@/compartido/datos/rpc";
 import { esGestion, rolesDe } from "@/compartido/utilidades/permisos";
 
@@ -158,7 +163,10 @@ export function Solicitudes({
                 <input
                   type="checkbox"
                   checked={suplencia}
-                  onChange={(e) => setSuplencia(e.target.checked)}
+                  onChange={(e) => {
+                    setSuplencia(e.target.checked);
+                    setPagina(1);
+                  }}
                 />
                 {textos.tandaFinal.incluirPrimera}
               </label>
@@ -178,6 +186,16 @@ export function Solicitudes({
           "estado",
           "enviada_el",
         ]}
+        columnasMovil={["numero", "tipo", "fecha_desde", "estado"]}
+        celda={(c, f) =>
+          // La solicitud sin jefe va directo a Talento Humano: se dice para que no parezca un salto sin causa.
+          c === "estado" && f["sin_jefe"] === true ? (
+            <span className="grid gap-1">
+              <Estado valor={String(f[c])} label={valor(f[c])} />
+              <span className="text-muted-foreground">{etiqueta("sin_jefe")}</span>
+            </span>
+          ) : undefined
+        }
         pagina={pagina}
         alPagina={setPagina}
         vacio={bandeja ? textos.comun.bandejaVacia : undefined}
@@ -223,17 +241,28 @@ export function Solicitudes({
           nombre="aprobar_solicitud"
           etiquetaEnviar={textos.tandaFinal.siAprobar}
           resumen={
-            <p>
-              {nombre} · {valor(decision.fila["tipo"])} · {valor(decision.fila["fecha_desde"])} –{" "}
-              {valor(decision.fila["fecha_hasta"])}
-            </p>
+            <div className="grid gap-2">
+              {consecuenciaAprobar(decision.fila) && (
+                <p className="font-semibold">{consecuenciaAprobar(decision.fila)}</p>
+              )}
+              <p>
+                {nombre} · {valor(decision.fila["tipo"])} · {valor(decision.fila["fecha_desde"])} –{" "}
+                {valor(decision.fila["fecha_hasta"])}
+                {decision.fila["duracion"] ? ` · ${valor(decision.fila["duracion"])}` : ""}
+              </p>
+              {decision.fila["sin_jefe"] === true && (
+                <p className="text-muted-foreground">{textos.detalle.sinJefeAviso}</p>
+              )}
+              <Link
+                to="/solicitud/$id"
+                params={{ id: String(decision.fila["id"]) }}
+                className="font-medium text-primary underline underline-offset-2"
+              >
+                {textos.tandaFinal.verDetalleCompleto}
+              </Link>
+            </div>
           }
-          exito={interpolar(
-            decision.fila["estado"] === "aprobada_jefe"
-              ? textos.hecho.aprobadaFinal
-              : textos.hecho.aprobadaPrimera,
-            { nombre },
-          )}
+          exito={(_, respuesta) => mensajeAprobacion(respuesta, nombre)}
           convertir={() => ({ p_solicitud_id: decision.fila["id"] })}
           alCerrar={() => setDecision(undefined)}
         />

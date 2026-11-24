@@ -39,6 +39,8 @@ export const errores = {
   CORREO_DUPLICADO:
     "Ese correo ya está registrado para otra persona. Revise que esté bien escrito o escriba otro.",
   DATO_INVALIDO: "El dato no tiene el formato esperado. Revise cómo está escrito.",
+  VISTA_OBSOLETA:
+    "Los datos cambiaron mientras revisaba el archivo, por eso no se guardó nada. Revise la nueva vista previa y confirme otra vez.",
   PLANTILLA_INVALIDA:
     "Este archivo no es la plantilla. Descargue la plantilla, llénela sin cambiar sus columnas y vuelva a subirla.",
   ACCESO_NO_CREADO:

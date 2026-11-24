@@ -48,7 +48,7 @@ export function CalendarioMes({ mes, filas }: { mes: string; filas: Fila[] }) {
             </p>
             <ul className="mt-1 grid max-h-44 gap-1 overflow-y-auto">
               {delDia.map((f) => (
-                <li key={String(f["id"])} className="rounded bg-muted/60 px-2 py-1 text-sm">
+                <li key={String(f["id"])} className="rounded bg-muted/60 px-2 py-1 text-base">
                   <Link
                     to="/solicitud/$id"
                     params={{ id: String(f["id"]) }}

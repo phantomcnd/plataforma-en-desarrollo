@@ -22,17 +22,21 @@ export const tandaFinal = {
   maximo_acumulable:
     "A {nombre} le faltan {n} días para el máximo acumulable ({max}). Al llegar, el saldo deja de crecer.",
   sin_jefe:
-    "El departamento {nombre} quedó sin jefe. Sus solicitudes irán directo a Talento Humano.",
+    "El departamento {nombre} quedó sin jefe. Sus solicitudes irán directo a la aprobación final (Talento Humano o Administrador).",
   permisoInstitucional: "Pedir permiso institucional",
   sinAprobador: "Sin aprobador disponible",
   aprobarPregunta: "¿Aprobar esta solicitud?",
+  aprobarPrimera:
+    "Con su aprobación pasará a la aprobación final, que da Talento Humano o el Administrador.",
+  aprobarFinal: "Con su aprobación quedará Aprobada.",
+  verDetalleCompleto: "Ver el detalle completo (motivo, destino y respaldo)",
   siAprobar: "Sí, aprobar",
   rechazarSolicitud: "Rechazar solicitud",
   accionRegistrada: "Listo. Su decisión quedó registrada.",
   cerrar: "Cerrar",
   ayudaEstado: {
     pendiente: "Esperando que la revisen.",
-    aprobada_jefe: "Falta la aprobación final de Talento Humano.",
+    aprobada_jefe: "Falta la aprobación final de Talento Humano o del Administrador.",
     aprobada: "Ya está aprobada.",
     rechazada: "No fue aprobada. Revise el motivo y, si lo necesita, cree una solicitud nueva.",
     anulada: "La solicitud fue anulada.",

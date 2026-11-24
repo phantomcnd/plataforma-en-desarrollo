@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { LIMITE_PETICION } from "./limites";
 import type { Database } from "@/integrations/supabase/types";
 type Nombre = keyof Database["public"]["Functions"];
 const permitidas = [
@@ -31,7 +32,7 @@ const entrada = z
     args: z.record(z.string(), z.unknown()),
   })
   .strict()
-  .refine((d) => JSON.stringify(d.args).length <= 4_000_000);
+  .refine((d) => JSON.stringify(d.args).length <= LIMITE_PETICION);
 export const ejecutarAccion = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(

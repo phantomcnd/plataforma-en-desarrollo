@@ -9,11 +9,18 @@ import { Formulario } from "@/compartido/componentes/Formulario";
 import { Button } from "@/components/ui/button";
 import { CalendarRange, Check, X } from "lucide-react";
 import { textos, etiqueta } from "@/compartido/textos/textos";
-import { errorAmigable } from "@/compartido/utilidades/errores";
 import { interpolar } from "@/compartido/utilidades/plantilla";
+import { errorAmigable } from "@/compartido/utilidades/errores";
 import { Estado } from "@/compartido/componentes/Estado";
 import { VisorAdjunto } from "@/compartido/componentes/VisorAdjunto";
-import { presentarSolicitud } from "@/compartido/utilidades/solicitud";
+import {
+  mensajeAprobacion,
+  consecuenciaAprobar,
+  presentarSolicitud,
+} from "@/compartido/utilidades/solicitud";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ErrorReintento } from "@/compartido/componentes/ErrorReintento";
+import { useTiempoAgotado } from "@/compartido/utilidades/useTiempoAgotado";
 import { LineaTiempo } from "../componentes/LineaTiempo";
 import { pasosDeLaSolicitud } from "@/compartido/utilidades/pasosSolicitud";
 const esencial = ["numero", "nombres", "tipo", "fecha_desde", "estado"];
@@ -24,7 +31,15 @@ export function Detalle({ id }: { id: string }) {
   const [accion, setAccion] = useState("");
   const acciones = Array.isArray(q.data?.["acciones"]) ? q.data["acciones"].map(String) : [];
   const pasos = Array.isArray(q.data?.["pasos"]) ? q.data["pasos"] : [];
+  const { agotado, reiniciar } = useTiempoAgotado(q.isPending);
   const estado = String(q.data?.["estado"]);
+  // La primera aprobación la dio quien cubría al jefe (lo dice el servidor en cada paso): el estado no debe decir «por jefe».
+  const primeraSuplente =
+    estado === "aprobada_jefe" &&
+    pasos.some((p) => {
+      const f = (typeof p === "object" && p !== null ? p : {}) as Fila;
+      return f["etapa"] === "primera" && f["como_suplente"] === true;
+    });
   const datos = q.data && presentarSolicitud(q.data);
   const ayuda =
     estado in textos.tandaFinal.ayudaEstado
@@ -46,6 +61,9 @@ export function Detalle({ id }: { id: string }) {
       )}
     </>
   );
+  // Quién sigue si se aprueba: lo dice el servidor (`requiere_primera`), no se adivina por el estado.
+  const aprobarTexto = q.data ? consecuenciaAprobar(q.data) : "";
+  const sinPrimera = estado === "pendiente" && q.data?.["requiere_primera"] === false;
   const adjunto = typeof q.data?.["adjunto_path"] === "string" ? q.data["adjunto_path"] : "";
   return (
     <Pagina
@@ -60,8 +78,20 @@ export function Detalle({ id }: { id: string }) {
       // cumple su ciclo y cada decisión queda en «Decisiones de la solicitud».
       accion={botones}
     >
-      {q.error ? (
-        <p role="alert">{errorAmigable(q.error)}</p>
+      {q.error || agotado ? (
+        <ErrorReintento
+          mensaje={q.error ? errorAmigable(q.error) : textos.errores.ERROR_CONEXION}
+          alReintentar={() => {
+            reiniciar();
+            void q.refetch();
+          }}
+        />
+      ) : q.isPending ? (
+        <div role="status" aria-busy="true" className="grid gap-4 lg:grid-cols-[2fr_1fr]">
+          <span className="sr-only">{textos.panel.cargandoLista}</span>
+          <Skeleton className="h-64 w-full" />
+          <Skeleton className="h-64 w-full" />
+        </div>
       ) : (
         // Dos paneles lado a lado (como la ficha): los datos y la ruta de la solicitud. Los botones están arriba,
         // junto a «Volver», para que todo se vea sin bajar la pantalla.
@@ -92,7 +122,14 @@ export function Detalle({ id }: { id: string }) {
                     <dt className="text-muted-foreground">{etiqueta(k)}</dt>
                     <dd className="font-semibold break-words">
                       {k === "estado" ? (
-                        <Estado valor={String(datos?.[k])} label={valor(datos?.[k])} />
+                        <Estado
+                          valor={String(datos?.[k])}
+                          label={
+                            primeraSuplente
+                              ? textos.detalle.estadoPrimeraSuplente
+                              : valor(datos?.[k])
+                          }
+                        />
                       ) : (
                         valor(datos?.[k])
                       )}
@@ -117,9 +154,19 @@ export function Detalle({ id }: { id: string }) {
           <section className="min-w-0 rounded-lg border border-border bg-card p-5 shadow-panel">
             <h2 className="mb-4 text-lg font-bold">{textos.detalle.linea}</h2>
             {q.data && <LineaTiempo pasos={pasosDeLaSolicitud(q.data, pasos)} />}
-            {(ayuda || q.data?.["sin_aprobador"] === true) && (
+            {(ayuda || sinPrimera || primeraSuplente || q.data?.["sin_aprobador"] === true) && (
               <div className="mt-4 space-y-2 border-t border-border pt-4">
+                {sinPrimera && (
+                  <p className="font-semibold">
+                    {q.data?.["sin_jefe"] === true
+                      ? textos.detalle.sinJefeAviso
+                      : textos.detalle.sinPrimeraAviso}
+                  </p>
+                )}
                 {ayuda && <p className="text-muted-foreground">{ayuda}</p>}
+                {primeraSuplente && (
+                  <p className="text-muted-foreground">{textos.detalle.primeraSuplenteAyuda}</p>
+                )}
                 {q.data?.["sin_aprobador"] === true && (
                   <p role="status" className="font-semibold">
                     {textos.tandaFinal.sinAprobador}
@@ -143,15 +190,19 @@ export function Detalle({ id }: { id: string }) {
           etiquetaEnviar={
             accion === "aprobar" ? textos.tandaFinal.siAprobar : textos.tandaFinal.rechazarSolicitud
           }
-          exito={interpolar(
+          exito={(_, respuesta) =>
             accion === "aprobar"
-              ? estado === "aprobada_jefe"
-                ? textos.hecho.aprobadaFinal
-                : textos.hecho.aprobadaPrimera
-              : textos.hecho.rechazada,
-            { nombre: valor(q.data?.["nombres"]) },
-          )}
-          resumen={accion === "aprobar" ? <p>{textos.tandaFinal.aprobarPregunta}</p> : undefined}
+              ? mensajeAprobacion(respuesta, valor(q.data?.["nombres"]))
+              : interpolar(textos.hecho.rechazada, { nombre: valor(q.data?.["nombres"]) })
+          }
+          resumen={
+            accion === "aprobar" ? (
+              <div className="grid gap-1">
+                <p>{textos.tandaFinal.aprobarPregunta}</p>
+                {aprobarTexto && <p className="text-muted-foreground">{aprobarTexto}</p>}
+              </div>
+            ) : undefined
+          }
           alCerrar={() => setAccion("")}
         />
       )}

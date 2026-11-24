@@ -34,6 +34,11 @@ export function Planificacion() {
           valor: String(f["id"]),
           titulo: String(f["nombres"]),
         })) ?? [],
+        {
+          cargando: personas.isPending,
+          fallo: personas.isError,
+          reintentar: () => void personas.refetch(),
+        },
       ),
     );
   return (

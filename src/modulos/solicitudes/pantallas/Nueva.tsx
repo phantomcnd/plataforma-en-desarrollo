@@ -58,6 +58,11 @@ export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<s
           valor: String(f["id"]),
           titulo: String(f["nombres"]),
         })) ?? [],
+        {
+          cargando: personas.isPending,
+          fallo: personas.isError,
+          reintentar: () => void personas.refetch(),
+        },
       ),
     );
   if (tipo !== "vacaciones" && !justificacion)
@@ -70,6 +75,9 @@ export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<s
               f["ambito"] === (tipo === "permiso_institucional" ? "institucional" : "personal"),
           )
           .map((f) => ({ valor: String(f["id"]), titulo: String(f["nombre"]) })) ?? [],
+      cargando: tipos.isPending,
+      fallo: tipos.isError,
+      reintentar: () => void tipos.refetch(),
     });
   campos.push({
     clave: "fecha_desde",

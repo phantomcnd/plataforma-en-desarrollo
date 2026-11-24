@@ -28,6 +28,7 @@ export const textos = {
     menu: "Menú",
     enviar: "Enviar solicitud",
     enviando: "Enviando…",
+    guardando: "Guardando… No cierre esta ventana.",
     ver: "Ver",
     motivo: "Motivo",
     opcional: "(opcional)",
@@ -279,6 +280,7 @@ export function etiqueta(clave: string): string {
     textos.estados,
     textos.roles,
     textos.catalogos,
+    textos.etiquetas,
   ];
   return grupos.map((g) => g[clave]).find(Boolean) ?? textos.comun.noRegistrado;
 }

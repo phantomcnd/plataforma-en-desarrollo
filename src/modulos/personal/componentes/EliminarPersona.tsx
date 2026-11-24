@@ -22,7 +22,9 @@ export function EliminarPersona({ ficha, alCerrar }: { ficha: Fila; alCerrar: ()
     if (r.error) throw new ErrorServidor(r.error, r.detalles);
     const claves = [...(invalidaciones["guardar_funcionario"] ?? []), "listar_cuentas"];
     await Promise.all(claves.map((k) => qc.invalidateQueries({ queryKey: [k] })));
-    toast.success(interpolar(textos.hecho.eliminada, { nombre }));
+    // Si la ficha se borró pero la cuenta de acceso no, no se anuncia un éxito completo.
+    if (r.cuentaQuedo) toast.warning(interpolar(textos.hecho.eliminadaCuentaQuedo, { nombre }));
+    else toast.success(interpolar(textos.hecho.eliminada, { nombre }));
     await navegar({ to: "/personal" });
     return r;
   };

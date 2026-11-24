@@ -19,7 +19,7 @@ describe("pasosDeLaSolicitud", () => {
   it("aprobada por el jefe: lo hecho en verde y la final pendiente", () => {
     const p = pasosDeLaSolicitud({ estado: "aprobada_jefe", requiere_primera: true }, [primera]);
     expect(p.map((x) => x.estado)).toEqual(["hecho", "pendiente"]);
-    expect(p[1]?.quien).toBe("Talento Humano");
+    expect(p[1]?.quien).toBe("Talento Humano o Administrador");
   });
 
   it("sin observación no escribe «No registrado»", () => {

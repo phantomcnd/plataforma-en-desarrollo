@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type MutableRefObject } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogHeader } from "@/components/ui/dialog";
@@ -8,7 +8,13 @@ import { validacion } from "../textos/validacion";
 import type { NombreRpc } from "../datos/rpc";
 import { errorAmigable } from "../utilidades/errores";
 import { filtrar, validarCampos } from "../utilidades/validacion";
-import { subirAdjunto, type BucketAdjunto } from "../datos/adjuntos";
+import {
+  adjuntoReutilizable,
+  descartarSubido,
+  subirAdjunto,
+  type AdjuntoSubido,
+  type BucketAdjunto,
+} from "../datos/adjuntos";
 import { ErrorServidor } from "../datos/rpc";
 import { CampoFormulario, type Campo } from "./CampoFormulario";
 export type { Campo } from "./CampoFormulario";
@@ -39,7 +45,7 @@ export function Formulario({
   resumen?: React.ReactNode;
   adjuntos?: { bucket: BucketAdjunto; empleado: string | undefined };
   etiquetaEnviar?: string | undefined;
-  exito?: string | ((valores: Record<string, string>) => string) | undefined;
+  exito?: string | ((valores: Record<string, string>, resultado: unknown) => string) | undefined;
   /** Otra forma de guardar (por ejemplo, una función de servidor). Por defecto llama a `nombre`. */
   ejecutar?: ((datos: Record<string, unknown>) => Promise<unknown>) | undefined;
   /** Envío desactivado; el motivo lo muestra `resumen` (una sola vez, no junto a los botones). */
@@ -56,6 +62,10 @@ export function Formulario({
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [archivo, setArchivo] = useState<File>();
   const [subiendo, setSubiendo] = useState(false);
+  // El respaldo ya subido que todavía no se guardó con nada. Si el guardado falla, al reintentar se usa el mismo (solo si sigue
+  // siendo el mismo archivo, de la misma persona y en el mismo lugar). Si se cambia, se cierra o se abandona, se descarta.
+  const subido = useRef<AdjuntoSubido | undefined>(undefined);
+  const guardado = useRef(false);
   const formulario = useRef<HTMLFormElement>(null);
   const accion = useAccion(nombre);
   const avisar = useRef(alCambiar);
@@ -66,6 +76,22 @@ export function Formulario({
     const t = setTimeout(() => avisar.current?.(ultimos.current), 300);
     return () => clearTimeout(t);
   }, [escritos]);
+  const empleadoActual = valores["empleado_id"] || adjuntos?.empleado || "";
+  useEffect(() => {
+    // Cambió la persona: el respaldo subido para la anterior ya no sirve.
+    if (subido.current && subido.current.empleado !== empleadoActual) descartarDe(subido);
+  }, [empleadoActual]);
+  useEffect(
+    () => () => {
+      // Se cerró el formulario sin guardar: no se deja un respaldo huérfano.
+      if (!guardado.current) descartarDe(subido);
+    },
+    [],
+  );
+  const elegirArchivo = (nuevo: File | undefined) => {
+    if (subido.current && subido.current.archivo !== nuevo) descartarDe(subido);
+    setArchivo(nuevo);
+  };
   const cambiar = (clave: string, valor: string) => {
     setValores((p) => filtrar(campos, { ...p, [clave]: valor }));
     setErrores((p) => (p[clave] ? { ...p, [clave]: "" } : p));
@@ -97,11 +123,25 @@ export function Formulario({
       if (archivo && adjuntos) {
         const empleado = declarados["empleado_id"] || adjuntos.empleado;
         if (!empleado) throw new ErrorServidor("SIN_FICHA");
-        declarados["adjunto_path"] = await subirAdjunto(adjuntos.bucket, empleado, archivo);
+        let actual = subido.current;
+        if (!adjuntoReutilizable(actual, adjuntos.bucket, empleado, archivo)) {
+          descartarDe(subido);
+          actual = {
+            bucket: adjuntos.bucket,
+            empleado,
+            archivo,
+            ruta: await subirAdjunto(adjuntos.bucket, empleado, archivo),
+          };
+          subido.current = actual;
+        }
+        declarados["adjunto_path"] = actual.ruta;
       }
       const datos = convertir(declarados);
       const resultado = await (ejecutar ? ejecutar(datos) : accion.mutateAsync(datos));
-      if (exito) toast.success(typeof exito === "function" ? exito(declarados) : exito);
+      // Ya quedó guardado con su respaldo: ese archivo ahora pertenece a la solicitud y no se toca.
+      guardado.current = true;
+      subido.current = undefined;
+      if (exito) toast.success(typeof exito === "function" ? exito(declarados, resultado) : exito);
       if (alGuardar) alGuardar(resultado);
       else alCerrar();
     } catch (err) {
@@ -153,7 +193,7 @@ export function Formulario({
                       valor={valores[c.clave] ?? ""}
                       error={errores[c.clave] ?? ""}
                       alCambiar={(v) => cambiar(c.clave, v)}
-                      alArchivo={setArchivo}
+                      alArchivo={elegirArchivo}
                     />
                   ))}
                 </div>
@@ -167,7 +207,12 @@ export function Formulario({
             )}
           </div>
           <div className="flex flex-col-reverse gap-3 border-t border-border bg-muted/40 px-6 py-3 sm:flex-row sm:items-center sm:justify-end">
-            <Button type="button" variant="outline" onClick={alCerrar}>
+            {ocupado && (
+              <p role="status" className="text-muted-foreground sm:mr-auto">
+                {textos.comun.guardando}
+              </p>
+            )}
+            <Button type="button" variant="outline" disabled={ocupado} onClick={alCerrar}>
               {textos.comun.volver}
             </Button>
             <Button disabled={ocupado || Boolean(bloqueado)}>
@@ -180,6 +225,12 @@ export function Formulario({
   );
 }
 
+/** Pide descartar el respaldo subido que quedó sin usar y lo olvida. */
+function descartarDe(ref: MutableRefObject<AdjuntoSubido | undefined>) {
+  const s = ref.current;
+  ref.current = undefined;
+  if (s) void descartarSubido(s);
+}
 const ANCHOS: Record<number, string> = { 1: "max-w-lg", 2: "max-w-2xl", 3: "max-w-4xl" };
 type Grupo = { titulo: string | undefined; campos: Campo[] };
 /** Junta los campos seguidos que comparten subtítulo; cada grupo se acomoda por su cuenta. */

@@ -9,8 +9,16 @@ import { textos } from "../textos/textos";
 export function camposPersona(
   propioId: string | undefined,
   opciones: { valor: string; titulo: string }[],
+  /** Cómo va la carga de la lista de personas: así el campo avisa si todavía carga o si falló (y deja reintentar). */
+  lista?: { cargando: boolean; fallo: boolean; reintentar: () => void },
 ): Campo[] {
-  const persona: Campo = { clave: "empleado_id", opciones };
+  const persona: Campo = {
+    clave: "empleado_id",
+    opciones,
+    ...(lista
+      ? { cargando: lista.cargando, fallo: lista.fallo, reintentar: lista.reintentar }
+      : {}),
+  };
   if (!propioId) return [persona];
   return [
     { clave: "otra_persona", tipo: "casilla", opcional: true },

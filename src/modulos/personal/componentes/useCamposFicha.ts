@@ -16,7 +16,9 @@ const lista = (q: ReturnType<typeof useCatalogo>, porNombre = false) => ({
         valor: String(f[porNombre ? "nombre" : "id"]),
         titulo: String(f["nombre"]),
       })) ?? [],
-  cargando: q.data === undefined,
+  cargando: q.isPending,
+  fallo: q.isError,
+  reintentar: () => void q.refetch(),
 });
 /**
  * Campos de la ficha de una persona (los usan «Nueva persona» y «Editar ficha»).

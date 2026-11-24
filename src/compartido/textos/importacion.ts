@@ -23,6 +23,8 @@ export const importacion = {
   archivoElegido: "Archivo: {nombre} ({n} filas)",
   sinFilas: "El archivo no tiene filas para cargar. Llene la hoja «Datos» de la plantilla.",
   sinHoja: "El archivo no tiene la hoja «Datos» de la plantilla.",
+  demasiadoGrande:
+    "El archivo tiene demasiada información para guardarla de una sola vez. Divídalo en dos o más archivos y cárguelos uno por uno.",
   faltanColumnas: "Faltan estas columnas de la plantilla: {lista}.",
   sobranColumnas: "Sobran estas columnas que no son de la plantilla: {lista}.",
   ordenColumnas: "Las columnas no están en el orden de la plantilla.",

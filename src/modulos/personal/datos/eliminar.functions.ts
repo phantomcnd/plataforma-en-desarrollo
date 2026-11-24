@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { limpiarCuentas } from "./limpiarCuentas";
 /**
  * Elimina a una persona creada por error (solo el Administrador, y solo si no tiene cuenta usada ni movimientos:
  * lo decide la base en `eliminar_funcionario`). Después borra las cuentas de acceso que nunca se usaron.
@@ -22,16 +23,7 @@ export const eliminarPersona = createServerFn({ method: "POST" })
     if (!correos.size) return { error: null, cuentaQuedo: false };
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const lista = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-      if (lista.error) throw lista.error;
-      let quedo = false;
-      for (const u of lista.data.users) {
-        if (!u.email || !correos.has(u.email.toLowerCase())) continue;
-        // Solo se borran cuentas que nunca ingresaron: una cuenta usada no se toca.
-        if (u.last_sign_in_at) quedo = true;
-        else await supabaseAdmin.auth.admin.deleteUser(u.id);
-      }
-      return { error: null, cuentaQuedo: quedo };
+      return { error: null, cuentaQuedo: await limpiarCuentas(supabaseAdmin.auth.admin, correos) };
     } catch (e) {
       console.error("[eliminarPersona]", e instanceof Error ? e.message : e);
       return { error: null, cuentaQuedo: true };

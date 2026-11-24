@@ -86,13 +86,18 @@ export const panel = {
   tomados: "Días aprobados",
   accionesRapidas: "¿Qué desea hacer?",
   filtroTipo: "Todos los tipos",
+  mesAnterior: "Mes anterior",
+  mesSiguiente: "Mes siguiente",
+  agendaVacia: "No hay solicitudes en este mes.",
   novedadesAnio: "Novedades de su equipo este año.",
   dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
 } as const;
 
 export const hecho = {
   aprobadaFinal: "Aprobó la solicitud de {nombre}. Quedó Aprobada.",
-  aprobadaPrimera: "Aprobó la solicitud de {nombre}. Ahora la revisa Talento Humano.",
+  aprobadaPrimera:
+    "Aprobó la solicitud de {nombre}. Falta la aprobación final de Talento Humano o del Administrador.",
+  aprobadaSinEstado: "Se registró su aprobación de la solicitud de {nombre}.",
   rechazada: "Rechazó la solicitud de {nombre}.",
   baja: "{nombre} fue dada de baja. Sus solicitudes pendientes quedaron anuladas.",
   reactivada: "{nombre} fue reactivada.",
@@ -103,6 +108,8 @@ export const hecho = {
   personaConAcceso:
     "Se guardó la ficha de {nombre}. Ya puede ingresar con su correo y su documento como contraseña.",
   eliminada: "Se eliminó a {nombre}.",
+  eliminadaCuentaQuedo:
+    "Se eliminó la ficha de {nombre}, pero su cuenta de acceso no se pudo eliminar. Avise al administrador del sistema para completar la limpieza.",
   solicitudEnviada: "Su solicitud {numero} fue enviada. Quedó pendiente de revisión.",
   fichaSinAcceso:
     "Se guardó la ficha de {nombre}, pero no el acceso. {motivo} Para reintentarlo, abra su ficha, presione «Editar ficha» y guarde de nuevo.",

@@ -1,7 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
 import { ErrorServidor } from "./rpc";
-import { url_adjunto } from "./adjuntos.functions";
-export type BucketAdjunto = "adjuntos-solicitudes" | "adjuntos-novedades";
+import { descartar_adjunto, url_adjunto } from "./adjuntos.functions";
+export { adjuntoReutilizable, type AdjuntoSubido, type BucketAdjunto } from "./adjuntoSubido";
+import type { AdjuntoSubido, BucketAdjunto } from "./adjuntoSubido";
 export function validarAdjunto(archivo: File): string {
   const extension = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png" }[
     archivo.type
@@ -23,4 +24,13 @@ export async function urlAdjunto(bucket: BucketAdjunto, path: string) {
   const r = await url_adjunto({ data: { bucket, path } });
   if (r.error || !r.url) throw new ErrorServidor("SIN_PERMISO");
   return import.meta.env["VITE_SUPABASE_URL"] + r.url;
+}
+
+/** Pide al servidor que quite un respaldo subido que quedó sin usar. No molesta a quien guarda: si falla, no pasa nada. */
+export async function descartarSubido(subido: AdjuntoSubido): Promise<void> {
+  try {
+    await descartar_adjunto({ data: { bucket: subido.bucket, path: subido.ruta } });
+  } catch {
+    /* Queda sin referencia; no afecta a la solicitud. */
+  }
 }

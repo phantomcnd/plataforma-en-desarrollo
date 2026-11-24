@@ -21,7 +21,8 @@ export const flujo = {
   buscar: "Buscar persona",
   buscarAyuda: "Escriba parte del nombre o del código.",
   jefe: "Jefe",
-  sinJefe: "Sin jefe: las solicitudes van directo a Talento Humano.",
+  sinJefe:
+    "Sin jefe: las solicitudes van directo a la aprobación final (Talento Humano o Administrador).",
   soltarJefe: "Pulse «Elegir jefe» para nombrar uno.",
   noPuedeJefe: "Esta persona no puede ser jefe",
   elegirJefe: "Elegir jefe",

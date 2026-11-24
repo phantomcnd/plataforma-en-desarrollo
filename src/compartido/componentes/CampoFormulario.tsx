@@ -3,6 +3,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { SelectNativo } from "@/components/ui/select-nativo";
 import { textos, etiqueta } from "../textos/textos";
 import { validacion } from "../textos/validacion";
+import { Button } from "@/components/ui/button";
 export type Campo = {
   clave: string;
   /** Rótulo propio del campo; si no hay, se usa el de su clave en el archivo de textos. */
@@ -32,6 +33,9 @@ export type Campo = {
   ayuda?: string;
   /** `false` = la lista ya cargó: si viene vacía se avisa que falta agregarla en «Ajustes del sistema». */
   cargando?: boolean;
+  /** La lista no se pudo cargar (no es lo mismo que «todavía no hay opciones»); `reintentar` la pide de nuevo. */
+  fallo?: boolean;
+  reintentar?: () => void;
   /** Solo con `dinamico`: valor que el campo debe tener ahora, aunque se haya escrito otro. */
   valorFijo?: string;
 };
@@ -50,10 +54,19 @@ export function CampoFormulario({ campo: c, valor, error, alCambiar, alArchivo }
     c.opcional && !base.includes(textos.comun.opcional) ? `${base} ${textos.comun.opcional}` : base;
   const idError = `error-${c.clave}`;
   const idAyuda = `ayuda-${c.clave}`;
+  const idAviso = `aviso-${c.clave}`;
+  const sinOpciones = !!c.opciones && c.opciones.length === 0 && c.cargando === false && !c.fallo;
   const comunes = {
     "aria-invalid": error ? (true as const) : undefined,
+    // El control queda unido a su error, su ayuda y el aviso de lista vacía o que no cargó.
     "aria-describedby":
-      [error ? idError : "", c.ayuda ? idAyuda : ""].join(" ").trim() || undefined,
+      [
+        error ? idError : "",
+        c.ayuda && !error ? idAyuda : "",
+        c.fallo || sinOpciones ? idAviso : "",
+      ]
+        .join(" ")
+        .trim() || undefined,
     "aria-required": c.opcional ? undefined : (true as const),
   };
   if (c.tipo === "casilla") {
@@ -102,63 +115,86 @@ export function CampoFormulario({ campo: c, valor, error, alCambiar, alArchivo }
       </fieldset>
     );
   }
-  const sinOpciones = !!c.opciones && c.opciones.length === 0 && c.cargando === false;
   return (
-    <label className={`grid content-start gap-1 text-base ${esAncho(c) ? "col-span-full" : ""}`}>
-      <span className="font-medium">{nombre}</span>
-      {c.tipo === "file" ? (
-        <Input
-          type="file"
-          accept="application/pdf,image/jpeg,image/png"
-          onChange={(e) => alArchivo(e.target.files?.[0])}
-          {...comunes}
-        />
-      ) : c.opciones ? (
-        <SelectNativo
-          value={valor}
-          disabled={c.soloLectura}
-          onChange={(e) => alCambiar(e.target.value)}
-          {...comunes}
-        >
-          <option value="">
-            {c.opcional ? textos.comun.ninguno : validacion.elegirPlaceholder}
-          </option>
-          {c.opciones.map((o) => (
-            <option key={o.valor} value={o.valor}>
-              {o.titulo}
+    <div className={`grid content-start gap-1 text-base ${esAncho(c) ? "col-span-full" : ""}`}>
+      {/* La etiqueta envuelve solo el control: los avisos y el botón «Reintentar» van fuera, así no forman parte de su nombre. */}
+      <label className="grid content-start gap-1">
+        <span className="font-medium">{nombre}</span>
+        {c.tipo === "file" ? (
+          <Input
+            type="file"
+            accept="application/pdf,image/jpeg,image/png"
+            onChange={(e) => alArchivo(e.target.files?.[0])}
+            {...comunes}
+          />
+        ) : c.opciones ? (
+          <SelectNativo
+            value={valor}
+            disabled={c.soloLectura}
+            onChange={(e) => alCambiar(e.target.value)}
+            {...comunes}
+          >
+            <option value="">
+              {c.opcional ? textos.comun.ninguno : validacion.elegirPlaceholder}
             </option>
-          ))}
-        </SelectNativo>
-      ) : c.tipo === "area" ? (
-        <Textarea rows={2} value={valor} onChange={(e) => alCambiar(e.target.value)} {...comunes} />
-      ) : (
-        <Input
-          type={c.tipo ?? "text"}
-          placeholder={c.placeholder}
-          maxLength={c.maxLength}
-          inputMode={c.inputMode ?? (c.tipo === "number" ? "decimal" : undefined)}
-          value={valor}
-          readOnly={c.soloLectura}
-          {...(c.tipo === "number" ? { ...(c.negativo ? {} : { min: 0 }), step: "any" } : {})}
-          {...(c.minimo ? { min: c.minimo } : {})}
-          {...(c.maximo ? { max: c.maximo } : {})}
-          onChange={(e) => alCambiar(e.target.value)}
-          {...comunes}
-        />
-      )}
+            {c.opciones.map((o) => (
+              <option key={o.valor} value={o.valor}>
+                {o.titulo}
+              </option>
+            ))}
+          </SelectNativo>
+        ) : c.tipo === "area" ? (
+          <Textarea
+            rows={2}
+            value={valor}
+            onChange={(e) => alCambiar(e.target.value)}
+            {...comunes}
+          />
+        ) : (
+          <Input
+            type={c.tipo ?? "text"}
+            placeholder={c.placeholder}
+            maxLength={c.maxLength}
+            inputMode={c.inputMode ?? (c.tipo === "number" ? "decimal" : undefined)}
+            value={valor}
+            readOnly={c.soloLectura}
+            {...(c.tipo === "number" ? { ...(c.negativo ? {} : { min: 0 }), step: "any" } : {})}
+            {...(c.minimo ? { min: c.minimo } : {})}
+            {...(c.maximo ? { max: c.maximo } : {})}
+            onChange={(e) => alCambiar(e.target.value)}
+            {...comunes}
+          />
+        )}
+      </label>
       {c.ayuda && !error && (
         <span id={idAyuda} className="text-muted-foreground">
           {c.ayuda}
         </span>
       )}
+      {c.fallo && (
+        <div
+          id={idAviso}
+          role="alert"
+          className="flex flex-wrap items-center gap-2 text-destructive"
+        >
+          <span>{validacion.falloOpciones}</span>
+          {c.reintentar && (
+            <Button type="button" variant="outline" onClick={c.reintentar}>
+              {textos.comun.reintentar}
+            </Button>
+          )}
+        </div>
+      )}
       {sinOpciones && !error && (
-        <span className="text-muted-foreground">{validacion.sinOpciones}</span>
+        <span id={idAviso} className="text-muted-foreground">
+          {validacion.sinOpciones}
+        </span>
       )}
       {error && (
         <span id={idError} role="alert" className="text-destructive">
           {error}
         </span>
       )}
-    </label>
+    </div>
   );
 }

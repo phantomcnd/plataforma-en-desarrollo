@@ -36,7 +36,12 @@ export function pasosDeLaSolicitud(d: Fila, pasos: unknown[]): Paso[] {
       quien: valor(f["nombre"]),
       fecha: texto(f["fecha"]) ? valor(f["fecha"]) : undefined,
       nota: texto(f["motivo"]) || undefined,
-      rotulo: anulada ? textos.detalle.estadoAnulada : undefined,
+      // `como_suplente` lo trae el servidor desde la propuesta 0070; mientras no llegue, no se muestra nada de más.
+      rotulo: anulada
+        ? textos.detalle.estadoAnulada
+        : f["etapa"] === "primera" && f["como_suplente"] === true && !rechazo
+          ? textos.detalle.enLugarDelJefe
+          : undefined,
     };
   });
   // Datos de la 0066: si el servidor aún no los trae, esta parte simplemente no se muestra.

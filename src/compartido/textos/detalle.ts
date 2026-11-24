@@ -5,8 +5,17 @@ export const detalle = {
   final: "Aprobación final",
   anulacion: "Anulación",
   jefeDepartamento: "Jefe del departamento",
-  talentoHumano: "Talento Humano",
+  talentoHumano: "Talento Humano o Administrador",
   pasoEnviada: "Solicitud enviada",
+  enLugarDelJefe: "En lugar del jefe",
+  estadoPrimeraSuplente: "Primera aprobación dada (en lugar del jefe)",
+  primeraSuplenteAyuda:
+    "La primera aprobación la dio quien cubrió al jefe; esa misma persona puede dar también la aprobación final.",
+  sinJefeAviso:
+    "Esta solicitud no lleva primera aprobación: el departamento no tiene jefe asignado. Pasa directo a la aprobación final (Talento Humano o Administrador).",
+  sinPrimeraAviso:
+    "Esta solicitud no lleva primera aprobación: pasa directo a la aprobación final.",
+  noEncontrada: "No encontramos esta solicitud.",
   estadoEnviada: "Envió",
   estadoHecho: "Aprobó",
   estadoRechazado: "Rechazó",
