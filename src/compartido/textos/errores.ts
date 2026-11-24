@@ -8,7 +8,7 @@ export const errores = {
   SALDO_INSUFICIENTE:
     "Está pidiendo más días que los disponibles. Reduzca los días o cambie las fechas.",
   CRUCE_FECHAS:
-    "Las fechas se cruzan con otra solicitud. Cambie las fechas o anule la solicitud en trámite.",
+    "Las fechas se cruzan con otra solicitud. Cambie las fechas o espere a que la otra solicitud sea resuelta.",
   AUTOAPROBACION:
     "No puede aprobar ni rechazar sus propias solicitudes. Otra persona debe revisarla.",
   ESTADO_INVALIDO:
@@ -86,6 +86,14 @@ export const errores = {
   ANTES_DE_HORA: "Todavía no es la hora de esta marca. Podrá registrarla más tarde.",
   FECHA_PASADA:
     "No puede pedir con fechas que ya pasaron. Si necesita justificar un día, use Justificar desde Mi asistencia.",
+  SALDO_YA_NO_ALCANZA:
+    "La persona ya no tiene saldo suficiente para estos días: su saldo cambió después de que la pidió. Rechácela con el motivo para que pida de nuevo.",
+  JUSTIFICACION_FUERA_DE_PLAZO:
+    "Ya pasó el plazo para justificar ese día. Comuníquese con Talento Humano para que la registre.",
+  NADA_QUE_JUSTIFICAR:
+    "Ese día no tiene un atraso, una falta ni una salida anticipada por justificar. Revise la fecha y el motivo elegidos.",
+  JUSTIFICACION_EN_TRAMITE:
+    "Ese día ya tiene una justificación en trámite o aprobada. Espere su resultado.",
   HORARIO_INCOMPLETO:
     "El horario no tiene definidos sus días de trabajo. Talento Humano debe completarlo en «Ajustes del sistema», «Horarios».",
   YA_EXISTE:

@@ -484,6 +484,13 @@
       "when": 1795124306944,
       "tag": "0068_cobertura_asistencia",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1795124307944,
+      "tag": "0069_mensajes_claros_solicitudes",
+      "breakpoints": true
     }
   ]
 }

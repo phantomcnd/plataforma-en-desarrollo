@@ -22,6 +22,18 @@ describe("Grupo 1: detalle de errores", () => {
   });
   it("el detalle incompleto nunca muestra marcadores", () =>
     expect(errorAmigable(new ErrorServidor("CRUCE_FECHAS", "{}"))).not.toContain("{"));
+  it("fuera de plazo para justificar dice cuántos días; sin el dato, el texto general", () => {
+    expect(errorAmigable(new ErrorServidor("JUSTIFICACION_FUERA_DE_PLAZO", '{"n":5}'))).toContain(
+      "hasta 5 días",
+    );
+    expect(errorAmigable(new ErrorServidor("JUSTIFICACION_FUERA_DE_PLAZO", '{"n":null}'))).toBe(
+      textos.errores.JUSTIFICACION_FUERA_DE_PLAZO,
+    );
+  });
+  it("al aprobar sin saldo, el mensaje es para quien aprueba, no para quien pidió", () =>
+    expect(errorAmigable(new ErrorServidor("SALDO_YA_NO_ALCANZA"))).toContain("Rechácela"));
+  it("ningún mensaje manda a anular: nadie anula a mano", () =>
+    expect(Object.values(textos.errores).join(" ")).not.toMatch(/anul(e|ar)\b/i));
   it("un fallo de red indica conexión", () =>
     expect(errorAmigable(new TypeError("Failed to fetch"))).toBe(textos.errores.ERROR_CONEXION));
 });

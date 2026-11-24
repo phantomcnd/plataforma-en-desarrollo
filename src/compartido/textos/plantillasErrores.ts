@@ -2,7 +2,7 @@ export const plantillasErrores: Record<string, string> = {
   SALDO_INSUFICIENTE:
     "Está pidiendo {n} días y tiene {m} disponibles. Pida {m} días o menos, o cambie las fechas.",
   CRUCE_FECHAS:
-    "Las fechas se cruzan con su {tipo} {numero} del {desde} al {hasta}. Cambie las fechas o anule esa solicitud.",
+    "Las fechas se cruzan con su {tipo} {numero} del {desde} al {hasta}. Cambie las fechas o espere a que esa solicitud sea resuelta.",
   ESTADO_INVALIDO:
     "Esta solicitud ya no se puede cambiar: ahora está «{estado}». Actualice la pantalla para ver su estado actual.",
   DOCUMENTO_DUPLICADO:
@@ -20,6 +20,8 @@ export const plantillasErrores: Record<string, string> = {
     "Ya existe un timbre de {tipo} para {nombre} a las {hora}. Revise el registro antes de agregar otro.",
   FECHA_PASADA:
     "No puede pedir {tipo} con fechas que ya pasaron. Si necesita justificar un día, use «Justificar» desde Mi asistencia.",
+  JUSTIFICACION_FUERA_DE_PLAZO:
+    "Ya pasó el plazo para justificar ese día: se puede hasta {n} días después. Comuníquese con Talento Humano para que la registre.",
   ANTES_DE_HORA: "Todavía no es la hora: podrá registrar esta marca desde las {hora}.",
   HORARIO_INCOMPLETO:
     "El horario «{horario}» no tiene definidos sus días de trabajo. Talento Humano debe completarlo en «Ajustes del sistema», «Horarios».",

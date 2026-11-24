@@ -9,6 +9,8 @@ export const invalidaciones: Record<string, string[]> = {
     "asistencia_periodo",
     "asistencia_detalle",
     "eventos_justificables",
+    "indicadores",
+    "reporte_general",
   ],
   aprobar_solicitud: [
     "listar_solicitudes",
@@ -32,6 +34,8 @@ export const invalidaciones: Record<string, string[]> = {
     "agenda_mes",
     "avisos_pendientes",
     "saldo_vacaciones",
+    "indicadores",
+    "reporte_general",
   ],
   registrar_timbre_manual: [
     "marcaciones_hoy",
