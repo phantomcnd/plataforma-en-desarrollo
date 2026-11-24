@@ -28,6 +28,8 @@ export const tandaFinal = {
   aprobarPregunta: "¿Aprobar esta solicitud?",
   aprobarPrimera:
     "Con su aprobación pasará a la aprobación final, que da Talento Humano o el Administrador.",
+  aprobarPrimeraSuplente:
+    "Usted la aprueba en lugar del jefe. La aprobación final la puede dar usted u otra cuenta de Talento Humano o Administrador.",
   aprobarFinal: "Con su aprobación quedará Aprobada.",
   verDetalleCompleto: "Ver el detalle completo (motivo, destino y respaldo)",
   siAprobar: "Sí, aprobar",

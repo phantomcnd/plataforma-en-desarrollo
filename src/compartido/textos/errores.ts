@@ -32,7 +32,7 @@ export const errores = {
   JORNADA_COMPLETA:
     "Hoy ya registró las cuatro marcas. Si falta o sobra alguna, pida a Talento Humano que la corrija.",
   MARCACION_REPETIDA:
-    "Ya registró una marca hace un momento. Espere un minuto antes de marcar de nuevo.",
+    "Se acaba de registrar una marca. Espere un minuto antes de intentar otra para evitar duplicados.",
   TIMBRE_DUPLICADO: "Ya existe este timbre. Revise el dato antes de agregar otro.",
   ULTIMO_ADMINISTRADOR:
     "No se puede quitar el rol al último Administrador. Asigne primero ese rol a otra cuenta.",
@@ -85,7 +85,23 @@ export const errores = {
     "La cuenta de esta persona está desactivada, así que no podría aprobar. Pida al Administrador que la active en «Cuentas y roles».",
   JEFE_ROL_GESTION:
     "Una cuenta de Talento Humano o de Administrador ya da la aprobación final; no puede ser jefe de un departamento.",
-  ANTES_DE_HORA: "Todavía no es la hora de esta marca. Podrá registrarla más tarde.",
+  ANTES_DE_HORA:
+    "Esta marca todavía no está habilitada. Revise la hora indicada en la tarjeta de Asistencia.",
+  DIA_SIN_JORNADA:
+    "Hoy no tiene una jornada programada. No registre una marca desde esta tarjeta; si cree que es un error, avise a Talento Humano.",
+  HORARIO_ALMUERZO_INCOMPLETO:
+    "Su horario no tiene bien definida la hora de almuerzo. No se puede registrar la salida ni el regreso hasta que Talento Humano lo actualice.",
+  HORARIO_SEMANAL_INCOMPLETO:
+    "Su horario semanal está incompleto o pendiente de revisión. Talento Humano debe corregirlo antes de registrar asistencia.",
+  HORARIO_NO_VIGENTE:
+    "Su horario todavía no está vigente. No registre asistencia desde esta tarjeta; consulte la fecha de inicio con Talento Humano.",
+  HORARIO_NOCTURNO_NO_SOPORTADO:
+    "Su horario cruza la medianoche y esta tarjeta aún no puede registrar ese turno con seguridad. Talento Humano debe revisar las marcas del turno.",
+  VALIDACION_ASISTENCIA_NO_DISPONIBLE:
+    "La validación de horario todavía no está activa en el sistema. No registre asistencia desde esta tarjeta; comuníquese con Talento Humano.",
+  HORARIO_ALMUERZO_PENDIENTE:
+    "El horario no define correctamente el almuerzo. Las marcas de salida y regreso pueden quedar pendientes; Talento Humano debe corregir el horario.",
+  ERROR_ASISTENCIA: "No se pudo cargar la asistencia. Revise su conexión y vuelva a intentar.",
   FECHA_PASADA:
     "No puede pedir con fechas que ya pasaron. Si necesita justificar un día, use Justificar desde Mi asistencia.",
   SALDO_YA_NO_ALCANZA:
@@ -101,6 +117,9 @@ export const errores = {
   YA_EXISTE:
     "Ya existe un registro con ese nombre o esa fecha. Revise la lista antes de agregar otro.",
   ERROR_CONEXION: "No se pudo cargar la información. Revise su conexión y presione Reintentar.",
+  /** Solo al guardar: la respuesta no llegó, así que el cambio pudo quedar hecho. No sirve para errores de carga. */
+  ERROR_CONEXION_GUARDADO:
+    "No recibimos confirmación del sistema. Antes de intentarlo de nuevo, revise si el cambio quedó guardado.",
   ERROR_DESCONOCIDO:
     "No pudimos completar esta acción. Intente de nuevo; si sigue igual, avise a Talento Humano.",
 } as const;

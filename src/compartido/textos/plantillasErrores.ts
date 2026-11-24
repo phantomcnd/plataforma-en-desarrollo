@@ -22,7 +22,7 @@ export const plantillasErrores: Record<string, string> = {
     "No puede pedir {tipo} con fechas que ya pasaron. Si necesita justificar un día, use «Justificar» desde Mi asistencia.",
   JUSTIFICACION_FUERA_DE_PLAZO:
     "Ya pasó el plazo para justificar ese día: se puede hasta {n} días después. Comuníquese con Talento Humano para que la registre.",
-  ANTES_DE_HORA: "Todavía no es la hora: podrá registrar esta marca desde las {hora}.",
+  ANTES_DE_HORA: "Esta marca todavía no corresponde. Podrá registrarla desde las {hora}.",
   HORARIO_INCOMPLETO:
     "El horario «{horario}» no tiene definidos sus días de trabajo. Talento Humano debe completarlo en «Ajustes del sistema», «Horarios».",
 };

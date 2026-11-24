@@ -505,6 +505,13 @@
       "when": 1795124309944,
       "tag": "0071_importacion_con_huella",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1795124310944,
+      "tag": "0072_timbres_solo_en_horario",
+      "breakpoints": true
     }
   ]
 }

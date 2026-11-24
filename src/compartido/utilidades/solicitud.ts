@@ -21,13 +21,19 @@ export const bloqueada = (v: Fila | undefined): boolean =>
  * Qué se avisa después de aprobar: lo dice el estado que devolvió el servidor, no el que tenía antes la solicitud
  * (una solicitud «Pendiente» sin primera aprobación queda «Aprobada» de una vez).
  */
-export function mensajeAprobacion(respuesta: unknown, nombre: string): string {
+export function mensajeAprobacion(
+  respuesta: unknown,
+  nombre: string,
+  enLugarDelJefe = false,
+): string {
   const estado = (respuesta as { estado?: unknown } | null)?.estado;
   const mensaje =
     estado === "aprobada"
       ? textos.hecho.aprobadaFinal
       : estado === "aprobada_jefe"
-        ? textos.hecho.aprobadaPrimera
+        ? enLugarDelJefe
+          ? textos.hecho.aprobadaPrimeraSuplente
+          : textos.hecho.aprobadaPrimera
         : textos.hecho.aprobadaSinEstado;
   return interpolar(mensaje, { nombre });
 }
@@ -36,11 +42,13 @@ export function mensajeAprobacion(respuesta: unknown, nombre: string): string {
  * Lo que pasará si se aprueba: si la solicitud espera su primera aprobación pasará a la aprobación final; si no, quedará
  * Aprobada. Lo dice el servidor (`requiere_primera`); si aún no lo manda, no se promete nada.
  */
-export function consecuenciaAprobar(f: Fila): string {
+export function consecuenciaAprobar(f: Fila, enLugarDelJefe = false): string {
   if (typeof f["requiere_primera"] !== "boolean") return "";
-  return f["estado"] === "pendiente" && f["requiere_primera"]
-    ? textos.tandaFinal.aprobarPrimera
-    : textos.tandaFinal.aprobarFinal;
+  if (f["estado"] === "pendiente" && f["requiere_primera"])
+    return enLugarDelJefe
+      ? textos.tandaFinal.aprobarPrimeraSuplente
+      : textos.tandaFinal.aprobarPrimera;
+  return textos.tandaFinal.aprobarFinal;
 }
 
 /** «3,08» en lugar de «3.0833». */

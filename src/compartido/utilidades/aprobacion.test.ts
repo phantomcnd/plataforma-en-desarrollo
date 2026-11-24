@@ -21,6 +21,20 @@ describe("mensaje al aprobar (según lo que responde el servidor)", () => {
       expect(m).toContain("Ana Paz");
     }
   });
+  it("si Talento Humano o el Administrador dio la primera, se dice que fue en lugar del jefe y que puede dar también la final", () => {
+    const m = mensajeAprobacion({ estado: "aprobada_jefe" }, "Ana Paz", true);
+    expect(m).toContain("en lugar del jefe");
+    expect(m).toContain("usted u otra cuenta");
+    expect(mensajeAprobacion({ estado: "aprobada" }, "Ana Paz", true)).toContain("Quedó Aprobada");
+  });
+  it("antes de aprobar, quien cubre al jefe sabe que podrá dar también la final", () => {
+    const f = { estado: "pendiente", requiere_primera: true };
+    expect(consecuenciaAprobar(f, true)).toContain("en lugar del jefe");
+    expect(consecuenciaAprobar(f)).not.toContain("en lugar del jefe");
+    expect(consecuenciaAprobar({ estado: "aprobada_jefe", requiere_primera: false }, true)).toBe(
+      "Con su aprobación quedará Aprobada.",
+    );
+  });
   it("la etapa final la nombra con Talento Humano o el Administrador", () => {
     expect(mensajeAprobacion({ estado: "aprobada_jefe" }, "Ana Paz")).toContain("Administrador");
   });

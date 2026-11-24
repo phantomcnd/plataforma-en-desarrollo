@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useConsulta, useResumen } from "@/compartido/datos/consultas";
-import { listaSolicitudes } from "@/compartido/utilidades/permisos";
+import { esGestion, listaSolicitudes } from "@/compartido/utilidades/permisos";
 import type { Fila } from "@/compartido/datos/rpc";
 import { Pagina } from "@/compartido/componentes/Pagina";
 import { valor } from "@/compartido/utilidades/valor";
@@ -62,7 +62,9 @@ export function Detalle({ id }: { id: string }) {
     </>
   );
   // Quién sigue si se aprueba: lo dice el servidor (`requiere_primera`), no se adivina por el estado.
-  const aprobarTexto = q.data ? consecuenciaAprobar(q.data) : "";
+  // Talento Humano o Administrador que da la primera aprobación la da en lugar del jefe.
+  const enLugarDelJefe = esGestion(resumen.data?.rol);
+  const aprobarTexto = q.data ? consecuenciaAprobar(q.data, enLugarDelJefe) : "";
   const sinPrimera = estado === "pendiente" && q.data?.["requiere_primera"] === false;
   const adjunto = typeof q.data?.["adjunto_path"] === "string" ? q.data["adjunto_path"] : "";
   return (
@@ -192,7 +194,7 @@ export function Detalle({ id }: { id: string }) {
           }
           exito={(_, respuesta) =>
             accion === "aprobar"
-              ? mensajeAprobacion(respuesta, valor(q.data?.["nombres"]))
+              ? mensajeAprobacion(respuesta, valor(q.data?.["nombres"]), enLugarDelJefe)
               : interpolar(textos.hecho.rechazada, { nombre: valor(q.data?.["nombres"]) })
           }
           resumen={

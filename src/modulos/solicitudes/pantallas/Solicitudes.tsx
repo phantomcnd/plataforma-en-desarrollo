@@ -242,8 +242,8 @@ export function Solicitudes({
           etiquetaEnviar={textos.tandaFinal.siAprobar}
           resumen={
             <div className="grid gap-2">
-              {consecuenciaAprobar(decision.fila) && (
-                <p className="font-semibold">{consecuenciaAprobar(decision.fila)}</p>
+              {consecuenciaAprobar(decision.fila, esTH) && (
+                <p className="font-semibold">{consecuenciaAprobar(decision.fila, esTH)}</p>
               )}
               <p>
                 {nombre} · {valor(decision.fila["tipo"])} · {valor(decision.fila["fecha_desde"])} –{" "}
@@ -262,7 +262,7 @@ export function Solicitudes({
               </Link>
             </div>
           }
-          exito={(_, respuesta) => mensajeAprobacion(respuesta, nombre)}
+          exito={(_, respuesta) => mensajeAprobacion(respuesta, nombre, esTH)}
           convertir={() => ({ p_solicitud_id: decision.fila["id"] })}
           alCerrar={() => setDecision(undefined)}
         />

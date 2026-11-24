@@ -26,6 +26,7 @@ export function Formulario({
   inicial = {},
   alCerrar,
   alGuardar,
+  alError,
   alCambiar,
   resumen,
   adjuntos,
@@ -41,6 +42,8 @@ export function Formulario({
   inicial?: Record<string, string>;
   alCerrar: () => void;
   alGuardar?: ((resultado: unknown) => void) | undefined;
+  /** Permite consultar el estado del servidor si la respuesta del guardado no llegó. */
+  alError?: ((error: unknown) => void | Promise<void>) | undefined;
   alCambiar?: ((valores: Record<string, string>) => void) | undefined;
   resumen?: React.ReactNode;
   adjuntos?: { bucket: BucketAdjunto; empleado: string | undefined };
@@ -145,7 +148,11 @@ export function Formulario({
       if (alGuardar) alGuardar(resultado);
       else alCerrar();
     } catch (err) {
-      const mensaje = errorAmigable(err);
+      // Si la respuesta no llegó, el cambio pudo quedar hecho: se avisa distinto que en una pantalla de carga.
+      const sinRespuesta =
+        err instanceof TypeError ||
+        (err instanceof ErrorServidor && err.codigo === "ERROR_CONEXION");
+      const mensaje = sinRespuesta ? textos.errores.ERROR_CONEXION_GUARDADO : errorAmigable(err);
       setError(mensaje);
       if (err instanceof ErrorServidor) {
         try {
@@ -154,6 +161,11 @@ export function Formulario({
         } catch {
           /* Solo detalle estructurado. */
         }
+      }
+      try {
+        await alError?.(err);
+      } catch {
+        /* El error de verificación no reemplaza el mensaje del guardado. */
       }
     } finally {
       setSubiendo(false);

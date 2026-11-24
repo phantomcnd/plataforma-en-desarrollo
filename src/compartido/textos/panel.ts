@@ -97,6 +97,8 @@ export const hecho = {
   aprobadaFinal: "Aprobó la solicitud de {nombre}. Quedó Aprobada.",
   aprobadaPrimera:
     "Aprobó la solicitud de {nombre}. Falta la aprobación final de Talento Humano o del Administrador.",
+  aprobadaPrimeraSuplente:
+    "Aprobó la solicitud de {nombre} en lugar del jefe. La aprobación final puede darla usted u otra cuenta de Talento Humano o Administrador.",
   aprobadaSinEstado: "Se registró su aprobación de la solicitud de {nombre}.",
   rechazada: "Rechazó la solicitud de {nombre}.",
   baja: "{nombre} fue dada de baja. Sus solicitudes pendientes quedaron anuladas.",
