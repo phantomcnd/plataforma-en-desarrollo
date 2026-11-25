@@ -5,7 +5,6 @@ import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ingresar, recuperar, definir } from "@/compartido/datos/rpc";
-import { lovable } from "@/integrations/lovable/index";
 import { textos } from "@/compartido/textos/textos";
 type Modo = "ingreso" | "recuperar" | "definir";
 const titulos: Record<Modo, string> = {
@@ -53,13 +52,6 @@ export function Ingreso({ modo = "ingreso" }: { modo?: Modo }) {
       setBusy(false);
     }
   };
-  const google = async () => {
-    const r = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
-    });
-    if (r.error) setError(textos.acceso.googleFallo);
-    else if (!r.redirected) await navegar({ to: "/panel" });
-  };
   return (
     <main className="grid min-h-screen bg-background md:grid-cols-2">
       <div className="hidden flex-col justify-between bg-hero p-10 text-primary-foreground md:flex">
@@ -77,11 +69,18 @@ export function Ingreso({ modo = "ingreso" }: { modo?: Modo }) {
       </div>
       <div className="flex items-center justify-center p-6">
         <div className="w-full max-w-sm rounded-lg border border-border bg-card p-6 shadow-panel">
-          <div className="mb-6 flex items-center gap-3">
+          <div className="mb-2 flex items-center gap-3">
             <Flame aria-hidden="true" className="size-7 text-primary" />
             <p className="text-3xl font-extrabold text-primary">{textos.marca}</p>
           </div>
-
+          <div className="mb-6 text-sm text-muted-foreground">
+            <p className="font-medium">{textos.acceso.creadoPor}</p>
+            <ul>
+              {textos.acceso.autores.map((autor) => (
+                <li key={autor}>{autor}</li>
+              ))}
+            </ul>
+          </div>
           <h1 className="text-2xl font-bold">{titulos[modo]}</h1>
           {modo === "ingreso" && (
             <p className="my-4 text-muted-foreground">{textos.acceso.aviso}</p>
@@ -138,14 +137,6 @@ export function Ingreso({ modo = "ingreso" }: { modo?: Modo }) {
             </Button>
             {modo === "ingreso" && (
               <>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="min-h-11 w-full text-base"
-                  onClick={() => google()}
-                >
-                  {textos.acceso.google}
-                </Button>
                 <Button variant="link" asChild>
                   <Link to="/recuperar">{textos.acceso.recuperar}</Link>
                 </Button>

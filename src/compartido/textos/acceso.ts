@@ -5,7 +5,12 @@ export const acceso = {
   contrasena: "Contraseña",
   mostrarContrasena: "Mostrar contraseña",
   ocultarContrasena: "Ocultar contraseña",
-  google: "Ingresar con Google",
+  creadoPor: "Creado por:",
+  autores: [
+    "Sánchez Villacis Sandy Tatiana",
+    "Montesdeoca Navas Carlos",
+    "Robayo Peñaherrera Cecilia Nataly",
+  ],
   recuperar: "¿Olvidó su contraseña?",
   recuperacion: "Recuperar contraseña",
   definir: "Cree su contraseña",
@@ -22,5 +27,4 @@ export const acceso = {
   claveIgual: "La contraseña nueva debe ser distinta de la anterior.",
   claveNoGuardada:
     "No se pudo guardar la contraseña. Pida un enlace nuevo con «¿Olvidó su contraseña?» e intente de nuevo.",
-  googleFallo: "No pudimos ingresar con Google. Intente de nuevo o use su correo y contraseña.",
 } as const;
