@@ -1,4 +1,4 @@
-import { Flame } from "lucide-react";
+import { Eye, EyeOff, Flame } from "lucide-react";
 import { isAuthWeakPasswordError, type AuthError } from "@supabase/supabase-js";
 import { useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
@@ -26,6 +26,7 @@ function motivoClave(error: AuthError): string {
 export function Ingreso({ modo = "ingreso" }: { modo?: Modo }) {
   const [correo, setCorreo] = useState("");
   const [pass, setPass] = useState("");
+  const [verPass, setVerPass] = useState(false);
   const navegar = useNavigate();
   const vencida = useSearch({ strict: false })["vencida"] === "1";
   const [error, setError] = useState(vencida ? textos.errores.SESION_VENCIDA : "");
@@ -102,15 +103,28 @@ export function Ingreso({ modo = "ingreso" }: { modo?: Modo }) {
             {modo !== "recuperar" && (
               <label className="grid gap-1.5 text-base font-medium">
                 {textos.acceso.contrasena}
-                <Input
-                  className="min-h-11 text-base"
-                  type="password"
-                  autoComplete={modo === "ingreso" ? "current-password" : "new-password"}
-                  required
-                  minLength={modo === "ingreso" ? undefined : 8}
-                  value={pass}
-                  onChange={(e) => setPass(e.target.value)}
-                />
+                <span className="relative">
+                  <Input
+                    className="min-h-11 pr-12 text-base"
+                    type={verPass ? "text" : "password"}
+                    autoComplete={modo === "ingreso" ? "current-password" : "new-password"}
+                    required
+                    minLength={modo === "ingreso" ? undefined : 8}
+                    value={pass}
+                    onChange={(e) => setPass(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground hover:text-foreground"
+                    aria-label={
+                      verPass ? textos.acceso.ocultarContrasena : textos.acceso.mostrarContrasena
+                    }
+                    aria-pressed={verPass}
+                    onClick={() => setVerPass((v) => !v)}
+                  >
+                    {verPass ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                  </button>
+                </span>
               </label>
             )}
             {error && (

@@ -3,6 +3,8 @@ export const acceso = {
   titulo: "Ingresar",
   aviso: "Ingrese con su correo y contraseña. Si no tiene cuenta, pídala a Talento Humano.",
   contrasena: "Contraseña",
+  mostrarContrasena: "Mostrar contraseña",
+  ocultarContrasena: "Ocultar contraseña",
   google: "Ingresar con Google",
   recuperar: "¿Olvidó su contraseña?",
   recuperacion: "Recuperar contraseña",
