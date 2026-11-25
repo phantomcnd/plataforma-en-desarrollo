@@ -68,6 +68,35 @@ export type Database = {
           },
         ]
       }
+      aprobador_solicitudes_jefes: {
+        Row: {
+          actualizado_en: string
+          actualizado_por: string | null
+          empleado_id: string | null
+          id: string
+        }
+        Insert: {
+          actualizado_en?: string
+          actualizado_por?: string | null
+          empleado_id?: string | null
+          id?: string
+        }
+        Update: {
+          actualizado_en?: string
+          actualizado_por?: string | null
+          empleado_id?: string | null
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aprobador_solicitudes_jefes_empleado_id_fkey"
+            columns: ["empleado_id"]
+            isOneToOne: false
+            referencedRelation: "empleados"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       asistencias: {
         Row: {
           almuerzo_retorno: string | null
@@ -177,34 +206,23 @@ export type Database = {
           },
         ]
       }
-      aprobador_solicitudes_jefes: {
+      cargos: {
         Row: {
-          actualizado_en: string
-          actualizado_por: string | null
-          empleado_id: string | null
+          activo: boolean
           id: string
+          nombre: string
         }
         Insert: {
-          actualizado_en?: string
-          actualizado_por?: string | null
-          empleado_id?: string | null
+          activo?: boolean
           id?: string
+          nombre: string
         }
         Update: {
-          actualizado_en?: string
-          actualizado_por?: string | null
-          empleado_id?: string | null
+          activo?: boolean
           id?: string
+          nombre?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "aprobador_solicitudes_jefes_empleado_id_fkey"
-            columns: ["empleado_id"]
-            isOneToOne: false
-            referencedRelation: "empleados"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       departamentos: {
         Row: {
@@ -867,6 +885,7 @@ export type Database = {
           minutos: number
           motivo: string | null
           motivo_resolucion: string | null
+          numero: string
           planificacion_id: string | null
           rango: unknown
           reemplazo_id: string | null
@@ -910,6 +929,7 @@ export type Database = {
           minutos?: number
           motivo?: string | null
           motivo_resolucion?: string | null
+          numero?: string
           planificacion_id?: string | null
           rango?: unknown
           reemplazo_id?: string | null
@@ -953,6 +973,7 @@ export type Database = {
           minutos?: number
           motivo?: string | null
           motivo_resolucion?: string | null
+          numero?: string
           planificacion_id?: string | null
           rango?: unknown
           reemplazo_id?: string | null
@@ -1223,8 +1244,6 @@ export type Database = {
         Returns: Json
       }
       candidatos_reemplazo: { Args: { p_empleado_id?: string }; Returns: Json }
-      configuracion_aprobador_jefes: { Args: never; Returns: Json }
-      configurar_aprobador_jefes: { Args: { p_empleado_id?: string | null }; Returns: Json }
       catalogo_opciones: {
         Args: {
           p_catalogo: string
@@ -1237,14 +1256,29 @@ export type Database = {
         Args: { p_departamento_id?: string }
         Returns: Json
       }
-      confirmar_importacion_personal: {
-        Args: {
-          p_archivo?: string
-          p_filas: Json
-          p_sobrescribir_existentes?: boolean
-        }
+      configuracion_aprobador_jefes: { Args: never; Returns: Json }
+      configurar_aprobador_jefes: {
+        Args: { p_empleado_id?: string }
         Returns: Json
       }
+      confirmar_importacion_personal:
+        | {
+            Args: {
+              p_archivo?: string
+              p_filas: Json
+              p_huella: string
+              p_sobrescribir_existentes?: boolean
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              p_archivo?: string
+              p_filas: Json
+              p_sobrescribir_existentes?: boolean
+            }
+            Returns: Json
+          }
       confirmar_importacion_saldos: {
         Args: { p_archivo?: string; p_fecha_corte: string; p_filas: Json }
         Returns: Json
@@ -1302,6 +1336,7 @@ export type Database = {
         Returns: Json
       }
       ficha_personal: { Args: { p_empleado_id?: string }; Returns: Json }
+      flujo_aprobacion: { Args: never; Returns: Json }
       generar_alertas: { Args: never; Returns: Json }
       guardar_catalogo: {
         Args: { p_catalogo: string; p_datos: Json }
@@ -1323,14 +1358,6 @@ export type Database = {
         }
         Returns: string
       }
-      invitar_cuenta: {
-        Args: {
-          p_correo: string
-          p_empleado_id?: string
-          p_rol: Database["public"]["Enums"]["app_role"]
-        }
-        Returns: Json
-      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1347,9 +1374,16 @@ export type Database = {
         Returns: Json
       }
       importar_colaboradores_sitap: { Args: { _filas: Json }; Returns: Json }
-      flujo_aprobacion: { Args: never; Returns: Json }
       indicadores: {
         Args: { p_departamento_id?: string; p_desde: string; p_hasta: string }
+        Returns: Json
+      }
+      invitar_cuenta: {
+        Args: {
+          p_correo: string
+          p_empleado_id?: string
+          p_rol: Database["public"]["Enums"]["app_role"]
+        }
         Returns: Json
       }
       listar_catalogo: {
@@ -1432,9 +1466,14 @@ export type Database = {
       marcar_timbre: { Args: never; Returns: Json }
       mi_resumen: { Args: never; Returns: Json }
       mover_a_departamento: {
-        Args: { p_como_jefe?: boolean; p_departamento_id: string; p_empleado_id: string }
+        Args: {
+          p_como_jefe?: boolean
+          p_departamento_id: string
+          p_empleado_id: string
+        }
         Returns: Json
       }
+      persona_por_documento: { Args: { p_documento: string }; Returns: Json }
       previsualizar_importacion_personal: {
         Args: { p_filas: Json }
         Returns: Json
@@ -1456,7 +1495,6 @@ export type Database = {
         }
         Returns: Json
       }
-      persona_por_documento: { Args: { p_documento: string }; Returns: Json }
       previsualizar_solicitud_completa: {
         Args: {
           p_empleado_id?: string
@@ -1509,96 +1547,136 @@ export type Database = {
         }
         Returns: string
       }
-      reporte_general: {
-        Args: {
-          p_departamento_id?: string | null
-          p_desde: string
-          p_empleado_id?: string | null
-          p_hasta: string
-        }
-        Returns: Json
-      }
-      reporte_indicadores: {
-        Args: {
-          p_departamento_id?: string | null
-          p_desde: string
-          p_desplazamiento?: number
-          p_empleado_id?: string | null
-          p_hasta: string
-          p_limite?: number
-        }
-        Returns: Json
-      }
       reporte_asistencia: {
         Args: {
-          p_departamento_id?: string | null
+          p_departamento_id?: string
           p_desde: string
           p_desplazamiento?: number
-          p_empleado_id?: string | null
+          p_empleado_id?: string
           p_hasta: string
-          p_justificado?: string | null
+          p_justificado?: string
           p_limite?: number
           p_solo_novedades?: boolean
         }
         Returns: Json
       }
+      reporte_asistencia_anterior_0074: {
+        Args: {
+          p_desde: string
+          p_desplazamiento?: number
+          p_hasta: string
+          p_limite?: number
+        }
+        Returns: Json
+      }
+      reporte_general: {
+        Args: {
+          p_departamento_id?: string
+          p_desde: string
+          p_empleado_id?: string
+          p_hasta: string
+        }
+        Returns: Json
+      }
+      reporte_general_anterior_0074: {
+        Args: { p_departamento_id?: string; p_desde: string; p_hasta: string }
+        Returns: Json
+      }
+      reporte_indicadores: {
+        Args: {
+          p_departamento_id?: string
+          p_desde: string
+          p_desplazamiento?: number
+          p_empleado_id?: string
+          p_hasta: string
+          p_limite?: number
+        }
+        Returns: Json
+      }
+      reporte_indicadores_anterior_0074: {
+        Args: {
+          p_desde: string
+          p_desplazamiento?: number
+          p_hasta: string
+          p_limite?: number
+        }
+        Returns: Json
+      }
       reporte_nomina: {
         Args: {
-          p_cargo?: string | null
-          p_departamento_id?: string | null
+          p_cargo?: string
+          p_departamento_id?: string
           p_desplazamiento?: number
-          p_empleado_id?: string | null
-          p_estado?: string | null
-          p_horario_id?: string | null
-          p_ingreso_desde?: string | null
-          p_ingreso_hasta?: string | null
+          p_empleado_id?: string
+          p_estado?: string
+          p_horario_id?: string
+          p_ingreso_desde?: string
+          p_ingreso_hasta?: string
           p_limite?: number
-          p_regimen_id?: string | null
-          p_tipo_personal?: string | null
+          p_regimen_id?: string
+          p_tipo_personal?: string
         }
+        Returns: Json
+      }
+      reporte_nomina_anterior_0074: {
+        Args: { p_desplazamiento?: number; p_limite?: number }
         Returns: Json
       }
       reporte_novedades: {
         Args: {
-          p_desde?: string | null
-          p_departamento_id?: string | null
+          p_departamento_id?: string
+          p_desde?: string
           p_desplazamiento?: number
-          p_empleado_id?: string | null
-          p_estado?: string | null
-          p_hasta?: string | null
+          p_empleado_id?: string
+          p_estado?: string
+          p_hasta?: string
           p_limite?: number
-          p_tipo_novedad_id?: string | null
+          p_tipo_novedad_id?: string
         }
+        Returns: Json
+      }
+      reporte_novedades_anterior_0074: {
+        Args: { p_desplazamiento?: number; p_limite?: number }
         Returns: Json
       }
       reporte_solicitudes: {
         Args: {
-          p_desde?: string | null
-          p_departamento_id?: string | null
+          p_departamento_id?: string
+          p_desde?: string
           p_desplazamiento?: number
-          p_empleado_id?: string | null
-          p_estado?: string | null
-          p_hasta?: string | null
+          p_empleado_id?: string
+          p_estado?: string
+          p_hasta?: string
           p_limite?: number
-          p_tipo?: string | null
-          p_tipo_permiso_id?: string | null
+          p_tipo?: string
+          p_tipo_permiso_id?: string
         }
+        Returns: Json
+      }
+      reporte_solicitudes_anterior_0074: {
+        Args: { p_desplazamiento?: number; p_limite?: number }
         Returns: Json
       }
       saldo_vacaciones: { Args: { p_funcionario_id?: string }; Returns: Json }
       sitap_acciones: { Args: { p_id: string }; Returns: string[] }
       sitap_activa: { Args: never; Returns: boolean }
+      sitap_aprobador_jefes: {
+        Args: { p_solicitud_id: string }
+        Returns: boolean
+      }
+      sitap_asignado_aprobador_jefes: {
+        Args: { p_solicitud_id: string }
+        Returns: boolean
+      }
       sitap_cedula_valida: { Args: { p: string }; Returns: boolean }
       sitap_decidir: {
         Args: { p_accion: string; p_motivo?: string; p_solicitud_id: string }
         Returns: Json
       }
+      sitap_es_aprobador_jefes: { Args: never; Returns: boolean }
       sitap_exigir: { Args: { p_th?: boolean }; Returns: undefined }
       sitap_ficha: { Args: never; Returns: string }
       sitap_jefe: { Args: { p_id: string }; Returns: boolean }
-      sitap_es_aprobador_jefes: { Args: never; Returns: boolean }
-      sitap_asignado_aprobador_jefes: { Args: { p_solicitud_id: string }; Returns: boolean }
-      sitap_aprobador_jefes: { Args: { p_solicitud_id: string }; Returns: boolean }
       sitap_rol: {
         Args: never
         Returns: Database["public"]["Enums"]["app_role"]
