@@ -37,7 +37,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
-    if (/dynamically imported module|Importing a module script failed/i.test(error.message)) {
+    if (/dynamically imported module|Importing a module script failed/i.test(String((error as Error)?.message ?? ""))) {
       const clave = "sitap-recarga-version";
       if (Date.now() - Number(sessionStorage.getItem(clave) ?? 0) > 10000) {
         sessionStorage.setItem(clave, String(Date.now()));
