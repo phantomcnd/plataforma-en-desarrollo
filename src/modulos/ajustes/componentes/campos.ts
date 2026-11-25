@@ -13,7 +13,7 @@ import { interpolar } from "@/compartido/utilidades/plantilla";
 /** Campos de cada lista. En el horario, el regreso del almuerzo se escribe como hora y se guarda como minutos. */
 export const camposCatalogo: Record<string, string[]> = {
   departamentos: ["nombre"],
-  regimenes: ["nombre"],
+  regimenes: ["nombre", "dias_vacaciones_mes"],
   cargos: ["nombre"],
   tipos_novedad: ["nombre"],
   feriados: ["fecha", "nombre"],
@@ -43,14 +43,14 @@ export const camposCatalogo: Record<string, string[]> = {
 // Columnas de la lista de cada pestaña (lo que se necesita ver de un vistazo).
 export const columnasCatalogo: Record<string, string[]> = {
   departamentos: ["nombre", "jefe", "activo"],
-  regimenes: ["nombre", "activo"],
+  regimenes: ["nombre", "dias_vacaciones_mes", "activo"],
   cargos: ["nombre", "activo"],
   tipos_novedad: ["nombre", "activo"],
   feriados: ["fecha", "nombre", "activo"],
   tipos_permiso: ["nombre", "ambito", "unidad", "descuenta_vacaciones", "activo"],
   horarios: ["nombre", "jornada", "completo", "activo"],
 };
-const numericos = ["maximo", "horas_turno", "horas_descanso"];
+const numericos = ["maximo", "horas_turno", "horas_descanso", "dias_vacaciones_mes"];
 const booleanos = ["requiere_respaldo", "descuenta_vacaciones"];
 const soloSemanal = [
   "dias_semana",

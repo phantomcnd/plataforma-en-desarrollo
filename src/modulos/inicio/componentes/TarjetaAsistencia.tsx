@@ -6,48 +6,9 @@ import { Formulario } from "@/compartido/componentes/Formulario";
 import { Button } from "@/components/ui/button";
 import { textos } from "@/compartido/textos/textos";
 import { interpolar } from "@/compartido/utilidades/plantilla";
-
-/** Una marca de hoy. `estado` lo calcula el servidor con el horario de la persona (sin tolerancia). */
-type Marca = {
-  tipo: string;
-  hora: string | null;
-  programada: string | null;
-  minutos: number | null;
-  estado: "a_tiempo" | "tarde" | "temprano" | "registrada" | "sin_marca" | null;
-};
-type Hoy = {
-  marcas: Marca[];
-  siguiente: string | null;
-  desde: string | null;
-  /** Hora del servidor SITAP, no el reloj del dispositivo. */
-  ahora?: string;
-  bloqueo?:
-    | "DIA_SIN_JORNADA"
-    | "HORARIO_ALMUERZO_INCOMPLETO"
-    | "HORARIO_SEMANAL_INCOMPLETO"
-    | "HORARIO_NO_VIGENTE"
-    | "HORARIO_NOCTURNO_NO_SOPORTADO"
-    | null;
-  aviso_almuerzo?: boolean;
-};
+import { detalle, momentos, type Hoy, type Marca } from "./marcas";
 
 const t = textos.asistencia.marcar;
-// Las cuatro marcas del día, como en el panel de Latacunga: mañana ingreso; tarde salida e ingreso; final salida.
-const momentos: Record<string, { momento: string; que: string; entra: boolean }> = {
-  entrada: { momento: t.manana, que: t.ingreso, entra: true },
-  salida_almuerzo: { momento: t.tarde, que: t.salida, entra: false },
-  regreso_almuerzo: { momento: t.tarde, que: t.ingreso, entra: true },
-  salida: { momento: t.final, que: t.salida, entra: false },
-};
-/** Qué pasó con la marca, en palabras («Atraso de 12 min»); vacío si no hay nada que decir. */
-function detalle(m: Marca): string {
-  const n = String(m.minutos ?? 0);
-  if (m.estado === "tarde")
-    return interpolar(m.tipo === "regreso_almuerzo" ? t.almuerzoLargo : t.atrasoMin, { n });
-  if (m.estado === "temprano") return interpolar(t.temprano, { n });
-  if (m.estado === "a_tiempo") return t.aTiempo;
-  return m.estado === "registrada" ? t.registrada : "";
-}
 
 /**
  * «Asistencia» del Inicio: la persona registra su propio ingreso y salida (la hora la pone el servidor, la
@@ -142,6 +103,7 @@ export function TarjetaAsistencia() {
             const info = momentos[m.tipo];
             if (!info) return null;
             const mal = m.estado === "tarde" || m.estado === "temprano";
+            const fueraHorario = m.estado === "despues_de_horario";
             const sinMarca = m.estado === "sin_marca";
             return (
               <li key={m.tipo} className="flex items-start gap-3">
@@ -150,13 +112,15 @@ export function TarjetaAsistencia() {
                   className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border ${
                     mal
                       ? "border-destructive bg-destructive/10 text-destructive"
-                      : sinMarca
-                        ? "border-destructive/50 text-destructive"
-                        : m.estado === "a_tiempo"
-                          ? "border-turquoise bg-turquoise/15 text-turquoise"
-                          : m.hora
-                            ? "border-muted-foreground text-muted-foreground"
-                            : "border-border"
+                      : fueraHorario
+                        ? "border-amber-500/50 bg-amber-500/10 text-amber-700"
+                        : sinMarca
+                          ? "border-destructive/50 text-destructive"
+                          : m.estado === "a_tiempo"
+                            ? "border-turquoise bg-turquoise/15 text-turquoise"
+                            : m.hora
+                              ? "border-muted-foreground text-muted-foreground"
+                              : "border-border"
                   }`}
                 >
                   {mal ? (
@@ -177,7 +141,13 @@ export function TarjetaAsistencia() {
                   {info.que}
                   {m.hora && (
                     <span
-                      className={`block text-sm ${mal ? "font-semibold text-destructive" : "text-muted-foreground"}`}
+                      className={`block text-sm ${
+                        mal
+                          ? "font-semibold text-destructive"
+                          : fueraHorario
+                            ? "font-semibold text-amber-700"
+                            : "text-muted-foreground"
+                      }`}
                     >
                       {detalle(m)}
                     </span>
@@ -274,7 +244,12 @@ export function TarjetaAsistencia() {
               que: (toca.entra ? t.ingreso : t.salida).toLowerCase(),
               hora: marca?.hora ?? reloj,
             };
-            if (marca && (marca.estado === "tarde" || marca.estado === "temprano"))
+            if (
+              marca &&
+              (marca.estado === "tarde" ||
+                marca.estado === "temprano" ||
+                marca.estado === "despues_de_horario")
+            )
               toast.warning(
                 interpolar(t.hechoTarde, { ...datos, detalle: detalle(marca).toLowerCase() }),
               );

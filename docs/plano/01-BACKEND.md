@@ -18,11 +18,12 @@ Supabase (PostgreSQL 15+). Fuentes: `REGLAS-NEGOCIO.md` v2, `GUIA-DISENO.md`, `A
 | Tabla | Columnas |
 |---|---|
 | `departamentos` | nombre único · `jefe_id`→empleados null · activo. Trigger: jefe = ficha activa con cuenta rol `jefe`, si no `FUERA_DE_CATALOGO` |
-| `regimenes`, `tipos_novedad` | nombre único · activo |
+| `regimenes` | nombre único · `dias_vacaciones_mes` numeric > 0 · activo. Tasa inicial: Código de Trabajo 1,25; LOSEP/COESCOP 2,5 |
+| `tipos_novedad` | nombre único · activo |
 | `tipos_permiso` | ambito (`personal`/`institucional`) · nombre · descripcion · unidad (`horas`/`dias`) · maximo numeric null · requiere_respaldo · descuenta_vacaciones · activo · único(ambito,nombre) · **CHECK (ambito='personal' OR NOT descuenta_vacaciones)** |
 | `feriados` | fecha único · nombre · activo |
 | `horarios` | nombre único · clase (`semanal`/`rotativo`) · tolerancia_min · activo · requiere_revision. Semanal: dias_semana int[] (1=lun…7), hora_entrada, hora_salida, almuerzo_min. Rotativo: horas_turno, horas_descanso, hora_inicio, fecha_inicio_ciclo. CHECK de completitud por clase (salvo `requiere_revision`) |
-| `parametros` | clave PK · valor numeric. Claves: `dias_vacaciones_anio`, `maximo_acumulable_dias`, `horas_por_dia` (8), `dias_alerta_planificacion`, `margen_alerta_maximo_dias` (las demás nacen NULL: [POR DEFINIR] 1). `holgura_turno_horas` ya no se usa: no hay margen de horas (23/11/2026) |
+| `parametros` | clave PK · valor numeric. Claves vigentes: `maximo_acumulable_dias`, `horas_por_dia` (8), `dias_alerta_planificacion`, `margen_alerta_maximo_dias` (las demás nacen NULL: [POR DEFINIR] 1). `dias_vacaciones_anio` queda como dato histórico; la tasa mensual se define en `regimenes`. `holgura_turno_horas` ya no se usa: no hay margen de horas (23/11/2026) |
 
 **Personas y cuentas**
 
@@ -44,8 +45,9 @@ Supabase (PostgreSQL 15+). Fuentes: `REGLAS-NEGOCIO.md` v2, `GUIA-DISENO.md`, `A
 
 | Tabla | Columnas |
 |---|---|
-| `solicitudes` | tipo (`vacaciones`/`permiso_personal`/`permiso_institucional`/`justificacion`) · empleado_id · departamento_id (copia para la ruta; se actualiza en trámite) · tipo_permiso_id · fecha_desde/hasta · hora_desde/hasta · unidad (`dias`/`horas`) · cantidad numeric(10,4) (la calcula el servidor) · descuenta_vacaciones (copia del tipo) · dias_descuento numeric(10,4) · destino · motivo · reemplazo_id · justifica (`atraso`/`falta`/`salida_anticipada`) · adjunto_path · estado (los 5) · requiere_primera · sin_jefe · registrado_por · motivo_resolucion · `rango` tsrange **generada** (días: [desde, hasta+1); horas: [fecha+hora_desde, fecha+hora_hasta)) · creado_en |
+| `solicitudes` | tipo (`vacaciones`/`permiso_personal`/`permiso_institucional`/`justificacion`) · empleado_id · departamento_id (copia para la ruta; se actualiza en trámite) · tipo_permiso_id · fecha_desde/hasta · hora_desde/hasta · unidad (`dias`/`horas`) · cantidad numeric(10,4) (la calcula el servidor) · descuenta_vacaciones (copia del tipo) · dias_descuento numeric(10,4) · destino · motivo · reemplazo_id · justifica (`atraso`/`falta`/`salida_anticipada`) · adjunto_path · estado (los 5) · requiere_primera · sin_jefe · `aprobador_jefes_id` (funcionario asignado cuando solicita alguien con rol Jefe) · registrado_por · motivo_resolucion · `rango` tsrange **generada** (días: [desde, hasta+1); horas: [fecha+hora_desde, fecha+hora_hasta)) · creado_en |
 | | **CHECK por tipo:** vacaciones (sin tipo_permiso, días enteros, descuenta) · personal (ámbito personal) · institucional (ámbito institucional, destino y horas, `descuenta=false`) · justificación (justifica+motivo, desde=hasta). rechazada/anulada ⇒ motivo_resolucion. **EXCLUDE gist (empleado_id =, rango &&) donde tipo≠justificacion y estado en pendiente/aprobada_jefe/aprobada** = sin cruces en la base. Único parcial de justificación (empleado, fecha, justifica) en trámite o aprobada |
+| `aprobador_solicitudes_jefes` | fila única de configuración · `empleado_id` del funcionario que da la primera aprobación de solicitudes de personas con rol Jefe · actualización registrada en historial. Empieza con BCL-028 si su ficha y cuenta cumplen los requisitos. |
 | `solicitud_pasos` | solicitud_id · etapa (`primera`/`final`/`anulacion`) · decision (`aprobada`/`rechazada`/`anulada`) · decidido_por · empleado_id (ficha del decisor) · rol · como_suplente · motivo · decidido_en · **único (solicitud_id, etapa)**. Fuente de la línea de tiempo y de «quién aprobó primero/final» |
 | `ajustes_saldo` | empleado_id · tipo (`inicial`/`correccion`) · dias (≠0; inicial ≥0) · fecha_corte · motivo **obligatorio** · solicitud_id · registrado_por. **Único parcial (empleado_id) si `inicial`** |
 | `planificacion_vacaciones` | empleado_id · fecha_desde/hasta · nota · estado (`activa`/`anulada`) · motivo_anulacion · registrado_por · EXCLUDE sin cruce entre activas de la misma persona |
@@ -62,7 +64,7 @@ Supabase (PostgreSQL 15+). Fuentes: `REGLAS-NEGOCIO.md` v2, `GUIA-DISENO.md`, `A
 
 ## 2. Funciones auxiliares (`privado`, definer, `STABLE`; en políticas se llaman `(select privado.f())`)
 
-`rol_actual()` · `es_administrador()` · `es_th_o_admin()` · `mi_ficha_id()` · **`cuenta_activa()`** (tiene rol y ficha activa, o es Administrador sin ficha; toda política y RPC la exigen) · **`es_jefe_de(funcionario_id)`** (rol jefe, objetivo activo en un departamento que dirijo, objetivo ≠ yo) · `ids_equipo()` (Jefe: activos de sus departamentos sin él; TH/Admin: todos; otros: vacío) · `ve_ejemplo(es_ejemplo)` (= no ejemplo, o Administrador) · `cedula_valida(text)` · `departamento_en(empleado_id, fecha)` · **`ruta_solicitud(empleado_id)`** → `(requiere_primera, sin_jefe, sin_aprobador)`: solicita Jefe o Administrador ⇒ sin primera; departamento sin jefe activo ⇒ sin primera y `sin_jefe`; si no, primera del jefe del departamento. `sin_aprobador` = no hay cuenta activa de TH/Administrador distinta del solicitante.
+`rol_actual()` · `es_administrador()` · `es_th_o_admin()` · `mi_ficha_id()` · **`cuenta_activa()`** (tiene rol y ficha activa, o es Administrador sin ficha; toda política y RPC la exigen) · **`es_jefe_de(funcionario_id)`** (rol jefe, objetivo activo en un departamento que dirijo, objetivo ≠ yo) · `ids_equipo()` (Jefe: activos de sus departamentos sin él; TH/Admin: todos; otros: vacío) · `ve_ejemplo(es_ejemplo)` (= no ejemplo, o Administrador) · `cedula_valida(text)` · `departamento_en(empleado_id, fecha)` · **Ruta de solicitudes:** solicitudes de personas con rol Jefe ⇒ primera aprobación del funcionario designado en `aprobador_solicitudes_jefes`; Administrador ⇒ sin primera; departamento sin jefe activo ⇒ el resto pasa directo a la final; si no, primera del jefe del departamento. `sin_aprobador` = no hay cuenta activa de TH/Administrador distinta del solicitante.
 
 ## 3. RLS por tabla y rol
 
@@ -125,11 +127,10 @@ S=SELECT, I=INSERT, U=UPDATE; **DELETE/TRUNCATE nunca**. Toda política exige `c
 
 ## 5. Cálculos en servidor
 
-### 5.1 Saldo — `saldo_vacaciones(p_funcionario_id)` → `{ajuste_inicial, fecha_base, ganados, aprobados, devueltos, correcciones, saldo, maximo, en_maximo, comprometidos, disponible, parametros_configurados}`
+### 5.1 Saldo — `saldo_vacaciones(p_funcionario_id)` → `{estado, fecha_base, por_mes, ganados, tomados, saldo, maximo, en_maximo, comprometidos, disponible, parametros_configurados}`
 La propia persona (Jefe incluido) y TH/Admin; el Jefe sobre su equipo ⇒ `SIN_PERMISO`.
-- `r = dias_vacaciones_anio/365`, tope `M = maximo_acumulable_dias`; base = fecha de corte del ajuste inicial, o `fecha_ingreso` si no hay.
-- **Simulación por eventos** (no «ajuste + ganados − aprobados» plano: lo que se pierde por llegar al tope no se recupera): eventos = correcciones (fecha de registro), aprobaciones finales (−`dias_descuento`, fecha del paso), anulaciones de aprobadas (+, fecha del paso), ordenados por fecha. Entre eventos el saldo crece `r` por día **solo si `s < M`** y sin pasar de `M`; los eventos suman o restan sin tope. `numeric` sin redondeos intermedios; se redondea a 2 decimales al mostrar.
-- Aprobaciones anteriores a la base: [POR DEFINIR] 6.
+- La tasa `por_mes` viene de `regimenes.dias_vacaciones_mes`: Código de Trabajo 1,25 días; LOSEP y COESCOP 2,5. Se acredita al terminar cada mes; base = el 1 de enero de 2026 o el primer día del mes de ingreso, lo que sea posterior.
+- **Simulación por eventos:** créditos mensuales (limitados por `maximo_acumulable_dias`), correcciones, aprobaciones finales (−`dias_descuento`) y anulaciones de aprobadas (+), ordenados por fecha. El saldo no supera el máximo por los créditos; correcciones suman o restan con motivo.
 - `comprometidos` = `dias_descuento` de solicitudes `pendiente` y `aprobada_jefe` (se liberan al rechazar/anular); `disponible = saldo − comprometidos`. Con parámetros en NULL: `ganados=0`, `parametros_configurados=false` y no se pide vacaciones (`SALDO_INSUFICIENTE`, detalle `parametros_no_configurados`). `en_maximo` genera alerta a TH.
 
 ### 5.2 Asistencia — `privado.asistencia_dia(desde, hasta)` (invoker; 93 días máx. en `asistencia_periodo`, 366 en indicadores)
@@ -213,7 +214,7 @@ Nombres «hoy» tomados de AUDITORIA; **M0 los confirma contra `information_sche
 | P6 | Funcionario → `reporte_*`, `indicadores`; Jefe → `invitar_cuenta`, `asignar_rol`, `registrar_novedad`; TH → `invitar_cuenta`, `asignar_rol`, `vincular_cuenta_ficha` | `SIN_PERMISO` |
 | P7 | Cuenta inactiva → leer y llamar RPC; cuenta sin ficha (no Admin) → crear solicitud | 0 filas / `CUENTA_INACTIVA`; `SIN_FICHA` |
 | P8 | Estados: cada flecha de §4 y cada no permitida | válidas OK; resto `ESTADO_INVALIDO` |
-| P9 | Autoaprobación con los 4 roles; único TH + Admin; sin aprobador; solicitud de Jefe sin primera; `sin_jefe`; TH suplente (`como_suplente`); cambio de departamento o jefe re-rutea pendientes y no toca `aprobada_jefe` | `AUTOAPROBACION`; pasa al Administrador; `sin_aprobador=true` sin error |
+| P9 | Autoaprobación con los 4 roles; único TH + Admin; sin aprobador; solicitud de Jefe con funcionario designado y luego aprobación final; configuración vacía; `sin_jefe`; TH suplente (`como_suplente`); cambio de departamento o jefe re-rutea pendientes y no toca `aprobada_jefe` | `AUTOAPROBACION`; solicitud de Jefe sin encargado no se envía; `sin_aprobador=true` sin error |
 | P10 | Rechazar/anular con motivo vacío o solo espacios | `MOTIVO_REQUERIDO`; estado intacto |
 | P11 | Aprobar dos veces, en dos sesiones a la vez, o aprobar y anular a la vez | un solo paso `final` y un solo descuento |
 | P12 | Saldo: ajuste 10 al 01/01 con 15 días/año ⇒ al 01/07 (181 días) ganados ≈ 7,44, saldo ≈ 17,44; tras aprobar 5 ⇒ ≈ 12,44. Con tope: aprobar 10 **después** de llegar al máximo ⇒ tope − 10 + crecimiento posterior; anular devuelve; 3 h con 8 h/día = 0,375 exacto | exacto |
@@ -233,10 +234,10 @@ Nombres «hoy» tomados de AUDITORIA; **M0 los confirma contra `information_sche
 
 ## 11. [POR DEFINIR]
 
-1. Valores iniciales de `dias_vacaciones_anio`, `maximo_acumulable_dias`, `dias_alerta_planificacion`, `margen_alerta_maximo_dias` (qué es «cerca»).
+1. Valores iniciales de `maximo_acumulable_dias`, `dias_alerta_planificacion`, `margen_alerta_maximo_dias` (qué es «cerca»).
 2. Atraso: ¿minutos desde la hora de entrada o solo lo que pasa de la tolerancia?
 3. Día con entrada sin salida (o al revés, o dos entradas seguidas): ¿incompleto, salida anticipada o nada? ¿Se valida la secuencia de timbres?
-4. Vigencia: cambiar los días por año ¿recalcula el pasado? Igual con un cambio de horario de una persona (¿horario por fecha?).
+4. Un cambio de tasa mensual en un régimen o un cambio de régimen vuelve a calcular el saldo de ese régimen con su tasa actual.
 5. Solo se recuerda el último ciclo baja/reactivación de una ficha.
 6. Solicitudes aprobadas antes de la fecha de corte del ajuste inicial (o que empiezan antes): ¿descuentan otra vez o ya están en el saldo real? El plano no las descuenta; falta confirmarlo.
 7. ¿Las solicitudes de un Administrador saltan la primera aprobación como las del Jefe? (se asumió que sí).

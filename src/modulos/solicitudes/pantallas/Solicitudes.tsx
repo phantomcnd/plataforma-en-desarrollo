@@ -36,7 +36,11 @@ export function Solicitudes({
   const [tipo, setTipo] = useState("");
   const [ejemplo, setEjemplo] = useState(false);
   const [decision, setDecision] = useState<{ fila: Fila; accion: "aprobar" | "rechazar" }>();
-  const rol = useResumen().data?.rol;
+  const resumen = useResumen();
+  const rol = resumen.data?.rol;
+  const puedeAbrirBandeja =
+    Boolean(rol && rolesDe("/por-aprobar").includes(rol)) ||
+    Boolean(resumen.data?.puede_aprobar_jefes);
   const esAdmin = rol === "administrador";
   const esTH = esGestion(rol);
   const [suplencia, setSuplencia] = useState(false);
@@ -51,6 +55,7 @@ export function Solicitudes({
           p_desplazamiento: (pagina - 1) * POR_PAGINA,
           p_mostrar_ejemplo: ejemplo,
         },
+    !bandeja || puedeAbrirBandeja,
   );
   // Lo que se muestra: nombre del permiso, desde y hasta con hora y duración en palabras.
   const lista = {
@@ -72,12 +77,15 @@ export function Solicitudes({
       }
       subtitulo={
         bandeja
-          ? textos.subtitulos.aprobaciones
+          ? resumen.data?.puede_aprobar_jefes && rol === "funcionario"
+            ? textos.subtitulos.aprobadorJefes
+            : textos.subtitulos.aprobaciones
           : propias
             ? textos.subtitulos.propias
             : textos.subtitulos.solicitudes
       }
       roles={bandeja ? rolesDe("/por-aprobar") : propias ? undefined : rolesDe("/solicitudes")}
+      aprobadorJefes={bandeja}
       accion={
         !bandeja && (
           <>
@@ -188,8 +196,8 @@ export function Solicitudes({
         ]}
         columnasMovil={["numero", "tipo", "fecha_desde", "estado"]}
         celda={(c, f) =>
-          // La solicitud sin jefe va directo a Talento Humano: se dice para que no parezca un salto sin causa.
-          c === "estado" && f["sin_jefe"] === true ? (
+          // Si hay funcionario encargado, esa solicitud sí lleva primera aprobación aunque el departamento no tenga jefe.
+          c === "estado" && f["sin_jefe"] === true && f["primera_por_funcionario"] !== true ? (
             <span className="grid gap-1">
               <Estado valor={String(f[c])} label={valor(f[c])} />
               <span className="text-muted-foreground">{etiqueta("sin_jefe")}</span>
@@ -250,9 +258,10 @@ export function Solicitudes({
                 {valor(decision.fila["fecha_hasta"])}
                 {decision.fila["duracion"] ? ` · ${valor(decision.fila["duracion"])}` : ""}
               </p>
-              {decision.fila["sin_jefe"] === true && (
-                <p className="text-muted-foreground">{textos.detalle.sinJefeAviso}</p>
-              )}
+              {decision.fila["sin_jefe"] === true &&
+                decision.fila["primera_por_funcionario"] !== true && (
+                  <p className="text-muted-foreground">{textos.detalle.sinJefeAviso}</p>
+                )}
               <Link
                 to="/solicitud/$id"
                 params={{ id: String(decision.fila["id"]) }}

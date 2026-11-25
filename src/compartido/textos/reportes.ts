@@ -117,6 +117,7 @@ export const asistencia = {
     atrasoMin: "Atraso de {n} min",
     almuerzoLargo: "Almuerzo excedido en {n} min",
     temprano: "{n} min antes de la hora",
+    despuesDeHora: "Marcada después de la hora programada",
     registrada: "Registrada",
     desde: "Se habilita a las {hora}",
     sinMarca: "No marcada · pasó su horario",

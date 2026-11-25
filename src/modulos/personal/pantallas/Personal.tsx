@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Eye, FileSpreadsheet } from "lucide-react";
 import { Buscador } from "@/compartido/componentes/Buscador";
 import { textos } from "@/compartido/textos/textos";
+import { flujo } from "@/compartido/textos/flujo";
 import { POR_PAGINA, TODAS } from "@/compartido/datos/rpc";
 import { interpolar } from "@/compartido/utilidades/plantilla";
 import { avisarAcceso, useCrearAcceso } from "../datos/acceso";
@@ -29,8 +30,14 @@ export function Personal({ equipo = false }: { equipo?: boolean }) {
   const [documento, setDocumento] = useState("");
   const esAdmin = useResumen().data?.rol === "administrador";
   const [nueva, setNueva] = useState(false);
-  const campos = useCamposFicha(true);
+  const campos = useCamposFicha(true, false, !equipo);
   const crearAcceso = useCrearAcceso();
+  const aprobacion = useConsulta<{
+    departamentos: {
+      id: string;
+      jefe: { nombres: string; cargo: string | null } | null;
+    }[];
+  }>("flujo_aprobacion", {}, !equipo);
   const departamentos = useConsulta<Lista>("listar_catalogo", {
     p_catalogo: "departamentos",
     p_limite: TODAS,
@@ -90,11 +97,23 @@ export function Personal({ equipo = false }: { equipo?: boolean }) {
               <option value="">{textos.panel.todosDepartamentos}</option>
               {(departamentos.data?.filas ?? [])
                 .filter((f) => f["activo"])
-                .map((f) => (
-                  <option key={String(f["id"])} value={String(f["id"])}>
-                    {String(f["nombre"])}
-                  </option>
-                ))}
+                .map((f) => {
+                  const departamento = aprobacion.data?.departamentos.find(
+                    (d) => d.id === String(f["id"]),
+                  );
+                  const detalle = aprobacion.isPending
+                    ? flujo.jefeCargando
+                    : aprobacion.isError
+                      ? flujo.jefeNoDisponible
+                      : departamento?.jefe
+                        ? `${flujo.jefe}: ${departamento.jefe.nombres}${departamento.jefe.cargo ? ` · ${departamento.jefe.cargo}` : ""}`
+                        : flujo.sinJefeAsignado;
+                  return (
+                    <option key={String(f["id"])} value={String(f["id"])}>
+                      {String(f["nombre"])} · {detalle}
+                    </option>
+                  );
+                })}
             </SelectNativo>
           </CampoSuelto>
         )}

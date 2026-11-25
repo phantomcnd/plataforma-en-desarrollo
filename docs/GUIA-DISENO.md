@@ -66,7 +66,7 @@ Siga esta guía junto con `REGLAS-NEGOCIO.md` (versión 2). Si algo no está def
 - Permisos por rol, incluida una prueba de servidor que demuestre que al Jefe no le llegan los datos sensibles.
 - Flujo de aprobación con sus 5 estados.
 - «Nadie aprueba lo propio» y las solicitudes de un Jefe.
-- Saldo de vacaciones (ajuste inicial, proporción diaria, máximo acumulable).
+- Saldo de vacaciones (tasa mensual por régimen, máximo acumulable).
 - Atrasos, salidas anticipadas y faltas, en horario semanal y en turno rotativo.
 - Cruce de fechas.
 - Validación de la cédula.

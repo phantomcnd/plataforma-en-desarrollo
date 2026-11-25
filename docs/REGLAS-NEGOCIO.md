@@ -55,7 +55,7 @@ Las respuestas que la originaron están en `PREGUNTAS-REGLAS.md`. Los cambios de
 | Permisos institucionales | Todos | Todos | Su equipo | Lo suyo |
 | Agenda mensual | Todos | Todos | Su equipo | Lo suyo |
 | Registro de novedades | Ver y registrar | Ver y registrar | Su equipo (solo tipo y fecha) | Lo suyo (lectura) |
-| Justificaciones y aprobaciones | Cualquier paso | Aprobación final | Primera aprobación | Ver estado de lo suyo |
+| Justificaciones y aprobaciones | Cualquier paso | Aprobación final | Primera aprobación | Ver estado de lo suyo; el funcionario designado también da la primera aprobación de solicitudes de Jefes |
 | Indicadores de TH | Todos | Todos | Su equipo | No |
 | Reportes y exportaciones | Todos | Todos | Su equipo | No |
 | Catálogos | Sí | Sí | No | No |
@@ -139,10 +139,10 @@ Cada horario es de una de dos clases:
 
 ### Saldo
 
-- **Cálculo automático (decisión del dueño, 23/11/2026):** cada persona gana **días por año ÷ 12** (30 ÷ 12 = **2,5 días**) al **terminar cada mes**. El personal que ya trabajaba empieza el **1 de enero de 2026** con 0; quien entra después, desde el primer día de su mes de ingreso (ese mes cuenta completo; no se dan días por adelantado). Ya no existe el «saldo inicial» ni su carga por Excel: lo que la persona traía de años anteriores se suma con **«Corregir saldo»** (suma o resta, con motivo).
+- **Cálculo automático por régimen:** Código de Trabajo acumula **1,25 días** por mes terminado; LOSEP y COESCOP, **2,5 días**. Talento Humano configura la tasa en «Ajustes del sistema» → «Regímenes laborales». El personal que ya trabajaba empieza el **1 de enero de 2026** con 0; quien entra después, desde el primer día de su mes de ingreso (ese mes cuenta completo; no se dan días por adelantado). Ya no existe el «saldo inicial» ni su carga por Excel: lo que la persona traía de años anteriores se suma con **«Corregir saldo»** (suma o resta, con motivo).
 - **Saldo** = días ganados + correcciones − días aprobados.
 - Hay un **máximo acumulable**: al llegar a él el saldo deja de crecer y Talento Humano ve una alerta.
-- Talento Humano configura los días por año y el máximo acumulable en «Ajustes del sistema» → «Vacaciones y asistencia».
+- Talento Humano configura la tasa mensual en cada régimen laboral y el máximo acumulable en «Ajustes del sistema».
 - Cualquier corrección posterior se hace con otro **ajuste con motivo**, que queda en el historial.
 
 ### Solicitud
@@ -209,6 +209,7 @@ Pendiente / Aprobada por jefe / Aprobada ──(«Dar de baja» a la persona, po
 - Para rechazar, el **motivo es obligatorio** y la persona lo ve.
 - **Nadie anula a mano** (decisión del dueño, 22/11/2026): la solicitud cumple su ciclo. La que se pidió por error la **rechaza** quien la revisa, con motivo, y la persona crea otra. Si ya estaba aprobada y los días no se tomaron, se devuelven con una **«Corrección» de saldo**, con motivo. Solo «Dar de baja» a una persona anula por sistema lo pendiente y lo que aún no empieza.
 - **Nadie aprueba sus propias solicitudes.** La primera aprobación de una persona de Talento Humano la da su jefe de departamento, y la final la da **otra** cuenta de Talento Humano o el Administrador. Si el único aprobador posible es la propia persona, la solicitud pasa al Administrador. Las solicitudes de un Administrador las aprueba Talento Humano o **otro** Administrador. **Nunca hay autoaprobación:** si no queda ningún aprobador distinto del solicitante, la solicitud se queda en «Pendiente» con la etiqueta «Sin aprobador disponible», visible para Talento Humano y los Administradores. **Única excepción (decisión del dueño, 22/11/2026, como Latacunga):** si Talento Humano o el Administrador dio la primera aprobación en lugar del jefe, esa misma cuenta puede dar también la final; así una solicitud ya no queda trabada. Quien dio la primera como jefe sí necesita que la final la dé otra cuenta. Nunca decide sobre lo propio ni sobre lo que registró a nombre de otra persona.
+- **Solicitud de una persona con rol Jefe:** su primera aprobación la da un único funcionario designado en «Flujo de aprobación»; después decide Talento Humano o el Administrador. La asignación inicial es BCL-028, Perez Emili, si tiene ficha activa y cuenta activa con rol Funcionario. Talento Humano o el Administrador puede cambiar la persona designada; el cambio rige para las solicitudes nuevas y las pendientes conservan a quien ya tenían asignado. Si no hay una persona elegible, el sistema no permite enviar estas solicitudes hasta configurarla. La persona designada ve solo las solicitudes de Jefes que le corresponde revisar en «Por aprobar»; no se crea un rol nuevo ni se cambia el rol Funcionario.
 - **Solicitud a nombre de otra persona:** solo Talento Humano y el Administrador pueden hacerlo. Queda registrado «Registrado por: …» y sigue el mismo flujo.
 - **Sin cruces:** no se puede crear una solicitud cuyas fechas u horas se crucen con otra **pendiente o aprobada** de la misma persona. El aviso dice con cuál se cruza.
 - **Justificación:** sus datos son fecha (un día), qué justifica (atraso, falta o salida anticipada), motivo obligatorio y adjunto opcional. Al aprobarse, el evento queda **justificado**: sigue contando, pero los indicadores lo muestran como justificado.

@@ -43,7 +43,7 @@ export const tandaFinal = {
     rechazada: "No fue aprobada. Revise el motivo y, si lo necesita, cree una solicitud nueva.",
     anulada: "La solicitud fue anulada.",
   },
-  incluirPrimera: "Incluir las que esperan la primera aprobación del jefe",
+  incluirPrimera: "Incluir solicitudes que esperan la primera aprobación",
   desactivar: "Desactivar",
   activar: "Activar",
   siDesactivar: "Sí, desactivar",

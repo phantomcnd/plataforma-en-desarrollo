@@ -8,7 +8,6 @@ import { Pencil } from "lucide-react";
 import { textos } from "@/compartido/textos/textos";
 import { parametros, textosParametros } from "@/compartido/textos/catalogos";
 import { numeroOpcional } from "@/compartido/utilidades/numeroOpcional";
-import { interpolar } from "@/compartido/utilidades/plantilla";
 import { valor as mostrar } from "@/compartido/utilidades/valor";
 import { errorAmigable } from "@/compartido/utilidades/errores";
 import { TODAS } from "@/compartido/datos/rpc";
@@ -49,11 +48,6 @@ export function Parametros() {
                     <p className="font-display text-3xl font-extrabold">
                       {v === undefined ? textos.comun.noRegistrado : `${mostrar(v)} ${p.unidad}`}
                     </p>
-                    {clave === "dias_vacaciones_anio" && v !== undefined && (
-                      <p className="font-medium text-primary">
-                        {interpolar(textosParametros.porMes, { n: mostrar(v / 12) })}
-                      </p>
-                    )}
                     <p className="text-muted-foreground">{p.ayuda}</p>
                     <Button
                       variant="outline"

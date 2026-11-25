@@ -12,6 +12,7 @@ export function Pagina({
   children,
   accion,
   roles,
+  aprobadorJefes = false,
   volver,
 }: {
   titulo: string;
@@ -19,11 +20,18 @@ export function Pagina({
   children: ReactNode;
   accion?: ReactNode;
   roles?: string[] | undefined;
+  /** Permite a la persona designada abrir «Por aprobar» aunque conserve el rol Funcionario. */
+  aprobadorJefes?: boolean;
   /** Solo en pantallas internas: la lista de la que dependen. Como en Latacunga, es un enlace fijo, no «atrás». */
   volver?: Lista | undefined;
 }) {
   const q = useResumen();
-  if (roles && q.data && !roles.includes(q.data.rol))
+  if (
+    roles &&
+    q.data &&
+    !roles.includes(q.data.rol) &&
+    !(aprobadorJefes && q.data.puede_aprobar_jefes)
+  )
     return (
       <div
         role="alert"

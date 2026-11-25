@@ -22,6 +22,10 @@ export const errores = {
     "La opción no existe en la lista. Elija una opción de la lista o agréguela en «Ajustes del sistema».",
   SIN_APROBADOR:
     "Su solicitud quedó pendiente porque no hay otra persona que pueda aprobarla. Talento Humano y el Administrador pueden verla.",
+  APROBADOR_JEFES_NO_CONFIGURADO:
+    "No está configurado el funcionario que revisa las solicitudes de jefes. Talento Humano puede elegirlo en «Flujo de aprobación».",
+  APROBADOR_JEFES_INVALIDO:
+    "Elija una persona activa con cuenta de Funcionario para revisar las solicitudes de jefes.",
   MAXIMO_EXCEDIDO:
     "Este tipo de permiso supera el máximo por solicitud. Reduzca las fechas o elija otro tipo.",
   FECHAS_INVALIDAS: "Las fechas u horas no son correctas. Revise el inicio y el fin.",
@@ -57,7 +61,7 @@ export const errores = {
   ARCHIVO_INVALIDO: "El archivo debe ser PDF, JPG o PNG de hasta 10 MB.",
   SESION_VENCIDA: "Su sesión terminó. Ingrese de nuevo para continuar.",
   SALDO_NO_CONFIGURADO:
-    "Todavía no se puede calcular el saldo de vacaciones: falta algún dato de «Vacaciones y asistencia». Avise a Talento Humano.",
+    "Todavía no se puede calcular el saldo de vacaciones: falta un dato de configuración en «Vacaciones y asistencia» o la tasa mensual del régimen. Avise a Talento Humano.",
   ALMUERZO_FUERA_DE_JORNADA:
     "El almuerzo debe quedar dentro de la jornada: la salida al almuerzo después del ingreso y el regreso antes de la salida.",
   VINCULO_SIN_INGRESO:

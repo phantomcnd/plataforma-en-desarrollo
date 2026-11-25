@@ -17,12 +17,17 @@ export const panel = {
   ausentesHoy: "Ausentes hoy",
   nadieAusente: "Nadie está ausente hoy.",
   misDias: "Días de vacaciones disponibles",
+  puestoActual: "Su puesto actual",
+  cargoActual: "Cargo",
+  departamentoActual: "Departamento",
+  sinDepartamentoActual: "Sin departamento asignado",
   enTramite: "Mis solicitudes en trámite",
   sinTramite:
     "No tiene solicitudes en trámite. Use «Pedir vacaciones» o «Pedir permiso» para crear una.",
   revisar: "Revisar solicitudes",
   // Una línea bajo cada acceso de «¿Qué desea hacer?» del Inicio.
   ayudaRevisar: "Solicitudes que esperan su decisión.",
+  ayudaRevisarJefes: "Solicitudes de personas con rol Jefe.",
   ayudaVacaciones: "Días de descanso que se descuentan de su saldo.",
   ayudaPermiso: "Por horas o por días, para un asunto propio.",
   ayudaInstitucional: "Por trabajo fuera de su puesto. No descuenta vacaciones.",
@@ -57,7 +62,12 @@ export const panel = {
   ayudaCorreo: "Con este correo ingresará al sistema.",
   ayudaCargo: "Solo es el puesto de la persona. No da permisos: los permisos los da el rol.",
   ayudaDepartamento:
-    "El área donde trabaja. El jefe de ese departamento da la primera aprobación de sus solicitudes.",
+    "La lista muestra el jefe de cada departamento. Si uno no tiene jefe, sus solicitudes pasan directo a la aprobación final.",
+  regimenAyuda: "Elija el régimen para ver cuántos días de vacaciones gana por mes.",
+  regimenAcumulacion:
+    "Este régimen acumula {n} días al terminar cada mes. El saldo usa esta tasa desde la fecha base del cálculo.",
+  regimenSinTasa:
+    "Talento Humano debe configurar los días de vacaciones por mes para este régimen.",
   saleDia: "Sale (día)",
   saleHora: "Sale (hora)",
   regresaDia: "Regresa (día)",
@@ -68,9 +78,9 @@ export const panel = {
     "Es usted. Para pedir a nombre de otra persona, marque la casilla de arriba.",
   saldoSinCalcular: "Sin calcular",
   avisoParametrosPropio:
-    "Su saldo de vacaciones no se puede calcular porque Talento Humano todavía no configuró los parámetros de vacaciones. Avise a Talento Humano.",
+    "Su saldo de vacaciones no se puede calcular porque falta un dato de configuración. Avise a Talento Humano.",
   avisoParametrosTH:
-    "El saldo no se puede calcular porque faltan parámetros de vacaciones (días por año, máximo acumulable y horas que equivalen a un día). Regístrelos en «Ajustes del sistema», «Vacaciones y asistencia».",
+    "El saldo no se puede calcular porque falta el máximo acumulable, las horas que equivalen a un día o la tasa mensual de un régimen. Configure cada dato en «Ajustes del sistema».",
   abrirAjustes: "Abrir «Ajustes del sistema»",
   avisoSaldoInsuficiente: "Pide más días de los que tiene disponibles. Reduzca las fechas.",
   duracionDias: "{n} días",

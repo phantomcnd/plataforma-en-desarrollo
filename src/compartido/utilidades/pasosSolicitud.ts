@@ -22,8 +22,8 @@ const etapaTitulo = (etapa: unknown) =>
 
 /**
  * Pasos de la solicitud, como la «Ruta de solicitud» de Latacunga: lo que ya se decidió (verde o rojo), a quién le toca
- * ahora (ámbar) y lo que falta (gris). Lo decidido lo manda el servidor; lo que falta se deduce del estado: con primera
- * aprobación (jefe) y después la final (Talento Humano o Administrador).
+ * ahora (ámbar) y lo que falta (gris). Lo decidido lo manda el servidor; lo que falta se deduce del estado: primera
+ * aprobación cuando aplica y después la final (Talento Humano o Administrador).
  */
 export function pasosDeLaSolicitud(d: Fila, pasos: unknown[]): Paso[] {
   const lista: Paso[] = pasos.map((p) => {

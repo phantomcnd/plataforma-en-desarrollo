@@ -13,6 +13,7 @@ import { camposPersona } from "@/compartido/utilidades/campoPersona";
 import { bloqueada } from "@/compartido/utilidades/solicitud";
 import { hoyEcuador } from "@/compartido/utilidades/fecha";
 import { ResumenSolicitud } from "../componentes/ResumenSolicitud";
+import { flujo } from "@/compartido/textos/flujo";
 
 export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<string, string> }) {
   const [abierto, setAbierto] = useState(true);
@@ -157,6 +158,11 @@ export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<s
       subtitulo={textos.subtitulos.propias}
       volver={listaSolicitudes(resumen.data?.rol, !esTH)}
     >
+      {resumen.data?.rol === "jefe" && (
+        <p role="status" className="mb-4 max-w-3xl rounded-md border border-border bg-muted/40 p-3">
+          {flujo.solicitudJefe}
+        </p>
+      )}
       {abierto && (
         <Formulario
           titulo={etiqueta(tipo)}

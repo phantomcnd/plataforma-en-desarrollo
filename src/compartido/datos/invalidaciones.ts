@@ -16,6 +16,7 @@ export const invalidaciones: Record<string, string[]> = {
     "listar_solicitudes",
     "detalle_solicitud",
     "bandeja_aprobacion",
+    "avisos_pendientes",
     "saldo_vacaciones",
     "mi_resumen",
     "agenda_mes",
@@ -30,6 +31,7 @@ export const invalidaciones: Record<string, string[]> = {
     "listar_solicitudes",
     "detalle_solicitud",
     "bandeja_aprobacion",
+    "avisos_pendientes",
     "mi_resumen",
     "agenda_mes",
     "avisos_pendientes",
@@ -78,6 +80,7 @@ export const invalidaciones: Record<string, string[]> = {
   ],
   mover_a_departamento: [
     "flujo_aprobacion",
+    "configuracion_aprobador_jefes",
     "listar_personal",
     "ficha_personal",
     "listar_catalogo",
@@ -92,6 +95,7 @@ export const invalidaciones: Record<string, string[]> = {
     "indicadores",
     "reporte_general",
     "buscar_personas",
+    "configuracion_aprobador_jefes",
   ],
   guardar_funcionario: [
     "listar_personal",
@@ -102,6 +106,7 @@ export const invalidaciones: Record<string, string[]> = {
     "reporte_general",
     "buscar_personas",
     "listar_cuentas",
+    "configuracion_aprobador_jefes",
   ],
   registrar_ajuste_saldo: [
     "saldo_vacaciones",
@@ -123,6 +128,7 @@ export const invalidaciones: Record<string, string[]> = {
     "listar_cuentas",
     "buscar_personas",
     "historial_expediente",
+    "configuracion_aprobador_jefes",
   ],
   reactivar_funcionario: [
     "listar_personal",
@@ -137,6 +143,7 @@ export const invalidaciones: Record<string, string[]> = {
     "listar_cuentas",
     "buscar_personas",
     "historial_expediente",
+    "configuracion_aprobador_jefes",
   ],
   registrar_novedad: [
     "listar_novedades",
@@ -146,9 +153,28 @@ export const invalidaciones: Record<string, string[]> = {
   ],
   guardar_planificacion: ["listar_planificacion", "agenda_mes", "mi_resumen", "avisos_pendientes"],
   marcar_aviso_leido: ["avisos_pendientes"],
-  invitar_cuenta: ["listar_cuentas", "listar_personal"],
-  asignar_rol: ["listar_cuentas", "listar_personal", "mi_resumen"],
-  vincular_cuenta_ficha: ["listar_cuentas", "listar_personal", "ficha_personal", "mi_resumen"],
+  invitar_cuenta: ["listar_cuentas", "listar_personal", "configuracion_aprobador_jefes"],
+  asignar_rol: [
+    "listar_cuentas",
+    "listar_personal",
+    "mi_resumen",
+    "configuracion_aprobador_jefes",
+    "bandeja_aprobacion",
+    "avisos_pendientes",
+  ],
+  vincular_cuenta_ficha: [
+    "listar_cuentas",
+    "listar_personal",
+    "ficha_personal",
+    "mi_resumen",
+    "configuracion_aprobador_jefes",
+  ],
+  configurar_aprobador_jefes: [
+    "configuracion_aprobador_jefes",
+    "mi_resumen",
+    "bandeja_aprobacion",
+    "avisos_pendientes",
+  ],
   // Un parámetro de vacaciones cambia el saldo calculado.
   guardar_catalogo: [
     "flujo_aprobacion",

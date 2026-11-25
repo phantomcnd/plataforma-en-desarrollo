@@ -6,7 +6,7 @@ import { valor } from "@/compartido/utilidades/valor";
 import { hoyEcuador } from "@/compartido/utilidades/fecha";
 
 /**
- * El saldo de vacaciones se calcula solo (2,5 días al terminar cada mes, decisión del dueño 23/11/2026).
+ * El saldo de vacaciones se calcula solo con la tasa mensual del régimen laboral.
  * Lo único que se registra a mano es una corrección, que suma o resta días con su motivo: por ejemplo,
  * los días que la persona traía de años anteriores.
  */

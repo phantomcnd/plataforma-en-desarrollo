@@ -74,7 +74,11 @@ export function Detalle({ id }: { id: string }) {
       volver={
         q.data &&
         resumen.data &&
-        listaSolicitudes(resumen.data.rol, q.data["empleado_id"] === resumen.data.funcionario_id)
+        (q.data["empleado_id"] === resumen.data.funcionario_id
+          ? listaSolicitudes(resumen.data.rol, true)
+          : resumen.data.puede_aprobar_jefes
+            ? "/por-aprobar"
+            : listaSolicitudes(resumen.data.rol, false))
       }
       // Solo aprobar o rechazar, y solo a quien le toca decidir (lo dice el servidor). Nadie anula: la solicitud
       // cumple su ciclo y cada decisión queda en «Decisiones de la solicitud».

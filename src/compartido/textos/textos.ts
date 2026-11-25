@@ -65,7 +65,7 @@ export const textos = {
   },
   estados: {
     pendiente: "Pendiente",
-    aprobada_jefe: "Aprobada por jefe",
+    aprobada_jefe: "Primera aprobación completada",
     aprobada: "Aprobada",
     aprobado: "Aprobado",
     rechazada: "Rechazada",
@@ -126,6 +126,7 @@ export const textos = {
     planificacion:
       "La planificación es solo un plan: no descuenta días ni reemplaza a la solicitud.",
     aprobaciones: "Solicitudes que esperan su decisión.",
+    aprobadorJefes: "Solicitudes de personas con rol Jefe que esperan la primera aprobación.",
     novedades: "Las novedades son solo informativas: no cambian atrasos, faltas ni saldos.",
     agenda: "Vacaciones y permisos del mes.",
     indicadores:
@@ -155,6 +156,7 @@ export const textos = {
     tipo_documento: "Tipo de documento",
     correo: "Correo",
     regimen_id: "Régimen laboral",
+    dias_vacaciones_mes: "Días de vacaciones por mes",
     horario_id: "Horario",
     horario: "Horario",
     nombre: "Nombre",

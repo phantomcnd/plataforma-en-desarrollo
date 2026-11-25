@@ -33,7 +33,8 @@ export const descripcionCatalogo: Record<keyof typeof catalogos, string> = {
   tipos_permiso:
     "Los permisos que el personal puede pedir: por ejemplo, cita médica o calamidad doméstica.",
   tipos_novedad: "Las novedades que Talento Humano anota en la ficha (solo informativas).",
-  regimenes: "El régimen laboral de cada persona (por ejemplo, LOSEP o Código de Trabajo).",
+  regimenes:
+    "Cada régimen define cuántos días de vacaciones gana una persona al terminar cada mes. Valores iniciales: Código de Trabajo 1,25; LOSEP y COESCOP 2,5 días.",
   parametros:
     "Los números con los que el sistema calcula las vacaciones, los avisos y la asistencia.",
 };
@@ -52,6 +53,11 @@ export const camposAjustes: Record<
   horas_turno: { titulo: "Horas que dura el turno", placeholder: "Ej: 24" },
   horas_descanso: { titulo: "Horas de descanso entre turnos", placeholder: "Ej: 48" },
   hora_inicio: { titulo: "Hora en que empieza el turno" },
+  dias_vacaciones_mes: {
+    titulo: "Días de vacaciones por mes",
+    ayuda:
+      "Se suman al saldo al terminar cada mes. Use 1,25 para Código de Trabajo y 2,5 para LOSEP o COESCOP. Cambiar esta tasa recalcula los saldos del régimen.",
+  },
   fecha_inicio_ciclo: {
     titulo: "Fecha de un turno de este grupo",
     ayuda: "Cualquier día en que este grupo empezó un turno. Desde ahí se calcula la rotación.",
@@ -99,13 +105,6 @@ type Parametro = {
   grupo: "vacaciones" | "asistencia";
 };
 export const parametros: Record<string, Parametro> = {
-  dias_vacaciones_anio: {
-    nombre: "Días de vacaciones por año",
-    unidad: "días",
-    grupo: "vacaciones",
-    ayuda:
-      "Se reparten por mes: con 30 días, cada persona gana 2,5 días al terminar cada mes (desde enero o desde su mes de ingreso).",
-  },
   maximo_acumulable_dias: {
     nombre: "Máximo de días acumulados",
     unidad: "días",
@@ -140,11 +139,10 @@ export const parametros: Record<string, Parametro> = {
 };
 export const textosParametros = {
   explicacion:
-    "Ya vienen con valores puestos. Cámbielos solo si la institución lo decide; el cambio rige desde hoy.",
+    "Las tasas de vacaciones se configuran en «Regímenes laborales». Estos valores completan el cálculo y los avisos; un cambio rige desde hoy.",
   vacaciones: "Vacaciones",
   asistencia: "Asistencia",
   registrar: "Registrar",
   cambiar: "Cambiar",
-  porMes: "= {n} días por mes",
   guardado: "Parámetro guardado.",
 };

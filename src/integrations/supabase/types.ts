@@ -177,6 +177,35 @@ export type Database = {
           },
         ]
       }
+      aprobador_solicitudes_jefes: {
+        Row: {
+          actualizado_en: string
+          actualizado_por: string | null
+          empleado_id: string | null
+          id: string
+        }
+        Insert: {
+          actualizado_en?: string
+          actualizado_por?: string | null
+          empleado_id?: string | null
+          id?: string
+        }
+        Update: {
+          actualizado_en?: string
+          actualizado_por?: string | null
+          empleado_id?: string | null
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aprobador_solicitudes_jefes_empleado_id_fkey"
+            columns: ["empleado_id"]
+            isOneToOne: false
+            referencedRelation: "empleados"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       departamentos: {
         Row: {
           activo: boolean
@@ -730,16 +759,19 @@ export type Database = {
       regimenes: {
         Row: {
           activo: boolean
+          dias_vacaciones_mes: number
           id: string
           nombre: string
         }
         Insert: {
           activo?: boolean
+          dias_vacaciones_mes: number
           id?: string
           nombre: string
         }
         Update: {
           activo?: boolean
+          dias_vacaciones_mes?: number
           id?: string
           nombre?: string
         }
@@ -807,6 +839,7 @@ export type Database = {
           adjunto_path: string | null
           anticipo_vacaciones: boolean
           aprobador: string | null
+          aprobador_jefes_id: string | null
           archivo_path: string | null
           cantidad: number | null
           categoria: string | null
@@ -849,6 +882,7 @@ export type Database = {
           adjunto_path?: string | null
           anticipo_vacaciones?: boolean
           aprobador?: string | null
+          aprobador_jefes_id?: string | null
           archivo_path?: string | null
           cantidad?: number | null
           categoria?: string | null
@@ -891,6 +925,7 @@ export type Database = {
           adjunto_path?: string | null
           anticipo_vacaciones?: boolean
           aprobador?: string | null
+          aprobador_jefes_id?: string | null
           archivo_path?: string | null
           cantidad?: number | null
           categoria?: string | null
@@ -930,6 +965,13 @@ export type Database = {
           unidad?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "solicitudes_aprobador_jefes_id_fkey"
+            columns: ["aprobador_jefes_id"]
+            isOneToOne: false
+            referencedRelation: "empleados"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "solicitudes_departamento_id_fkey"
             columns: ["departamento_id"]
@@ -1181,6 +1223,8 @@ export type Database = {
         Returns: Json
       }
       candidatos_reemplazo: { Args: { p_empleado_id?: string }; Returns: Json }
+      configuracion_aprobador_jefes: { Args: never; Returns: Json }
+      configurar_aprobador_jefes: { Args: { p_empleado_id?: string | null }; Returns: Json }
       catalogo_opciones: {
         Args: {
           p_catalogo: string
@@ -1552,6 +1596,9 @@ export type Database = {
       sitap_exigir: { Args: { p_th?: boolean }; Returns: undefined }
       sitap_ficha: { Args: never; Returns: string }
       sitap_jefe: { Args: { p_id: string }; Returns: boolean }
+      sitap_es_aprobador_jefes: { Args: never; Returns: boolean }
+      sitap_asignado_aprobador_jefes: { Args: { p_solicitud_id: string }; Returns: boolean }
+      sitap_aprobador_jefes: { Args: { p_solicitud_id: string }; Returns: boolean }
       sitap_rol: {
         Args: never
         Returns: Database["public"]["Enums"]["app_role"]

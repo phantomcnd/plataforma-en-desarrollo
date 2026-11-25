@@ -8,6 +8,9 @@ export type Resumen = {
   funcionario_id: string | null;
   nombre: string;
   tipo_personal: string | null;
+  cargo: string | null;
+  departamento: string | null;
+  puede_aprobar_jefes: boolean;
   personal_activo: number;
   pendientes: number;
   estado_cuenta: string;

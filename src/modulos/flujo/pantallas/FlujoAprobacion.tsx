@@ -14,6 +14,7 @@ import { rolesDe } from "@/compartido/utilidades/permisos";
 import { PasosFlujo } from "../componentes/PasosFlujo";
 import { ElegirDepartamento } from "../componentes/ElegirDepartamento";
 import { ElegirJefe } from "../componentes/ElegirJefe";
+import { AprobadorJefes } from "../componentes/AprobadorJefes";
 import { motivoNoJefe, puedeSerJefe } from "../componentes/reglas";
 import {
   TarjetaDepartamento,
@@ -144,6 +145,7 @@ export function FlujoAprobacion() {
       {q.data && (
         <>
           <PasosFlujo aprobadores={q.data.aprobacion_final} />
+          <AprobadorJefes />
           <section aria-labelledby="titulo-tablero">
             <h2 id="titulo-tablero" className="text-lg font-bold">
               {flujo.tablero}

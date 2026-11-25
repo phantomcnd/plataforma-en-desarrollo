@@ -36,7 +36,10 @@ export function Menu() {
         {q.data && (
           <MenuGrupos
             items={secciones.filter(
-              (s) => s.roles.includes(q.data.rol) && (!s.ficha || Boolean(q.data.funcionario_id)),
+              (s) =>
+                (s.roles.includes(q.data.rol) ||
+                  (s.aprobadorJefes && q.data.puede_aprobar_jefes)) &&
+                (!s.ficha || Boolean(q.data.funcionario_id)),
             )}
             path={path}
             plegado={plegado}

@@ -70,7 +70,7 @@ export const tablero = {
   saldos: {
     titulo: "¿Cuántos días le quedan a cada persona?",
     ayuda:
-      "Se ganan 2,5 días al terminar cada mes. «Disponible» descuenta además lo que está en trámite.",
+      "Los días se acumulan al terminar cada mes según el régimen laboral. «Disponible» descuenta además lo que está en trámite.",
     personas: "Personas",
     total: "Días por tomar (todos)",
     promedio: "Promedio por persona",

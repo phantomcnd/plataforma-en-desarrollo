@@ -15,6 +15,8 @@ export type Seccion = {
   grupo?: Grupo;
   /** Solo se muestra si la cuenta tiene ficha. */
   ficha?: true;
+  /** Acceso adicional para la persona designada como aprobadora de solicitudes de jefes. */
+  aprobadorJefes?: true;
 };
 export const secciones: Seccion[] = [
   { ruta: "/panel", titulo: textos.titulos.inicio, roles: todos },
@@ -39,6 +41,7 @@ export const secciones: Seccion[] = [
     titulo: textos.titulos.aprobaciones,
     roles: conEquipo,
     grupo: "tramites",
+    aprobadorJefes: true,
   },
   { ruta: "/solicitudes", titulo: textos.titulos.solicitudes, roles: gestion, grupo: "tramites" },
   {

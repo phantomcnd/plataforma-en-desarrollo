@@ -38,7 +38,12 @@ export function ElegirDepartamento({
                   onClick={() => alElegir(d)}
                   className="w-full rounded-md border border-border bg-background p-3 text-left font-medium hover:border-primary hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-primary"
                 >
-                  {d.nombre}
+                  <span className="block font-medium">{d.nombre}</span>
+                  <span className="block text-sm font-normal text-muted-foreground">
+                    {d.jefe
+                      ? `${flujo.jefe}: ${d.jefe.nombres}${d.jefe.cargo ? ` · ${d.jefe.cargo}` : ""}`
+                      : flujo.sinJefeAsignado}
+                  </span>
                 </button>
               </li>
             ))}
