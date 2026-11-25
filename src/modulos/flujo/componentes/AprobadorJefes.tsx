@@ -13,11 +13,14 @@ type PersonaAprobadora = {
   nombres: string;
   cargo: string | null;
   departamento: string | null;
+  rol: "jefe" | "funcionario" | "talento_humano" | "administrador" | null;
 };
 type Configuracion = {
   asignado: PersonaAprobadora | null;
   candidatos: PersonaAprobadora[];
 };
+const etiquetaRol = (rol: PersonaAprobadora["rol"]) =>
+  rol === "funcionario" ? textos.roles.funcionario : rol ? flujo.roles[rol] : "";
 
 /** Quién da la primera aprobación cuando pide una persona con rol Jefe (lo elige Talento Humano o el Administrador). */
 export function AprobadorJefes() {
@@ -46,8 +49,9 @@ export function AprobadorJefes() {
                 {asignado.codigo} · {asignado.nombres}
               </p>
               <p className="text-sm text-muted-foreground">
-                {[asignado.cargo, asignado.departamento].filter(Boolean).join(" · ")} ·{" "}
-                {textos.roles.funcionario}
+                {[asignado.cargo, asignado.departamento, etiquetaRol(asignado.rol)]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
             </div>
           ) : q.isPending ? (
@@ -94,7 +98,7 @@ export function AprobadorJefes() {
                   p.nombres,
                   p.cargo,
                   p.departamento || flujo.aprobadorJefesPersonaSinDepto,
-                  textos.roles.funcionario,
+                  etiquetaRol(p.rol),
                 ]
                   .filter(Boolean)
                   .join(" · "),

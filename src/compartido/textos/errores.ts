@@ -23,9 +23,9 @@ export const errores = {
   SIN_APROBADOR:
     "Su solicitud quedó pendiente porque no hay otra persona que pueda aprobarla. Talento Humano y el Administrador pueden verla.",
   APROBADOR_JEFES_NO_CONFIGURADO:
-    "No está configurado el funcionario que revisa las solicitudes de jefes. Talento Humano puede elegirlo en «Flujo de aprobación».",
+    "No está configurada la persona que revisa primero las solicitudes de Jefes. Talento Humano puede elegirla en «Flujo de aprobación».",
   APROBADOR_JEFES_INVALIDO:
-    "Elija una persona activa con cuenta de Funcionario para revisar las solicitudes de jefes.",
+    "Elija una persona activa, con ficha y cuenta habilitada, que no tenga rol Jefe.",
   MAXIMO_EXCEDIDO:
     "Este tipo de permiso supera el máximo por solicitud. Reduzca las fechas o elija otro tipo.",
   FECHAS_INVALIDAS: "Las fechas u horas no son correctas. Revise el inicio y el fin.",

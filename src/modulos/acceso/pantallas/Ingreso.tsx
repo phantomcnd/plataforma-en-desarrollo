@@ -65,21 +65,20 @@ export function Ingreso({ modo = "ingreso" }: { modo?: Modo }) {
           <p className="font-display text-4xl font-bold leading-tight">{textos.institucion}</p>
           <div className="mt-4 h-1 w-20 bg-accent" />
         </div>
-        <div />
+        <div className="max-w-sm border-t border-primary-foreground/20 pt-4 text-xs text-primary-foreground/75">
+          <p className="mb-2 font-semibold uppercase tracking-wider">{textos.acceso.creadoPor}</p>
+          <ul className="space-y-1">
+            {textos.acceso.autores.map((autor) => (
+              <li key={autor}>{autor}</li>
+            ))}
+          </ul>
+        </div>
       </div>
       <div className="flex items-center justify-center p-6">
         <div className="w-full max-w-sm rounded-lg border border-border bg-card p-6 shadow-panel">
-          <div className="mb-2 flex items-center gap-3">
+          <div className="mb-4 flex items-center gap-3 md:hidden">
             <Flame aria-hidden="true" className="size-7 text-primary" />
             <p className="text-3xl font-extrabold text-primary">{textos.marca}</p>
-          </div>
-          <div className="mb-6 text-sm text-muted-foreground">
-            <p className="font-medium">{textos.acceso.creadoPor}</p>
-            <ul>
-              {textos.acceso.autores.map((autor) => (
-                <li key={autor}>{autor}</li>
-              ))}
-            </ul>
           </div>
           <h1 className="text-2xl font-bold">{titulos[modo]}</h1>
           {modo === "ingreso" && (

@@ -547,6 +547,13 @@
       "when": 1795612008000,
       "tag": "0077_aprobador_solicitudes_jefes",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1795612009000,
+      "tag": "0078_aprobador_jefes_no_jefes",
+      "breakpoints": true
     }
   ]
 }

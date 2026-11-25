@@ -94,7 +94,7 @@ Abreviaturas: **B** = `01-BACKEND.md` §11, **F** = `02-FRONTEND.md` §11.A, **U
 - **B9:** los permisos institucionales también justifican automáticamente. Los permisos en días cuentan días calendario.
 
 **Aprobaciones**
-- **B7:** las solicitudes de un Administrador se saltan la primera aprobación, igual que las del Jefe.
+- **B7:** las solicitudes de un Administrador se saltan la primera aprobación; las de una persona con rol Jefe pasan por la persona designada y luego por la aprobación final de TH/Admin.
 - **B8:** **una misma cuenta no da las dos aprobaciones** de una solicitud, y quien la registró a nombre de otro no puede aprobarla.
 - **B13:** la baja anula también las solicitudes en «Aprobada por jefe» y las aprobadas con fechas futuras, y devuelve los días.
 - **B14:** si un jefe pierde el rol, se da de baja o cambia de departamento, sus departamentos quedan «Sin jefe» y TH recibe un aviso.

@@ -125,7 +125,7 @@ Siga esta guía junto con `REGLAS-NEGOCIO.md` (versión 2). Si algo no está def
 - Columnas: Funcionario · Tipo · Fechas · Días u horas · Estado · Enviada el. Si corresponde, agregue la etiqueta «Sin jefe asignado».
 - Acciones: **Ver**, **Aprobar** (confirmación simple) y **Rechazar** (ventana con motivo obligatorio). Anular siempre pide el motivo con la misma ventana.
 - El detalle muestra: datos, adjuntos, reemplazo, cruces y el saldo (este último solo para Talento Humano y el Administrador).
-- El solicitante ve una **línea de tiempo**: Enviada → Jefe → Talento Humano → Resultado, con fecha y nombre en cada paso, y el motivo si fue rechazada.
+- El solicitante ve una **línea de tiempo**: Enviada → Primera aprobación → Talento Humano → Resultado, con fecha y nombre en cada paso, y el motivo si fue rechazada. Para una persona con rol Jefe, la primera aprobación la da la persona designada en «Flujo de aprobación».
 
 **Glosario (un solo nombre para cada cosa)**
 - Solicitud · Primera aprobación · Aprobación final · Ajuste de saldo · Justificación · Novedad · Reemplazo · Ya gozada.

@@ -14,7 +14,7 @@ export const textos = {
   panel,
   hecho,
   marca: "SITAP",
-  institucion: "Cuerpo de Bomberos del Cantón Latacunga",
+  institucion: "Sistema Integral de Talento Humano, Asistencia y Permisos",
   comun: {
     guardar: "Guardar cambios",
     cambiarJefe: "Cambiar jefe",

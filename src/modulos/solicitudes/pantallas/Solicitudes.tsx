@@ -66,6 +66,8 @@ export function Solicitudes({
   };
   const hayFiltros = !bandeja && Boolean(estado || tipo);
   const nombre = decision ? valor(decision.fila["nombres"]) : "";
+  const esSuplente = Boolean(decision && esTH && decision.fila["soy_aprobador_designado"] !== true);
+  const consecuencia = decision ? consecuenciaAprobar(decision.fila, esSuplente) : "";
   return (
     <Pagina
       titulo={
@@ -196,8 +198,8 @@ export function Solicitudes({
         ]}
         columnasMovil={["numero", "tipo", "fecha_desde", "estado"]}
         celda={(c, f) =>
-          // Si hay funcionario encargado, esa solicitud sí lleva primera aprobación aunque el departamento no tenga jefe.
-          c === "estado" && f["sin_jefe"] === true && f["primera_por_funcionario"] !== true ? (
+          // Si hay persona designada, la solicitud tiene primera aprobación aunque el departamento no tenga jefe.
+          c === "estado" && f["sin_jefe"] === true && f["primera_por_designado"] !== true ? (
             <span className="grid gap-1">
               <Estado valor={String(f[c])} label={valor(f[c])} />
               <span className="text-muted-foreground">{etiqueta("sin_jefe")}</span>
@@ -250,16 +252,14 @@ export function Solicitudes({
           etiquetaEnviar={textos.tandaFinal.siAprobar}
           resumen={
             <div className="grid gap-2">
-              {consecuenciaAprobar(decision.fila, esTH) && (
-                <p className="font-semibold">{consecuenciaAprobar(decision.fila, esTH)}</p>
-              )}
+              {consecuencia && <p className="font-semibold">{consecuencia}</p>}
               <p>
                 {nombre} · {valor(decision.fila["tipo"])} · {valor(decision.fila["fecha_desde"])} –{" "}
                 {valor(decision.fila["fecha_hasta"])}
                 {decision.fila["duracion"] ? ` · ${valor(decision.fila["duracion"])}` : ""}
               </p>
               {decision.fila["sin_jefe"] === true &&
-                decision.fila["primera_por_funcionario"] !== true && (
+                decision.fila["primera_por_designado"] !== true && (
                   <p className="text-muted-foreground">{textos.detalle.sinJefeAviso}</p>
                 )}
               <Link
@@ -271,7 +271,7 @@ export function Solicitudes({
               </Link>
             </div>
           }
-          exito={(_, respuesta) => mensajeAprobacion(respuesta, nombre, esTH)}
+          exito={(_, respuesta) => mensajeAprobacion(respuesta, nombre, esSuplente)}
           convertir={() => ({ p_solicitud_id: decision.fila["id"] })}
           alCerrar={() => setDecision(undefined)}
         />

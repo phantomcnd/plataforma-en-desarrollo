@@ -62,8 +62,9 @@ export function Detalle({ id }: { id: string }) {
     </>
   );
   // Quién sigue si se aprueba: lo dice el servidor (`requiere_primera`), no se adivina por el estado.
-  // Talento Humano o Administrador que da la primera aprobación la da en lugar del jefe.
-  const enLugarDelJefe = esGestion(resumen.data?.rol);
+  // TH/Admin solo aparece como suplente si no es la persona designada para esta solicitud.
+  const enLugarDelJefe =
+    esGestion(resumen.data?.rol) && q.data?.["soy_aprobador_designado"] !== true;
   const aprobarTexto = q.data ? consecuenciaAprobar(q.data, enLugarDelJefe) : "";
   const sinPrimera = estado === "pendiente" && q.data?.["requiere_primera"] === false;
   const adjunto = typeof q.data?.["adjunto_path"] === "string" ? q.data["adjunto_path"] : "";

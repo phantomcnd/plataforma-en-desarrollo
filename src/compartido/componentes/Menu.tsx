@@ -99,7 +99,10 @@ export function Menu() {
           >
             <PanelLeft aria-hidden="true" />
           </Button>
-          <p className="min-w-0 flex-1 text-base font-semibold">{textos.institucion}</p>
+          <p className="min-w-0 flex-1 text-base font-semibold">
+            <span className="hidden xl:inline">{textos.institucion}</span>
+            <span className="xl:hidden">{textos.marca}</span>
+          </p>
           <CampanaAvisos />
           <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gradient-primary text-base font-bold text-primary-foreground">
             {q.data?.nombre?.slice(0, 2).toUpperCase()}

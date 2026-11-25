@@ -45,9 +45,9 @@ Supabase (PostgreSQL 15+). Fuentes: `REGLAS-NEGOCIO.md` v2, `GUIA-DISENO.md`, `A
 
 | Tabla | Columnas |
 |---|---|
-| `solicitudes` | tipo (`vacaciones`/`permiso_personal`/`permiso_institucional`/`justificacion`) · empleado_id · departamento_id (copia para la ruta; se actualiza en trámite) · tipo_permiso_id · fecha_desde/hasta · hora_desde/hasta · unidad (`dias`/`horas`) · cantidad numeric(10,4) (la calcula el servidor) · descuenta_vacaciones (copia del tipo) · dias_descuento numeric(10,4) · destino · motivo · reemplazo_id · justifica (`atraso`/`falta`/`salida_anticipada`) · adjunto_path · estado (los 5) · requiere_primera · sin_jefe · `aprobador_jefes_id` (funcionario asignado cuando solicita alguien con rol Jefe) · registrado_por · motivo_resolucion · `rango` tsrange **generada** (días: [desde, hasta+1); horas: [fecha+hora_desde, fecha+hora_hasta)) · creado_en |
+| `solicitudes` | tipo (`vacaciones`/`permiso_personal`/`permiso_institucional`/`justificacion`) · empleado_id · departamento_id (copia para la ruta; se actualiza en trámite) · tipo_permiso_id · fecha_desde/hasta · hora_desde/hasta · unidad (`dias`/`horas`) · cantidad numeric(10,4) (la calcula el servidor) · descuenta_vacaciones (copia del tipo) · dias_descuento numeric(10,4) · destino · motivo · reemplazo_id · justifica (`atraso`/`falta`/`salida_anticipada`) · adjunto_path · estado (los 5) · requiere_primera · sin_jefe · `aprobador_jefes_id` (persona con cuenta activa y rol distinto de Jefe, asignada para la primera aprobación cuando solicita alguien con rol Jefe) · registrado_por · motivo_resolucion · `rango` tsrange **generada** (días: [desde, hasta+1); horas: [fecha+hora_desde, fecha+hora_hasta)) · creado_en |
 | | **CHECK por tipo:** vacaciones (sin tipo_permiso, días enteros, descuenta) · personal (ámbito personal) · institucional (ámbito institucional, destino y horas, `descuenta=false`) · justificación (justifica+motivo, desde=hasta). rechazada/anulada ⇒ motivo_resolucion. **EXCLUDE gist (empleado_id =, rango &&) donde tipo≠justificacion y estado en pendiente/aprobada_jefe/aprobada** = sin cruces en la base. Único parcial de justificación (empleado, fecha, justifica) en trámite o aprobada |
-| `aprobador_solicitudes_jefes` | fila única de configuración · `empleado_id` del funcionario que da la primera aprobación de solicitudes de personas con rol Jefe · actualización registrada en historial. Empieza con BCL-028 si su ficha y cuenta cumplen los requisitos. |
+| `aprobador_solicitudes_jefes` | fila única de configuración · `empleado_id` de la persona que da la primera aprobación de solicitudes de personas con rol Jefe; debe tener ficha, cuenta activa y un rol distinto de Jefe · actualización registrada en historial. Empieza con BCL-028 si su ficha y cuenta cumplen los requisitos. |
 | `solicitud_pasos` | solicitud_id · etapa (`primera`/`final`/`anulacion`) · decision (`aprobada`/`rechazada`/`anulada`) · decidido_por · empleado_id (ficha del decisor) · rol · como_suplente · motivo · decidido_en · **único (solicitud_id, etapa)**. Fuente de la línea de tiempo y de «quién aprobó primero/final» |
 | `ajustes_saldo` | empleado_id · tipo (`inicial`/`correccion`) · dias (≠0; inicial ≥0) · fecha_corte · motivo **obligatorio** · solicitud_id · registrado_por. **Único parcial (empleado_id) si `inicial`** |
 | `planificacion_vacaciones` | empleado_id · fecha_desde/hasta · nota · estado (`activa`/`anulada`) · motivo_anulacion · registrado_por · EXCLUDE sin cruce entre activas de la misma persona |
@@ -97,6 +97,7 @@ S=SELECT, I=INSERT, U=UPDATE; **DELETE/TRUNCATE nunca**. Toda política exige `c
 | Desde | Acción | Quién | Hacia |
 |---|---|---|---|
 | pendiente con `requiere_primera` | aprobar | jefe de su departamento, o TH/Admin como suplente (`como_suplente`) | aprobada_jefe |
+| solicitud de una persona con rol Jefe | primera aprobación | persona designada activa, con cuenta y rol distinto de Jefe | aprobada_jefe; después exige aprobación final de TH/Admin |
 | pendiente sin primera, o aprobada_jefe | aprobar | TH/Admin ≠ solicitante | aprobada |
 | pendiente / aprobada_jefe | rechazar (motivo) | quien aprueba esa etapa | rechazada |
 | pendiente | anular (motivo) | solicitante o TH/Admin | anulada |
@@ -214,7 +215,7 @@ Nombres «hoy» tomados de AUDITORIA; **M0 los confirma contra `information_sche
 | P6 | Funcionario → `reporte_*`, `indicadores`; Jefe → `invitar_cuenta`, `asignar_rol`, `registrar_novedad`; TH → `invitar_cuenta`, `asignar_rol`, `vincular_cuenta_ficha` | `SIN_PERMISO` |
 | P7 | Cuenta inactiva → leer y llamar RPC; cuenta sin ficha (no Admin) → crear solicitud | 0 filas / `CUENTA_INACTIVA`; `SIN_FICHA` |
 | P8 | Estados: cada flecha de §4 y cada no permitida | válidas OK; resto `ESTADO_INVALIDO` |
-| P9 | Autoaprobación con los 4 roles; único TH + Admin; sin aprobador; solicitud de Jefe con funcionario designado y luego aprobación final; configuración vacía; `sin_jefe`; TH suplente (`como_suplente`); cambio de departamento o jefe re-rutea pendientes y no toca `aprobada_jefe` | `AUTOAPROBACION`; solicitud de Jefe sin encargado no se envía; `sin_aprobador=true` sin error |
+| P9 | Autoaprobación con los 4 roles; único TH + Admin; sin aprobador; candidatos activos con cuenta de todos los roles salvo Jefe; solicitud de Jefe con persona designada y luego aprobación final por otra cuenta TH/Admin; si la persona designada es TH/Admin, no puede dar también la final; configuración vacía; `sin_jefe`; TH suplente (`como_suplente`); cambio de departamento o jefe re-rutea pendientes y no toca `aprobada_jefe` | `AUTOAPROBACION`; solicitud de Jefe sin encargado no se envía; `sin_aprobador=true` sin error; la aprobación final sigue pendiente tras la primera |
 | P10 | Rechazar/anular con motivo vacío o solo espacios | `MOTIVO_REQUERIDO`; estado intacto |
 | P11 | Aprobar dos veces, en dos sesiones a la vez, o aprobar y anular a la vez | un solo paso `final` y un solo descuento |
 | P12 | Saldo: ajuste 10 al 01/01 con 15 días/año ⇒ al 01/07 (181 días) ganados ≈ 7,44, saldo ≈ 17,44; tras aprobar 5 ⇒ ≈ 12,44. Con tope: aprobar 10 **después** de llegar al máximo ⇒ tope − 10 + crecimiento posterior; anular devuelve; 3 h con 8 h/día = 0,375 exacto | exacto |
@@ -240,7 +241,7 @@ Nombres «hoy» tomados de AUDITORIA; **M0 los confirma contra `information_sche
 4. Un cambio de tasa mensual en un régimen o un cambio de régimen vuelve a calcular el saldo de ese régimen con su tasa actual.
 5. Solo se recuerda el último ciclo baja/reactivación de una ficha.
 6. Solicitudes aprobadas antes de la fecha de corte del ajuste inicial (o que empiezan antes): ¿descuentan otra vez o ya están en el saldo real? El plano no las descuenta; falta confirmarlo.
-7. ¿Las solicitudes de un Administrador saltan la primera aprobación como las del Jefe? (se asumió que sí).
+7. Las solicitudes de un Administrador siguen saltando la primera aprobación. Las de una persona con rol Jefe requieren la primera aprobación designada y luego la aprobación final de TH/Admin.
 8. ¿Una misma cuenta TH puede dar la primera como suplente y también la final? ¿Quien registró a nombre de otro puede aprobarla?
 9. ¿Los permisos institucionales también justifican automáticamente (se asumió que sí)? ¿Un permiso en días cuenta días calendario o laborables (se asumió calendario)?
 10. Fechas pasadas: ¿quién puede crear solicitudes con fechas ya pasadas? ¿Se valida que el evento de una justificación exista y no esté ya cubierto?
