@@ -1,12 +1,16 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { BarraFiltros } from "@/compartido/componentes/BarraFiltros";
-import { AlertTriangle, Link2, Unlink, UserCog } from "lucide-react";
+import { AlertTriangle, Ban, Link2, Trash2, Unlink, UserCog, UserRoundX } from "lucide-react";
 import { useConsulta } from "@/compartido/datos/consultas";
 import { TODAS, type Fila, type Lista } from "@/compartido/datos/rpc";
 import { Pagina } from "@/compartido/componentes/Pagina";
 import { Buscador } from "@/compartido/componentes/Buscador";
 import { TablaDatos } from "@/compartido/componentes/TablaDatos";
 import { Button } from "@/components/ui/button";
+import { Formulario } from "@/compartido/componentes/Formulario";
+import { EliminarPersona } from "@/modulos/personal/componentes/EliminarPersona";
+import { interpolar } from "@/compartido/utilidades/plantilla";
 import { textos } from "@/compartido/textos/textos";
 import { cuentas as t } from "@/compartido/textos/cuentas";
 import { POR_PAGINA } from "@/compartido/datos/rpc";
@@ -18,6 +22,9 @@ import {
   filtrar,
   puedeCambiarRol,
   puedeDesvincular,
+  puedeDarDeBaja,
+  puedeEliminarAlta,
+  puedeCancelarInvitacion,
   puedeVincular,
   sinFicha,
   type Cuenta,
@@ -25,6 +32,8 @@ import {
 } from "../datos/cuentas";
 import { AvisoSinFicha, ResumenRoles } from "../componentes/ResumenRoles";
 import { CambiosCuenta, type Accion } from "../componentes/CambiosCuenta";
+
+type AccionCuenta = Accion | "eliminar" | "cancelar" | "baja";
 
 /** Lo que se pinta en cada celda de la lista: la persona (o por qué no puede usar el sistema) y de dónde viene la cuenta. */
 function celda(columna: string, f: Fila) {
@@ -52,6 +61,13 @@ function celda(columna: string, f: Fila) {
         {c.existente ? t.origen.antigua : t.origen.sistema}
       </span>
     );
+  if (columna === "rol" && c.departamentoJefatura)
+    return (
+      <span>
+        {textos.roles[c.rol]}
+        {` · Jefe de ${c.departamentoJefatura}`}
+      </span>
+    );
   return undefined;
 }
 
@@ -60,7 +76,7 @@ export function Cuentas() {
   const [pagina, setPagina] = useState(1);
   const [filtro, setFiltro] = useState<Filtro>("todas");
   const [buscar, setBuscar] = useState("");
-  const [cambio, setCambio] = useState<{ accion: Accion; cuenta: Cuenta }>();
+  const [cambio, setCambio] = useState<{ accion: AccionCuenta; cuenta: Cuenta }>();
   const q = useConsulta<Lista>("listar_cuentas", { p_limite: TODAS });
   const personas = useConsulta<Lista>(
     "listar_personal",
@@ -81,7 +97,7 @@ export function Cuentas() {
     setFiltro(f);
     setPagina(1);
   };
-  const abrir = (accion: Accion, cuenta: Cuenta) => setCambio({ accion, cuenta });
+  const abrir = (accion: AccionCuenta, cuenta: Cuenta) => setCambio({ accion, cuenta });
 
   return (
     <Pagina
@@ -125,43 +141,108 @@ export function Cuentas() {
           const c = aCuenta(f);
           if (c.estado === "fallida")
             return <p className="max-w-xs text-sm text-muted-foreground">{t.fallida}</p>;
-          if (!puedeCambiarRol(c))
-            return <p className="max-w-xs text-sm text-muted-foreground">{t.sinIngreso}</p>;
           return (
             <div className="flex flex-wrap gap-3">
-              <Button variant="outline" onClick={() => abrir("rol", c)}>
-                <UserCog aria-hidden="true" />
-                {t.cambiar}
-              </Button>
-              {puedeVincular(c) && (
-                <Button variant="suave" onClick={() => abrir("ficha", c)}>
-                  <Link2 aria-hidden="true" />
-                  {t.vincular}
+              {puedeCambiarRol(c) ? (
+                <>
+                  <Button variant="outline" onClick={() => abrir("rol", c)}>
+                    <UserCog aria-hidden="true" />
+                    {t.cambiar}
+                  </Button>
+                  {puedeVincular(c) && (
+                    <Button variant="suave" onClick={() => abrir("ficha", c)}>
+                      <Link2 aria-hidden="true" />
+                      {t.vincular}
+                    </Button>
+                  )}
+                  {puedeDesvincular(c) && (
+                    <Button variant="peligro" onClick={() => abrir("desvincular", c)}>
+                      <Unlink aria-hidden="true" />
+                      {t.desvincular}
+                    </Button>
+                  )}
+                  {c.empleadoId && c.estado === "activa" && c.rol !== "administrador" && (
+                    <Button asChild variant="suave">
+                      <Link to="/flujo-aprobacion">{t.configurarJefatura}</Link>
+                    </Button>
+                  )}
+                </>
+              ) : (
+                <p className="max-w-xs self-center text-sm text-muted-foreground">{t.sinIngreso}</p>
+              )}
+              {puedeEliminarAlta(c) && (
+                <Button variant="peligro" onClick={() => abrir("eliminar", c)}>
+                  <Trash2 aria-hidden="true" />
+                  {t.eliminarAlta}
                 </Button>
               )}
-              {puedeDesvincular(c) && (
-                <Button variant="peligro" onClick={() => abrir("desvincular", c)}>
-                  <Unlink aria-hidden="true" />
-                  {t.desvincular}
+              {puedeCancelarInvitacion(c) && (
+                <Button variant="peligro" onClick={() => abrir("cancelar", c)}>
+                  <Ban aria-hidden="true" />
+                  {t.cancelarInvitacion}
+                </Button>
+              )}
+              {puedeDarDeBaja(c) && (
+                <Button variant="peligro" onClick={() => abrir("baja", c)}>
+                  <UserRoundX aria-hidden="true" />
+                  {textos.comun.baja}
                 </Button>
               )}
             </div>
           );
         }}
       />
-      {cambio && (
-        <CambiosCuenta
-          key={`${cambio.cuenta.id}-${cambio.accion}`}
-          accion={cambio.accion}
-          cuenta={cambio.cuenta}
-          fichas={fichasParaVincular(personas.data?.filas ?? [], todas, t.yaTieneCuenta)}
+      {cambio &&
+        (cambio.accion === "rol" ||
+          cambio.accion === "ficha" ||
+          cambio.accion === "desvincular") && (
+          <CambiosCuenta
+            key={`${cambio.cuenta.id}-${cambio.accion}`}
+            accion={cambio.accion}
+            cuenta={cambio.cuenta}
+            fichas={fichasParaVincular(personas.data?.filas ?? [], todas, t.yaTieneCuenta)}
+            alCerrar={() => setCambio(undefined)}
+            alVerCuenta={(correo) => {
+              setCambio(undefined);
+              setFiltro("todas");
+              setBuscar(correo);
+              setPagina(1);
+            }}
+          />
+        )}
+      {cambio?.accion === "eliminar" && cambio.cuenta.invitacionEmpleadoId && (
+        <EliminarPersona
+          key={cambio.cuenta.id}
+          ficha={{ id: cambio.cuenta.invitacionEmpleadoId, nombres: cambio.cuenta.ficha }}
           alCerrar={() => setCambio(undefined)}
-          alVerCuenta={(correo) => {
-            setCambio(undefined);
-            setFiltro("todas");
-            setBuscar(correo);
-            setPagina(1);
-          }}
+          alEliminar={() => setCambio(undefined)}
+        />
+      )}
+      {cambio?.accion === "cancelar" && (
+        <Formulario
+          titulo={interpolar(t.cancelarInvitacionTitulo, { nombre: cambio.cuenta.correo })}
+          campos={[{ clave: "motivo", tipo: "area" }]}
+          nombre="cancelar_invitacion"
+          convertir={(v) => ({ p_invitacion_id: cambio.cuenta.id, p_motivo: v["motivo"] })}
+          exito={t.cancelarInvitacionHecho}
+          alCerrar={() => setCambio(undefined)}
+        />
+      )}
+      {cambio?.accion === "baja" && (
+        <Formulario
+          titulo={interpolar(t.bajaTitulo, { nombre: cambio.cuenta.ficha ?? cambio.cuenta.correo })}
+          campos={[
+            { clave: "fecha", tipo: "date" },
+            { clave: "motivo", tipo: "area" },
+          ]}
+          nombre="dar_baja_funcionario"
+          convertir={(v) => ({
+            p_empleado_id: cambio.cuenta.empleadoId ?? cambio.cuenta.invitacionEmpleadoId,
+            p_fecha_baja: v["fecha"],
+            p_motivo: v["motivo"],
+          })}
+          exito={interpolar(t.bajaHecho, { nombre: cambio.cuenta.ficha ?? cambio.cuenta.correo })}
+          alCerrar={() => setCambio(undefined)}
         />
       )}
     </Pagina>

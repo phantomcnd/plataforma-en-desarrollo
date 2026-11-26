@@ -27,7 +27,7 @@ export const panel = {
   revisar: "Revisar solicitudes",
   // Una línea bajo cada acceso de «¿Qué desea hacer?» del Inicio.
   ayudaRevisar: "Solicitudes que esperan su decisión.",
-  ayudaRevisarJefes: "Solicitudes de personas con rol Jefe.",
+  ayudaRevisarJefes: "Primera revisión designada de solicitudes de jefaturas.",
   ayudaVacaciones: "Días de descanso que se descuentan de su saldo.",
   ayudaPermiso: "Por horas o por días, para un asunto propio.",
   ayudaInstitucional: "Por trabajo fuera de su puesto. No descuenta vacaciones.",
@@ -74,6 +74,8 @@ export const panel = {
   regresaHora: "Regresa (hora)",
   ayudaOperativo:
     "Para el personal operativo se indica el día y la hora en que sale y el día y la hora en que regresa.",
+  diasLaborablesAyuda:
+    "El cálculo cuenta de lunes a viernes y excluye los feriados registrados. Los sábados y domingos no se descuentan.",
   ayudaFuncionarioPropio:
     "Es usted. Para pedir a nombre de otra persona, marque la casilla de arriba.",
   saldoSinCalcular: "Sin calcular",
@@ -108,7 +110,7 @@ export const hecho = {
   aprobadaPrimera:
     "Aprobó la solicitud de {nombre}. Falta la aprobación final de Talento Humano o del Administrador.",
   aprobadaPrimeraSuplente:
-    "Aprobó la solicitud de {nombre} en lugar del jefe. La aprobación final puede darla usted u otra cuenta de Talento Humano o Administrador.",
+    "Aprobó la solicitud de {nombre} en lugar del jefe. El visto bueno final lo puede dar usted u otra cuenta con rol Talento Humano o Administrador.",
   aprobadaSinEstado: "Se registró su aprobación de la solicitud de {nombre}.",
   rechazada: "Rechazó la solicitud de {nombre}.",
   baja: "{nombre} fue dada de baja. Sus solicitudes pendientes quedaron anuladas.",

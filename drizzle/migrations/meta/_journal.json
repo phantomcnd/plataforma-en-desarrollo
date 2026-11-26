@@ -554,6 +554,20 @@
       "when": 1795612009000,
       "tag": "0078_aprobador_jefes_no_jefes",
       "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1795612010000,
+      "tag": "0079_aprobacion_jefatura_th_y_gestion_cuentas",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1795612011000,
+      "tag": "0080_dias_laborables_en_solicitudes",
+      "breakpoints": true
     }
   ]
 }

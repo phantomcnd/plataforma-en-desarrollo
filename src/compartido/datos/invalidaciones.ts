@@ -154,6 +154,7 @@ export const invalidaciones: Record<string, string[]> = {
   guardar_planificacion: ["listar_planificacion", "agenda_mes", "mi_resumen", "avisos_pendientes"],
   marcar_aviso_leido: ["avisos_pendientes"],
   invitar_cuenta: ["listar_cuentas", "listar_personal", "configuracion_aprobador_jefes"],
+  cancelar_invitacion: ["listar_cuentas"],
   asignar_rol: [
     "listar_cuentas",
     "listar_personal",

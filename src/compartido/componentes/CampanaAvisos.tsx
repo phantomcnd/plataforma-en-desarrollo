@@ -59,7 +59,12 @@ export function CampanaAvisos() {
             const datos =
               params && typeof params === "object" && !Array.isArray(params) ? { ...params } : {};
             if (typeof datos["estado"] === "string") datos["estado"] = etiqueta(datos["estado"]);
-            const plantilla = textos.tandaFinal[tipo as keyof typeof textos.tandaFinal];
+            // Quien da el visto bueno final recibe el aviso de una solicitud ajena.
+            const clave =
+              tipo === "solicitud" && datos["siguiente"] === "aprobacion_final"
+                ? "solicitudPorAprobar"
+                : tipo;
+            const plantilla = textos.tandaFinal[clave as keyof typeof textos.tandaFinal];
             return (
               <Button
                 key={String(a["id"])}

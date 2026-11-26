@@ -13,14 +13,14 @@ const persona = (cambios: Partial<Persona>): Persona => ({
   ...cambios,
 });
 
-describe("quién puede ser jefe (la misma regla que exige el servidor, 0062)", () => {
-  it("puede: ya ingresó, cuenta activa y es Funcionario o Jefe", () => {
+describe("quién puede ser jefe (la misma regla que exige el servidor)", () => {
+  it("puede: cuenta activa con rol Funcionario, Jefe o Talento Humano", () => {
     expect(puedeSerJefe(persona({ rol: "funcionario" }))).toBe(true);
     expect(puedeSerJefe(persona({ rol: "jefe" }))).toBe(true);
+    expect(puedeSerJefe(persona({ rol: "talento_humano" }))).toBe(true);
   });
 
-  it("no puede: Talento Humano o Administrador", () => {
-    expect(puedeSerJefe(persona({ rol: "talento_humano" }))).toBe(false);
+  it("no puede: Administrador", () => {
     expect(puedeSerJefe(persona({ rol: "administrador" }))).toBe(false);
   });
 
@@ -35,7 +35,7 @@ describe("quién puede ser jefe (la misma regla que exige el servidor, 0062)", (
       persona({ rol: "", cuenta: "sin_cuenta" }),
       persona({ rol: "", cuenta: "sin_ingresar" }),
       persona({ cuenta: "inactiva" }),
-      persona({ rol: "talento_humano" }),
+      persona({ rol: "administrador" }),
     ].map(motivoNoJefe);
     expect(new Set(motivos).size).toBe(4);
     for (const m of motivos) expect(m).toContain("Ana Pérez");

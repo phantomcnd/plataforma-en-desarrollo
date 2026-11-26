@@ -3,12 +3,13 @@ import { interpolar } from "@/compartido/utilidades/plantilla";
 import type { Persona } from "./TarjetaDepartamento";
 
 /**
- * Puede ser jefe quien ya ingresó al sistema, con la cuenta activa y rol Funcionario o Jefe (0062: a un Funcionario el rol
- * Jefe se le da solo). Es lo mismo que exige el servidor: quien no ingresó, no tiene cuenta, la tiene desactivada o es
- * Talento Humano o Administrador (ya dan la aprobación final) no puede ser jefe.
+ * Puede ser jefe quien ya ingresó al sistema, con cuenta activa y rol Funcionario, Jefe o Talento Humano.
+ * La jefatura define la primera revisión; el rol Talento Humano conserva su permiso de aprobación final.
+ * Administrador no se asigna como jefe desde este flujo.
  */
 export const puedeSerJefe = (p: Persona) =>
-  p.cuenta === "activa" && (p.rol === "funcionario" || p.rol === "jefe");
+  p.cuenta === "activa" &&
+  (p.rol === "funcionario" || p.rol === "jefe" || p.rol === "talento_humano");
 
 /** Por qué una persona no puede ser jefe, en palabras (vacío si sí puede). */
 export function motivoNoJefe(p: Persona): string {

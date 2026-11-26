@@ -4,6 +4,7 @@ export const cuentas = {
   cambiar: "Cambiar rol",
   vincular: "Vincular con ficha",
   desvincular: "Quitar ficha",
+  configurarJefatura: "Configurar departamento o jefatura",
   pendiente: "Invitación pendiente",
   // Encabezado y búsqueda
   buscar: "Buscar cuenta",
@@ -11,14 +12,15 @@ export const cuentas = {
   todas: "Todas",
   // Qué hace cada rol (de REGLAS-NEGOCIO.md), en el orden en que se muestran
   rolesTitulo: "Qué puede hacer cada rol",
-  rolesAyuda: "Pulse un rol para ver solo sus cuentas.",
+  rolesAyuda:
+    "Pulse un rol para filtrar. La jefatura se configura por departamento en «Flujo de aprobación»; si la persona tiene rol Talento Humano, lo conserva.",
   cuentasN: "{n} cuentas",
   cuentaUna: "1 cuenta",
   descripcionRol: {
     administrador: "Todo lo demás, y es el único que cambia roles y vincula cuentas con fichas.",
     talento_humano:
-      "Gestiona al personal y los ajustes, y da la aprobación final de las solicitudes.",
-    jefe: "Da la primera aprobación a su departamento. Se nombra en «Flujo de aprobación».",
+      "Gestiona al personal y los ajustes, y da la aprobación final de las solicitudes. Si también dirige un departamento, conserva ambos permisos.",
+    jefe: "Da la primera revisión de su departamento. El rol Jefe no da aprobación final. Se asigna por departamento en «Flujo de aprobación».",
     funcionario: "Ve sus propios datos y pide permisos y vacaciones.",
   },
   // Aviso de cuentas que no pueden usar el sistema
@@ -44,6 +46,10 @@ export const cuentas = {
   opcionRol: "{rol}: {descripcion}",
   rolSinFicha:
     "Esta cuenta no tiene ficha vinculada. Para que sea Talento Humano, primero pulse «Vincular con ficha».",
+  conservaJefaturaRolTh:
+    "Conservará la jefatura de {departamentos} y su nuevo rol Talento Humano podrá dar el visto bueno final.",
+  retiraJefatura:
+    "Al cambiar a este rol se quitará la jefatura de {departamentos}; la aprobación de su departamento se recalculará.",
   // Vincular
   vincularTitulo: "Vincular {nombre} con una ficha",
   vincularAyuda:
@@ -57,4 +63,10 @@ export const cuentas = {
   verEsaCuenta: "Ver esa cuenta",
   desvincularPregunta:
     "¿Quitarle la ficha a {nombre}? La cuenta no se borra, pero no podrá usar el sistema hasta que le vincule otra ficha. La ficha queda libre para otra cuenta.",
+  eliminarAlta: "Eliminar alta sin historial",
+  cancelarInvitacion: "Cancelar invitación",
+  cancelarInvitacionTitulo: "Cancelar la invitación de {nombre}",
+  cancelarInvitacionHecho: "Se canceló la invitación. El registro queda guardado en el historial.",
+  bajaTitulo: "Dar de baja a {nombre}",
+  bajaHecho: "Se dio de baja a {nombre}. Su historial se conserva.",
 } as const;

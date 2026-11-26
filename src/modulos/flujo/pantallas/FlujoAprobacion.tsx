@@ -26,7 +26,7 @@ import {
 type Flujo = {
   departamentos: Departamento[];
   sin_departamento: Persona[];
-  aprobacion_final: { id: string; nombres: string; rol: string }[];
+  aprobacion_final: { id: string; nombres: string; rol: string; departamento?: string | null }[];
 };
 /** Un cambio por confirmar: quién, a qué departamento y si queda como jefe. */
 type Cambio = {
@@ -106,15 +106,18 @@ export function FlujoAprobacion() {
       avisos.push(flujo.vuelveFuncionario);
     // El jefe al que se reemplaza vuelve a Funcionario si no dirige otro departamento.
     const anterior = comoJefe ? departamento.jefe : null;
-    if (anterior && anterior.id !== persona.id)
-      avisos.push(
-        interpolar(
-          (donde.get(anterior.id)?.jefeDe.size ?? 1) > 1
+    if (anterior && anterior.id !== persona.id) {
+      const anteriorPersona = donde.get(anterior.id)?.persona ?? anterior;
+      const textoAnterior =
+        anteriorPersona.rol === "talento_humano"
+          ? flujo.anteriorConservaTalentoHumano
+          : (donde.get(anterior.id)?.jefeDe.size ?? 1) > 1
             ? flujo.anteriorSigue
-            : flujo.anteriorVuelve,
-          { nombre: anterior.nombres, departamento: departamento.nombre },
-        ),
+            : flujo.anteriorVuelve;
+      avisos.push(
+        interpolar(textoAnterior, { nombre: anterior.nombres, departamento: departamento.nombre }),
       );
+    }
     setCambio({ persona, departamento, comoJefe, quitaJefe: !comoJefe && yaDirige, avisos });
   };
   const candidatos = [...donde.values()]

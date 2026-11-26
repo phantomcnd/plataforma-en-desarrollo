@@ -10,7 +10,15 @@ import { interpolar } from "@/compartido/utilidades/plantilla";
 import { valor } from "@/compartido/utilidades/valor";
 import { eliminarPersona } from "../datos/eliminar.functions";
 /** Confirmación para eliminar a una persona creada por error (solo Administrador). */
-export function EliminarPersona({ ficha, alCerrar }: { ficha: Fila; alCerrar: () => void }) {
+export function EliminarPersona({
+  ficha,
+  alCerrar,
+  alEliminar,
+}: {
+  ficha: Fila;
+  alCerrar: () => void;
+  alEliminar?: () => void;
+}) {
   const navegar = useNavigate();
   const qc = useQueryClient();
   const llamar = useServerFn(eliminarPersona);
@@ -25,7 +33,8 @@ export function EliminarPersona({ ficha, alCerrar }: { ficha: Fila; alCerrar: ()
     // Si la ficha se borró pero la cuenta de acceso no, no se anuncia un éxito completo.
     if (r.cuentaQuedo) toast.warning(interpolar(textos.hecho.eliminadaCuentaQuedo, { nombre }));
     else toast.success(interpolar(textos.hecho.eliminada, { nombre }));
-    await navegar({ to: "/personal" });
+    if (alEliminar) alEliminar();
+    else await navegar({ to: "/personal" });
     return r;
   };
   return (

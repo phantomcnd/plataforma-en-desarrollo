@@ -4,7 +4,7 @@ import { useResumen } from "@/compartido/datos/consultas";
 import { flujo } from "@/compartido/textos/flujo";
 import { textos } from "@/compartido/textos/textos";
 
-type Aprobador = { id: string; nombres: string; rol: string };
+type Aprobador = { id: string; nombres: string; rol: string; departamento?: string | null };
 
 /** Los tres pasos de una solicitud, dibujados de izquierda a derecha (de arriba abajo en el teléfono). */
 export function PasosFlujo({ aprobadores }: { aprobadores: Aprobador[] }) {
@@ -50,6 +50,7 @@ export function PasosFlujo({ aprobadores }: { aprobadores: Aprobador[] }) {
                           <span className="text-muted-foreground">
                             {" · "}
                             {textos.roles[a.rol as keyof typeof textos.roles] ?? a.rol}
+                            {a.departamento ? ` · Jefe de ${a.departamento}` : ""}
                           </span>
                         </li>
                       ))}

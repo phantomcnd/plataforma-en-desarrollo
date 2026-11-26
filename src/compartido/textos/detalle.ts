@@ -12,7 +12,7 @@ export const detalle = {
   primeraSuplenteAyuda:
     "La primera aprobación la dio quien cubrió al jefe; esa misma persona puede dar también la aprobación final.",
   sinJefeAviso:
-    "Esta solicitud no lleva primera aprobación: el departamento no tiene jefe asignado. Pasa directo a la aprobación final (Talento Humano o Administrador).",
+    "Esta solicitud no lleva primera aprobación: el departamento no tiene jefe asignado. Pasa directo a la aprobación final (una cuenta con rol Talento Humano o Administrador).",
   sinPrimeraAviso:
     "Esta solicitud no lleva primera aprobación: pasa directo a la aprobación final.",
   noEncontrada: "No encontramos esta solicitud.",

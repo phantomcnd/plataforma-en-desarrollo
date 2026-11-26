@@ -16,20 +16,21 @@ export const tandaFinal = {
   fallida: "Invitación fallida",
   inactiva: "Inactiva",
   solicitud: "Su solicitud quedó {estado}.",
+  solicitudPorAprobar: "Una solicitud pasó al visto bueno final.",
   reemplazo: "Le indicaron como reemplazo del {desde} al {hasta}. Estado: {estado}.",
   planificacion_proxima:
     "Las vacaciones planificadas de {nombre} empiezan el {fecha} y no tienen solicitud.",
   maximo_acumulable:
     "A {nombre} le faltan {n} días para el máximo acumulable ({max}). Al llegar, el saldo deja de crecer.",
   sin_jefe:
-    "El departamento {nombre} quedó sin jefe. Sus solicitudes irán directo a la aprobación final (Talento Humano o Administrador).",
+    "El departamento {nombre} quedó sin jefe. Sus solicitudes irán directo a la aprobación final (una cuenta con rol Talento Humano o Administrador).",
   permisoInstitucional: "Pedir permiso institucional",
   sinAprobador: "Sin aprobador disponible",
   aprobarPregunta: "¿Aprobar esta solicitud?",
   aprobarPrimera:
-    "Con su aprobación pasará a la aprobación final, que da Talento Humano o el Administrador.",
+    "Con su aprobación pasará al visto bueno final de una cuenta con rol Talento Humano o Administrador.",
   aprobarPrimeraSuplente:
-    "Usted la aprueba en lugar del jefe. La aprobación final la puede dar usted u otra cuenta de Talento Humano o Administrador.",
+    "Usted la aprueba en lugar del jefe. El visto bueno final lo puede dar usted u otra cuenta con rol Talento Humano o Administrador.",
   aprobarFinal: "Con su aprobación quedará Aprobada.",
   verDetalleCompleto: "Ver el detalle completo (motivo, destino y respaldo)",
   siAprobar: "Sí, aprobar",

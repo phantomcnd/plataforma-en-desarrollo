@@ -19,11 +19,11 @@ Las respuestas que la originaron están en `PREGUNTAS-REGLAS.md`. Los cambios de
 |---|---|
 | **Administrador** | Tiene **a la vez todos los permisos** de Funcionario, Jefe y Talento Humano. Además es el único que asigna roles, vincula cuentas con fichas y elimina a una persona creada por error. No suplanta a nadie: todo lo que hace queda registrado con su nombre. |
 | **Talento Humano** | Gestiona al personal, administra «Ajustes del sistema» (horarios, feriados, departamentos, tipos de permiso y de novedad, parámetros de vacaciones), registra novedades y timbres manuales, da la aprobación final y saca reportes de toda la institución. **Crea a la persona y su acceso** (siempre con rol Funcionario, ver «Cuentas y acceso»); **no** asigna otros roles. |
-| **Jefe** | Ve a su equipo y da la primera aprobación de las solicitudes de su equipo. |
+| **Jefe** | Ve a su equipo y da la primera revisión de las solicitudes de su equipo. Este rol no da el visto bueno final. |
 | **Funcionario** | Ve sus propios datos y crea sus propias solicitudes. No ve datos de otras personas. |
 
 - Cada cuenta tiene **un solo rol**. Puede haber más de un Administrador (se recomienda un máximo de 2). **[POR DEFINIR]** Qué cuenta será el Administrador.
-- **Nadie aprueba sus propias solicitudes**, tampoco el Administrador.
+- **Nadie aprueba sus propias solicitudes** salvo una persona que dirige un departamento y además tiene el rol Talento Humano: después de la revisión de la persona designada, puede dar su visto bueno final. El cargo o departamento por sí solos nunca dan permisos de aprobación final.
 
 ### Cuentas y acceso
 
@@ -35,7 +35,7 @@ Las respuestas que la originaron están en `PREGUNTAS-REGLAS.md`. Los cambios de
 - **Qué se cambia y dónde** (decisión del dueño, 23/11/2026; tres cosas distintas que no se mezclan):
   - **Cargo:** el puesto escrito en la ficha. Solo describe el trabajo: **no da permisos**. Se elige de una lista que amplían Talento Humano y el Administrador («Ajustes del sistema»).
   - **Departamento:** el área de la persona. Se cambia en «Flujo de aprobación» («Mover») o en «Editar ficha». «Talento Humano» puede ser el nombre de un departamento y también el de un rol: estar en el departamento **no** da el rol.
-  - **Rol:** lo que la cuenta puede hacer. **Jefe** se da solo al nombrar jefe de un departamento en «Flujo de aprobación» (y se quita solo cuando deja de serlo). **Talento Humano** y **Administrador** los da únicamente el Administrador en «Cuentas y roles» → «Cambiar rol», con motivo. **El rol Jefe no se asigna en «Cuentas y roles».**
+  - **Rol:** lo que la cuenta puede hacer. **Jefe** se da solo al nombrar jefe de un departamento en «Flujo de aprobación» (y se quita solo cuando deja de serlo). Una persona con rol **Talento Humano** puede ser jefa de departamento y conserva su rol y permisos de Talento Humano; no se le cambia a Jefe. La relación departamento-jefatura es dinámica y se muestra junto al rol en «Cuentas y roles». **Talento Humano** y **Administrador** los da únicamente el Administrador en «Cuentas y roles» → «Cambiar rol», con motivo. **El rol Jefe no se asigna en «Cuentas y roles».** Los roles del sistema tienen permisos definidos; no se crean nombres de rol sin configurar también sus permisos.
 - **Reglas de «Cuentas y roles»** (el servidor las exige, no solo la pantalla):
   - Solo se cambia el rol de una cuenta que **ya ingresó** al sistema por primera vez.
   - Para dar **Talento Humano** la cuenta debe estar **activa y vinculada a una ficha activa**: una cuenta sin ficha no puede usar el sistema ni recibe avisos. Para dar Administrador basta con que esté activa.
@@ -55,7 +55,7 @@ Las respuestas que la originaron están en `PREGUNTAS-REGLAS.md`. Los cambios de
 | Permisos institucionales | Todos | Todos | Su equipo | Lo suyo |
 | Agenda mensual | Todos | Todos | Su equipo | Lo suyo |
 | Registro de novedades | Ver y registrar | Ver y registrar | Su equipo (solo tipo y fecha) | Lo suyo (lectura) |
-| Justificaciones y aprobaciones | Cualquier paso | Aprobación final | Primera aprobación | Ver estado de lo suyo; el funcionario designado también da la primera aprobación de solicitudes de Jefes |
+| Justificaciones y aprobaciones | Cualquier paso | Aprobación final | Primera aprobación de su equipo | Ver estado de lo suyo; la persona designada también da la primera revisión de solicitudes de jefaturas |
 | Indicadores de TH | Todos | Todos | Su equipo | No |
 | Reportes y exportaciones | Todos | Todos | Su equipo | No |
 | Catálogos | Sí | Sí | No | No |
@@ -72,10 +72,10 @@ Las respuestas que la originaron están en `PREGUNTAS-REGLAS.md`. Los cambios de
 ## Departamentos y jefes
 
 - Los departamentos son un **catálogo cerrado** que administran Talento Humano y el Administrador.
-- En cada departamento se elige **un jefe**: una persona activa con cuenta de rol Jefe. Una persona puede ser jefe de más de un departamento.
+- En cada departamento se elige **un jefe**: una persona activa con cuenta activa y rol Funcionario, Jefe o Talento Humano. Talento Humano conserva su rol y permisos al asumir la jefatura. Una persona puede ser jefe de más de un departamento.
 - **Su equipo** = las personas activas de los departamentos que dirige, sin contarse a sí mismo.
-- **Solicitudes de una persona con rol Jefe:** primero aprueba la persona designada en «Flujo de aprobación»; después la solicitud pasa a la aprobación final de Talento Humano o del Administrador. La primera aprobación no cierra la solicitud.
-- **Departamento sin jefe:** la primera aprobación se salta y la solicitud llega directo a Talento Humano, marcada «Sin jefe asignado».
+- **Solicitud de quien dirige un departamento:** primero revisa la persona designada para solicitudes de jefaturas; después pasa al visto bueno final de cualquier cuenta activa con rol Talento Humano o Administrador. Si quien solicita dirige un departamento y tiene rol Talento Humano, tras la revisión designada puede dar su propio visto bueno final, como en el flujo de Latacunga. Cualquier otra cuenta activa con rol Talento Humano o Administrador también puede darlo. El cargo o el departamento no otorgan ese permiso.
+- **Departamento sin jefe:** las solicitudes del personal pasan directo a Talento Humano o Administración, marcadas «Sin jefe asignado». La solicitud de quien dirige un departamento sigue pasando primero por la persona designada para las jefaturas.
 - **Jefe que no puede aprobar:** Talento Humano o el Administrador pueden dar la primera aprobación, y queda registrado quién lo hizo.
 - **Cambio de departamento:** las solicitudes pendientes pasan al jefe del departamento nuevo. El historial muestra en qué departamento estaba la persona en cada fecha.
 - **Paso único de datos:** los valores de departamento que hoy son texto libre se pasan al catálogo una sola vez, con una tabla «valor actual → departamento» que aprueba el dueño antes de aplicarla.
@@ -147,8 +147,9 @@ Cada horario es de una de dos clases:
 
 ### Solicitud
 
-- **Personal administrativo:** se indica fecha de inicio y de fin; el sistema cuenta los días **calendario**, incluidos el primero y el último. Solo días enteros; para fracciones se usa un permiso en horas que descuenta de vacaciones (§4).
-- **Personal operativo** (decisión del dueño, 21/11/2026; igual que Latacunga): toda solicitud se pide con **«Sale (día y hora)» y «Regresa (día y hora)»**. La duración es el **tiempo transcurrido**; por días = horas ÷ 24 (una guardia de 24 h es 1 día). Una solicitud puede cruzar medianoche. Salir justo cuando regresa la anterior no es cruce.
+- **Días de solicitudes:** se cuentan de lunes a viernes; sábados, domingos y feriados activos del catálogo no se cuentan ni descuentan del saldo. Si el rango solo incluye días no laborables, no se puede enviar.
+- **Personal administrativo:** se indica fecha de inicio y de fin; el sistema cuenta los días laborables, incluidos el primer y el último si corresponden. Para fracciones se usa un permiso en horas dentro de un día laborable (§4).
+- **Personal operativo:** toda solicitud se pide con **«Sale (día y hora)» y «Regresa (día y hora)»**. Se cuentan las horas que caen en días laborables; por días, las horas laborables ÷ 24. El rango completo se conserva para detectar cruces y cubrir asistencia. Salir justo cuando regresa la anterior no es cruce.
 - **No se puede pedir más días que el saldo.** No existe el anticipo de vacaciones.
 - Los días se descuentan **solo cuando la solicitud queda aprobada** y se devuelven si la solicitud queda anulada por la baja de la persona.
 - **Disponible para pedir** = saldo − días de solicitudes en trámite (Pendiente o Aprobada por jefe). Así dos solicitudes en trámite no pueden pasar del saldo. Lo reservado se libera si se rechaza o si la solicitud queda anulada por la baja de la persona.
@@ -208,8 +209,8 @@ Pendiente / Aprobada por jefe / Aprobada ──(«Dar de baja» a la persona, po
 - Solo existen estos **5 estados**: Pendiente, Aprobada por jefe, Aprobada, Rechazada y Anulada (esta última solo por la baja de la persona). Desaparecen «Cumplido» y «Requiere corrección»: los registros en «Cumplido» pasan a «Aprobada», y lo que hoy sería «Requiere corrección» se rechaza con motivo y la persona crea una solicitud nueva.
 - Para rechazar, el **motivo es obligatorio** y la persona lo ve.
 - **Nadie anula a mano** (decisión del dueño, 22/11/2026): la solicitud cumple su ciclo. La que se pidió por error la **rechaza** quien la revisa, con motivo, y la persona crea otra. Si ya estaba aprobada y los días no se tomaron, se devuelven con una **«Corrección» de saldo**, con motivo. Solo «Dar de baja» a una persona anula por sistema lo pendiente y lo que aún no empieza.
-- **Nadie aprueba sus propias solicitudes.** La primera aprobación de una persona de Talento Humano la da su jefe de departamento, y la final la da **otra** cuenta de Talento Humano o el Administrador. Si el único aprobador posible es la propia persona, la solicitud pasa al Administrador. Las solicitudes de un Administrador las aprueba Talento Humano o **otro** Administrador. **Nunca hay autoaprobación:** si no queda ningún aprobador distinto del solicitante, la solicitud se queda en «Pendiente» con la etiqueta «Sin aprobador disponible», visible para Talento Humano y los Administradores. **Única excepción (decisión del dueño, 22/11/2026, como Latacunga):** si Talento Humano o el Administrador dio la primera aprobación en lugar del jefe, esa misma cuenta puede dar también la final; así una solicitud ya no queda trabada. Quien dio la primera como jefe sí necesita que la final la dé otra cuenta. Nunca decide sobre lo propio ni sobre lo que registró a nombre de otra persona.
-- **Solicitud de una persona con rol Jefe:** su primera aprobación la da una persona designada en «Flujo de aprobación»; puede tener cualquier rol salvo Jefe, pero debe contar con ficha y cuenta activa. Después decide Talento Humano o el Administrador. Si la persona designada tiene rol Talento Humano o Administrador, otra cuenta debe dar la aprobación final. La asignación inicial es BCL-028, Perez Emili, si tiene ficha y cuenta activas con rol Funcionario. Talento Humano o el Administrador puede cambiar la persona designada; el cambio rige para las solicitudes nuevas y las pendientes conservan a quien ya tenían asignado. Si no hay una persona elegible, el sistema no permite enviar estas solicitudes hasta configurarla. La persona designada ve solo las solicitudes de Jefes que le corresponde revisar en «Por aprobar»; no se crea un rol nuevo ni se cambia el rol de la persona.
+- **Regla de autoaprobación:** por regla general, otra persona aprueba la solicitud. **Excepción para jefaturas (flujo Latacunga):** si la persona solicitante dirige un departamento y su cuenta tiene rol Talento Humano, la persona designada revisa primero; después, su solicitud vuelve a la bandeja final de Talento Humano y esa misma persona puede dar el visto bueno. Una jefatura con rol Jefe o Funcionario no puede dar ese visto bueno final por sí sola. El cargo o el departamento no otorgan permiso de aprobación final.
+- **Solicitud de quien dirige un departamento:** la primera revisión la da la persona designada en «Flujo de aprobación», que debe tener ficha y cuenta activa, no tener rol Jefe ni dirigir un departamento. Después decide una cuenta con rol Talento Humano o Administrador. El cambio de persona designada rige para solicitudes nuevas; las que ya están en trámite conservan su asignación. Si quien solicita dirige un departamento y tiene rol Talento Humano, después de la revisión designada la solicitud vuelve a la bandeja final de Talento Humano y puede dar su propio visto bueno, como en el flujo de Latacunga. Una jefatura con otro rol conserva los permisos de esa cuenta; el cargo por sí solo no concede aprobación final.
 - **Solicitud a nombre de otra persona:** solo Talento Humano y el Administrador pueden hacerlo. Queda registrado «Registrado por: …» y sigue el mismo flujo.
 - **Sin cruces:** no se puede crear una solicitud cuyas fechas u horas se crucen con otra **pendiente o aprobada** de la misma persona. El aviso dice con cuál se cruza.
 - **Justificación:** sus datos son fecha (un día), qué justifica (atraso, falta o salida anticipada), motivo obligatorio y adjunto opcional. Al aprobarse, el evento queda **justificado**: sigue contando, pero los indicadores lo muestran como justificado.

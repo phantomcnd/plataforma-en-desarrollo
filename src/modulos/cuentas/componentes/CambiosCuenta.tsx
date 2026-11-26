@@ -37,6 +37,12 @@ export function CambiosCuenta({
   if (accion === "rol") {
     // Talento Humano sin ficha no podría usar el sistema: se avisa antes de enviar.
     const sinFicha = rolElegido === "talento_humano" && cuenta.empleadoId === null;
+    const mantieneJefatura = Boolean(
+      cuenta.departamentoJefatura && rolElegido === "talento_humano",
+    );
+    const quitaJefatura = Boolean(
+      cuenta.departamentoJefatura && rolElegido && rolElegido !== "talento_humano",
+    );
     return (
       <Formulario
         titulo={interpolar(t.cambiarTitulo, { nombre })}
@@ -69,6 +75,18 @@ export function CambiosCuenta({
             {sinFicha && (
               <p role="alert" className="font-medium text-destructive">
                 {t.rolSinFicha}
+              </p>
+            )}
+            {mantieneJefatura && (
+              <p className="font-medium">
+                {interpolar(t.conservaJefaturaRolTh, {
+                  departamentos: cuenta.departamentoJefatura,
+                })}
+              </p>
+            )}
+            {quitaJefatura && (
+              <p className="font-medium">
+                {interpolar(t.retiraJefatura, { departamentos: cuenta.departamentoJefatura })}
               </p>
             )}
           </div>

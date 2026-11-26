@@ -58,6 +58,7 @@ export function ResumenSolicitud({
           </div>
         ))}
       </dl>
+      <p className="text-sm text-muted-foreground">{p.diasLaborablesAyuda}</p>
       {pideDeMas(vista) && (
         <p role="status" className="font-medium">
           {p.avisoSaldoInsuficiente}

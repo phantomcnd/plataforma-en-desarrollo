@@ -10,7 +10,7 @@ export const errores = {
   CRUCE_FECHAS:
     "Las fechas se cruzan con otra solicitud. Cambie las fechas o espere a que la otra solicitud sea resuelta.",
   AUTOAPROBACION:
-    "No puede aprobar ni rechazar sus propias solicitudes. Otra persona debe revisarla.",
+    "No puede decidir esta solicitud en este paso. El visto bueno propio solo aplica a una jefatura con rol Talento Humano después de la revisión designada.",
   ESTADO_INVALIDO:
     "Esta solicitud ya no se puede cambiar. Actualice la pantalla para ver su estado actual.",
   MOTIVO_REQUERIDO: "Escriba el motivo para continuar. Debe tener al menos 10 caracteres.",
@@ -23,11 +23,13 @@ export const errores = {
   SIN_APROBADOR:
     "Su solicitud quedó pendiente porque no hay otra persona que pueda aprobarla. Talento Humano y el Administrador pueden verla.",
   APROBADOR_JEFES_NO_CONFIGURADO:
-    "No está configurada la persona que revisa primero las solicitudes de Jefes. Talento Humano puede elegirla en «Flujo de aprobación».",
+    "No está configurada la persona que revisa primero las solicitudes de jefaturas. Talento Humano puede elegirla en «Flujo de aprobación».",
   APROBADOR_JEFES_INVALIDO:
-    "Elija una persona activa, con ficha y cuenta habilitada, que no tenga rol Jefe.",
+    "Elija una persona activa, con ficha y cuenta habilitada, que no tenga rol Jefe ni dirija un departamento.",
   MAXIMO_EXCEDIDO:
     "Este tipo de permiso supera el máximo por solicitud. Reduzca las fechas o elija otro tipo.",
+  SIN_DIAS_LABORABLES:
+    "Las fechas elegidas solo incluyen fines de semana o feriados. Elija al menos un día laborable.",
   FECHAS_INVALIDAS: "Las fechas u horas no son correctas. Revise el inicio y el fin.",
   CAMPO_REQUERIDO: "Falta completar un dato obligatorio. Complételo para continuar.",
   REEMPLAZO_INVALIDO:
@@ -54,6 +56,8 @@ export const errores = {
     "Esta persona ya tiene una cuenta en uso, por eso no se puede eliminar. Use «Dar de baja».",
   ELIMINAR_CON_HISTORIAL:
     "Esta persona ya tiene movimientos (solicitudes, timbres, novedades u otros), por eso no se puede eliminar. Use «Dar de baja».",
+  INVITACION_NO_CANCELABLE:
+    "Esta invitación ya no está pendiente o corresponde a una ficha. Actualice la lista y use la acción de esa persona.",
   ACCESO_SIN_LLAVE:
     "Este servidor no tiene la llave de administración (SUPABASE_SERVICE_ROLE_KEY), por eso no puede crear cuentas. Avise al Administrador del sistema.",
   ACCESO_NO_DISPONIBLE:
@@ -79,7 +83,7 @@ export const errores = {
   ROL_SIN_FICHA:
     "Para ser Talento Humano la cuenta debe estar vinculada a una ficha activa; si no, la persona no puede usar el sistema ni recibe avisos. Primero pulse «Vincular con ficha».",
   ULTIMO_TALENTO_HUMANO:
-    "Debe quedar al menos una cuenta de Talento Humano. Dé ese rol a otra persona antes de cambiar este.",
+    "Debe quedar al menos una cuenta activa de Talento Humano. Asigne ese rol a otra persona o active otra cuenta antes de continuar.",
   JEFE_SIN_CUENTA:
     "Esta persona todavía no tiene cuenta para ingresar, así que no podría aprobar. Créele el acceso desde su ficha.",
   JEFE_SIN_INGRESO:
@@ -87,7 +91,7 @@ export const errores = {
   JEFE_CUENTA_INACTIVA:
     "La cuenta de esta persona está desactivada, así que no podría aprobar. Pida al Administrador que la active en «Cuentas y roles».",
   JEFE_ROL_GESTION:
-    "Una cuenta de Talento Humano o de Administrador ya da la aprobación final; no puede ser jefe de un departamento.",
+    "Esta cuenta no puede ser jefe de un departamento. Elija una persona activa con rol Funcionario, Jefe o Talento Humano.",
   ANTES_DE_HORA:
     "Esta marca todavía no está habilitada. Revise la hora indicada en la tarjeta de Asistencia.",
   DIA_SIN_JORNADA:

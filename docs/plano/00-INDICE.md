@@ -91,7 +91,7 @@ Abreviaturas: **B** = `01-BACKEND.md` §11, **F** = `02-FRONTEND.md` §11.A, **U
 - **B3:** un día con entrada y sin salida, o con dos entradas seguidas, queda como **«Incompleto»**. Es una incidencia que se justifica igual que un atraso; no es salida anticipada.
 - **B4 — FUERA DE LA VERSIÓN 1** (decisión del dueño, 19/11/2026, por simplicidad): cambiar un parámetro o el horario de una persona se aplica con el valor actual, también al calcular el pasado. No se agregan tablas de historial. Se retomará en una versión posterior (idea: guardar la fecha «vigente desde» del horario y de los parámetros).
 - **B19:** mientras un horario no tenga sus días completos, no se calculan faltas para él y TH ve HORARIO_INCOMPLETO.
-- **B9:** los permisos institucionales también justifican automáticamente. Los permisos en días cuentan días calendario.
+- **B9:** los permisos institucionales también justifican automáticamente. Los permisos en días cuentan solo de lunes a viernes, sin feriados activos.
 
 **Aprobaciones**
 - **B7:** las solicitudes de un Administrador se saltan la primera aprobación; las de una persona con rol Jefe pasan por la persona designada y luego por la aprobación final de TH/Admin.

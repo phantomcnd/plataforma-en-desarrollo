@@ -3,7 +3,7 @@ import type { Fila } from "@/compartido/datos/rpc";
 export type Rol = "administrador" | "talento_humano" | "jefe" | "funcionario";
 /** En el orden en que se explican (REGLAS-NEGOCIO.md). */
 export const ROLES: Rol[] = ["administrador", "talento_humano", "jefe", "funcionario"];
-/** Los que se dan desde «Cuentas y roles». El de Jefe se da solo al nombrar jefe en «Flujo de aprobación» (0062/0064). */
+/** Los que se asignan desde «Cuentas y roles». Jefe se deriva de la jefatura configurada por departamento. */
 export const ROLES_ASIGNABLES: Rol[] = ["funcionario", "talento_humano", "administrador"];
 
 /** `sin_ingresar`: cuenta creada que nunca ingresó; `inactiva`: desactivada o con la ficha de baja. */
@@ -16,6 +16,10 @@ export type Cuenta = {
   rol: Rol;
   /** La ficha ya vinculada a la cuenta (solo existe después del primer ingreso). */
   empleadoId: string | null;
+  /** Ficha que se preparó al crear una invitación, todavía no vinculada a una cuenta usada. */
+  invitacionEmpleadoId?: string | null;
+  /** Departamento(s) que dirige esta persona, independientemente del rol de su cuenta. */
+  departamentoJefatura?: string | null;
   /** La persona de la cuenta: la ficha vinculada o, mientras no ingresa, la ficha para la que se creó. */
   ficha: string | null;
   fichaCodigo: string | null;
@@ -33,6 +37,8 @@ export const aCuenta = (f: Fila): Cuenta => ({
   correo: String(f["correo"] ?? ""),
   rol: String(f["rol"] ?? "funcionario") as Rol,
   empleadoId: texto(f["empleado_id"]),
+  invitacionEmpleadoId: texto(f["invitacion_empleado_id"]),
+  departamentoJefatura: texto(f["departamento_jefatura"]),
   ficha: texto(f["ficha"]),
   fichaCodigo: texto(f["ficha_codigo"]),
   estado: String(f["estado"] ?? "activa") as EstadoCuenta,
@@ -47,6 +53,13 @@ export const sinFicha = (c: Cuenta) =>
 export const puedeCambiarRol = (c: Cuenta) => yaIngreso(c) && c.estado !== "fallida";
 export const puedeVincular = (c: Cuenta) => yaIngreso(c) && c.empleadoId === null;
 export const puedeDesvincular = (c: Cuenta) => c.empleadoId !== null;
+export const puedeEliminarAlta = (c: Cuenta) =>
+  c.estado === "sin_ingresar" && c.invitacionEmpleadoId != null;
+export const puedeCancelarInvitacion = (c: Cuenta) =>
+  c.estado === "sin_ingresar" && c.invitacionEmpleadoId == null;
+export const puedeDarDeBaja = (c: Cuenta) =>
+  (c.estado === "activa" || c.estado === "sin_ingresar") &&
+  (c.empleadoId !== null || c.invitacionEmpleadoId != null);
 /** Cómo se nombra a la cuenta en los mensajes: la persona o, si no hay, el correo. */
 export const nombreDe = (c: Cuenta) => c.ficha ?? c.correo;
 

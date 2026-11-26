@@ -243,7 +243,7 @@ Nombres «hoy» tomados de AUDITORIA; **M0 los confirma contra `information_sche
 6. Solicitudes aprobadas antes de la fecha de corte del ajuste inicial (o que empiezan antes): ¿descuentan otra vez o ya están en el saldo real? El plano no las descuenta; falta confirmarlo.
 7. Las solicitudes de un Administrador siguen saltando la primera aprobación. Las de una persona con rol Jefe requieren la primera aprobación designada y luego la aprobación final de TH/Admin.
 8. ¿Una misma cuenta TH puede dar la primera como suplente y también la final? ¿Quien registró a nombre de otro puede aprobarla?
-9. ¿Los permisos institucionales también justifican automáticamente (se asumió que sí)? ¿Un permiso en días cuenta días calendario o laborables (se asumió calendario)?
+9. ¿Los permisos institucionales también justifican automáticamente (se asumió que sí)? Los días de solicitudes cuentan días laborables; fines de semana y feriados activos no se descuentan.
 10. Fechas pasadas: ¿quién puede crear solicitudes con fechas ya pasadas? ¿Se valida que el evento de una justificación exista y no esté ya cubierto?
 11. Indicadores de solicitudes: ¿por fecha de envío o del evento? (se usó la de envío).
 12. Importación: ¿se aplican las filas correctas y se omiten las erróneas, o todo-o-nada? (por defecto exige cero errores). Plantilla de timbres: ¿por código o por documento? (se asumió código).

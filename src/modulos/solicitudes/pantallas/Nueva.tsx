@@ -34,7 +34,7 @@ export function Nueva({ tipo, inicial = {} }: { tipo: string; inicial?: Record<s
 
   // Cómo se pide el tiempo según quién es la persona y qué pide:
   //  - operativo: siempre «Sale (día y hora)» y «Regresa (día y hora)»;
-  //  - administrativo: días de calendario, o un solo día con horas si el permiso es por horas.
+  //  - administrativo: días laborables, o un solo día con horas si el permiso es por horas.
   const modoDe = (v: Record<string, string>) => {
     const persona = esTH
       ? personas.data?.filas.find((f) => f["id"] === v["empleado_id"])?.["tipo_personal"]

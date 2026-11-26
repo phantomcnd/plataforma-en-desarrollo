@@ -22,7 +22,7 @@ type Configuracion = {
 const etiquetaRol = (rol: PersonaAprobadora["rol"]) =>
   rol === "funcionario" ? textos.roles.funcionario : rol ? flujo.roles[rol] : "";
 
-/** Quién da la primera aprobación cuando pide una persona con rol Jefe (lo elige Talento Humano o el Administrador). */
+/** Quién revisa primero las solicitudes de personas que dirigen un departamento. */
 export function AprobadorJefes() {
   const q = useConsulta<Configuracion>("configuracion_aprobador_jefes");
   const [editar, setEditar] = useState(false);

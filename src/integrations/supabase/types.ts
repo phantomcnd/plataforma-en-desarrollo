@@ -1308,6 +1308,10 @@ export type Database = {
         Args: { p_empleado_id: string; p_fecha_baja?: string; p_motivo: string }
         Returns: undefined
       }
+      cancelar_invitacion: {
+        Args: { p_invitacion_id: string; p_motivo: string }
+        Returns: Json
+      }
       detalle_solicitud: { Args: { p_solicitud_id: string }; Returns: Json }
       documentos_expediente: { Args: { p_empleado_id: string }; Returns: Json }
       eliminar_funcionario: {

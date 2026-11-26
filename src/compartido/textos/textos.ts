@@ -126,7 +126,7 @@ export const textos = {
     planificacion:
       "La planificación es solo un plan: no descuenta días ni reemplaza a la solicitud.",
     aprobaciones: "Solicitudes que esperan su decisión.",
-    aprobadorJefes: "Solicitudes de personas con rol Jefe que esperan la primera aprobación.",
+    aprobadorJefes: "Solicitudes de jefaturas que esperan la primera revisión designada.",
     novedades: "Las novedades son solo informativas: no cambian atrasos, faltas ni saldos.",
     agenda: "Vacaciones y permisos del mes.",
     indicadores:
@@ -135,7 +135,8 @@ export const textos = {
       "Departamentos, cargos, horarios, feriados, permisos y vacaciones: lo que el sistema usa para funcionar.",
     flujo:
       "Quién aprueba las solicitudes de cada departamento. Arrastre a una persona para cambiarla de departamento o hacerla jefe.",
-    cuentas: "Personas con cuenta, su rol y su ficha.",
+    cuentas:
+      "Cuentas, roles y jefaturas por departamento. Las altas sin uso se pueden eliminar; las personas con historial se dan de baja para conservar sus registros.",
     detalle: "Datos y decisiones de su solicitud.",
   },
   campos: {

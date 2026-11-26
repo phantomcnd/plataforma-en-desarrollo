@@ -65,7 +65,7 @@ Siga esta guía junto con `REGLAS-NEGOCIO.md` (versión 2). Si algo no está def
 **Pruebas automáticas obligatorias**
 - Permisos por rol, incluida una prueba de servidor que demuestre que al Jefe no le llegan los datos sensibles.
 - Flujo de aprobación con sus 5 estados.
-- «Nadie aprueba lo propio» y las solicitudes de un Jefe.
+- La regla general de no autoaprobar y la excepción para jefaturas con rol Talento Humano después de la revisión designada.
 - Saldo de vacaciones (tasa mensual por régimen, máximo acumulable).
 - Atrasos, salidas anticipadas y faltas, en horario semanal y en turno rotativo.
 - Cruce de fechas.
@@ -125,7 +125,7 @@ Siga esta guía junto con `REGLAS-NEGOCIO.md` (versión 2). Si algo no está def
 - Columnas: Funcionario · Tipo · Fechas · Días u horas · Estado · Enviada el. Si corresponde, agregue la etiqueta «Sin jefe asignado».
 - Acciones: **Ver**, **Aprobar** (confirmación simple) y **Rechazar** (ventana con motivo obligatorio). Anular siempre pide el motivo con la misma ventana.
 - El detalle muestra: datos, adjuntos, reemplazo, cruces y el saldo (este último solo para Talento Humano y el Administrador).
-- El solicitante ve una **línea de tiempo**: Enviada → Primera aprobación → Talento Humano → Resultado, con fecha y nombre en cada paso, y el motivo si fue rechazada. Para una persona con rol Jefe, la primera aprobación la da la persona designada en «Flujo de aprobación».
+- El solicitante ve una **línea de tiempo**: Enviada → Primera revisión → Aprobación final → Resultado, con fecha y nombre en cada paso, y el motivo si fue rechazada. Si dirige un departamento, la primera revisión la da la persona designada en «Flujo de aprobación»; el visto bueno final depende del rol Talento Humano o Administrador.
 
 **Glosario (un solo nombre para cada cosa)**
 - Solicitud · Primera aprobación · Aprobación final · Ajuste de saldo · Justificación · Novedad · Reemplazo · Ya gozada.
